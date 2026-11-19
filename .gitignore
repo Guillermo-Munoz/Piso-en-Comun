@@ -1,0 +1,18 @@
+# Local tool configuration (not project code)
+.copilot/
+AppData/
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+
+# Environment
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
