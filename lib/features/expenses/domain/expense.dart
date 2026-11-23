@@ -1,6 +1,9 @@
 import 'balance.dart';
 import 'split.dart';
 
+/// Upper limit of one expense, the same as the database check: 1.000.000 €.
+const maxExpenseCents = 100000000;
+
 enum ExpenseCategory {
   bills('bills'),
   cleaningSupplies('cleaning_supplies'),

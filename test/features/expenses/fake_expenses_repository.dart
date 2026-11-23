@@ -10,6 +10,7 @@ class FakeExpensesRepository implements ExpensesRepository {
   final saved = <ExpenseDraft>[];
   final deleted = <String>[];
   Object? saveError;
+  Object? deleteError;
   Completer<void>? saveCompleter;
   int saveCalls = 0;
 
@@ -25,5 +26,8 @@ class FakeExpensesRepository implements ExpensesRepository {
   }
 
   @override
-  Future<void> delete(String expenseId) async => deleted.add(expenseId);
+  Future<void> delete(String expenseId) async {
+    if (deleteError case final error?) throw error;
+    deleted.add(expenseId);
+  }
 }

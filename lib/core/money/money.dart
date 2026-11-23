@@ -40,6 +40,14 @@ String formatCents(int cents, {bool signed = false}) {
   return '$sign$euros,$decimals$_nbsp€';
 }
 
+/// Text for an editable amount field: "1234,56", without thousands
+/// separators, so [tryParseEurosToCents] reads it back unchanged.
+String formatCentsForInput(int cents) {
+  final absolute = cents.abs();
+  final decimals = (absolute % 100).toString().padLeft(2, '0');
+  return '${cents < 0 ? '-' : ''}${absolute ~/ 100},$decimals';
+}
+
 String _groupThousands(String digits) {
   final buffer = StringBuffer();
   for (var i = 0; i < digits.length; i++) {

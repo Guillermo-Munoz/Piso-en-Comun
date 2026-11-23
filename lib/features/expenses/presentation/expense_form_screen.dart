@@ -91,7 +91,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
   late final _amount = TextEditingController(
     text: widget.initial == null
         ? ''
-        : formatCents(widget.initial!.amountCents).replaceAll(' €', ''),
+        : formatCentsForInput(widget.initial!.amountCents),
   );
   late final Map<String, TextEditingController> _customAmounts = {
     for (final member in widget.members)
@@ -100,9 +100,8 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
           final expense? when expense.splitMode == SplitMode.custom =>
             expense.shares
                     .where((s) => s.memberId == member.userId)
-                    .map((s) => formatCents(s.amountCents))
-                    .firstOrNull
-                    ?.replaceAll(' €', '') ??
+                    .map((s) => formatCentsForInput(s.amountCents))
+                    .firstOrNull ??
                 '',
           _ => '',
         },
@@ -163,6 +162,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
     final cents = tryParseEurosToCents(text);
     if (cents == null) return 'Escribe un importe como 12,50.';
     if (cents <= 0) return 'El importe debe ser mayor que cero.';
+    if (cents > maxExpenseCents) {
+      return 'El importe no puede superar ${formatCents(maxExpenseCents)}.';
+    }
     return null;
   }
 
