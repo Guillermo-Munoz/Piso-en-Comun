@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
+import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
+import 'package:piso_en_comun/features/flats/domain/flat.dart';
+import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
+import 'package:piso_en_comun/features/flats/presentation/members_screen.dart';
+import 'package:piso_en_comun/features/invitations/presentation/invitations_providers.dart';
+import 'package:piso_en_comun/features/invitations/presentation/invite_screen.dart';
+import 'package:piso_en_comun/features/invitations/presentation/join_flat_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../auth/fake_auth_repository.dart';
+import '../../flats/fake_flats_repository.dart';
+import '../fake_invitations_repository.dart';
+
+const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
+
+final _members = [
+  FlatMember(
+    userId: 'paula',
+    displayName: 'Paula',
+    role: FlatRole.owner,
+    joinedAt: DateTime(2026, 9, 1),
+  ),
+  FlatMember(
+    userId: 'ana',
+    displayName: 'Ana',
+    role: FlatRole.editor,
+    joinedAt: DateTime(2026, 9, 2),
+  ),
+];
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required String location,
+  required FakeInvitationsRepository invitations,
+  FlatRole myRole = FlatRole.owner,
+}) {
+  final router = GoRouter(
+    initialLocation: location,
+    routes: [
+      GoRoute(path: '/join', builder: (_, _) => const JoinFlatScreen()),
+      GoRoute(
+        path: '/flats/:flatId',
+        builder: (_, state) =>
+            Scaffold(body: Text('Piso ${state.pathParameters['flatId']}')),
+        routes: [
+          GoRoute(
+            path: 'members',
+            builder: (_, _) => const MembersScreen(flatId: 'flat-1'),
+          ),
+          GoRoute(
+            path: 'invite',
+            builder: (_, _) => const InviteScreen(flatId: 'flat-1'),
+          ),
+        ],
+      ),
+    ],
+  );
+  return tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      retry: (_, _) => null,
+      overrides: [
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository(_paula)),
+        flatsRepositoryProvider.overrideWithValue(
+          FakeFlatsRepository(
+            myFlat: MyFlat(flat: testFlat(), role: myRole),
+            members: _members,
+          ),
+        ),
+        invitationsRepositoryProvider.overrideWithValue(invitations),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting('es_ES'));
+
+  group('Unirme con código', () {
+    testWidgets('opens the flat after joining', (tester) async {
+      await _pump(
+        tester,
+        location: '/join',
+        invitations: FakeInvitationsRepository(),
+      );
+
+      await tester.enterText(find.byType(TextFormField), 'abcde-23456');
+      await tester.tap(find.text('Unirme'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Piso flat-1'), findsOneWidget);
+      expect(find.text('Te has unido al piso.'), findsOneWidget);
+    });
+
+    testWidgets('explains that the invitation is for another account', (
+      tester,
+    ) async {
+      final repo = FakeInvitationsRepository()
+        ..acceptError = const PostgrestException(
+          message: 'invitation_wrong_account',
+          code: 'P0001',
+        );
+      await _pump(tester, location: '/join', invitations: repo);
+
+      await tester.enterText(find.byType(TextFormField), 'ABCDE-23456');
+      await tester.tap(find.text('Unirme'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Esta invitación es para otra cuenta. Inicia sesión con el correo '
+          'al que se envió.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('validates the code next to the field', (tester) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(tester, location: '/join', invitations: repo);
+
+      await tester.enterText(find.byType(TextFormField), 'ABC');
+      await tester.tap(find.text('Unirme'));
+      await tester.pump();
+
+      expect(
+        find.text('El código tiene 10 letras y números, como ABCDE-23456.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('inviting shows the code once to share it', (tester) async {
+    final repo = FakeInvitationsRepository();
+    await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+    await tester.enterText(find.byType(TextFormField), 'ana@test.local');
+    await tester.tap(find.text('Lector'));
+    await tester.tap(find.text('Crear invitación'));
+    await tester.pumpAndSettle();
+
+    expect(repo.createCalls, 1);
+    expect(find.text('ABCDE-23456'), findsOneWidget);
+    expect(find.textContaining('ana@test.local'), findsWidgets);
+  });
+
+  group('Miembros', () {
+    testWidgets('the owner can invite and change other roles', (tester) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(tester, location: '/flats/flat-1/members', invitations: repo);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Invitar'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cambiar rol de Ana'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hacer lector'));
+      await tester.pumpAndSettle();
+
+      expect(repo.roleChanges, [('ana', FlatRole.reader)]);
+    });
+
+    testWidgets('an editor only sees the member list', (tester) async {
+      await _pump(
+        tester,
+        location: '/flats/flat-1/members',
+        invitations: FakeInvitationsRepository(),
+        myRole: FlatRole.editor,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Invitar'), findsNothing);
+      expect(find.byTooltip('Cambiar rol de Ana'), findsNothing);
+      expect(find.text('Invitaciones'), findsNothing);
+    });
+  });
+}
