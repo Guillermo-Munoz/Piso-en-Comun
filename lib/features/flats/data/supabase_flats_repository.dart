@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/errors/app_exceptions.dart';
 import '../../../core/formatting/dates.dart';
 import '../domain/flat.dart';
 import '../domain/flats_repository.dart';
@@ -31,7 +32,9 @@ class SupabaseFlatsRepository implements FlatsRepository {
         .select('role, flats($_flatColumns)')
         .eq('flat_id', flatId)
         .eq('user_id', userId)
-        .single();
+        .maybeSingle();
+    // No row: the flat does not exist or the user is not a member.
+    if (row == null) throw const NotFoundException();
     return _myFlatFromRow(row);
   }
 

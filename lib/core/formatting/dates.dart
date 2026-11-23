@@ -21,3 +21,28 @@ String formatDate(DateTime date) => _dateFormat.format(date);
 /// "1 sept 2026 – 30 jun 2027"
 String formatDateRange(DateTime start, DateTime end) =>
     '${formatDate(start)} – ${formatDate(end)}';
+
+/// Range and starting day for a date picker. The picker asserts that the
+/// initial date lies inside the range, so the value is clamped into it, and
+/// an old saved value widens the default range instead of being cut off.
+({DateTime first, DateTime initial, DateTime last}) datePickerBounds({
+  DateTime? value,
+  DateTime? firstDate,
+  DateTime? lastDate,
+  required DateTime now,
+}) {
+  var first = firstDate ?? DateTime(now.year - 5);
+  var last = lastDate ?? DateTime(now.year + 10, 12, 31);
+  if (value != null && firstDate == null && value.isBefore(first)) {
+    first = value;
+  }
+  if (value != null && lastDate == null && value.isAfter(last)) {
+    last = value;
+  }
+  if (last.isBefore(first)) last = first;
+
+  var initial = value ?? now;
+  if (initial.isBefore(first)) initial = first;
+  if (initial.isAfter(last)) initial = last;
+  return (first: first, initial: initial, last: last);
+}

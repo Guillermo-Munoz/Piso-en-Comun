@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:piso_en_comun/core/errors/app_exceptions.dart';
 import 'package:piso_en_comun/core/errors/error_messages.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -63,6 +64,13 @@ void main() {
     expect(
       userMessageFor(StateError('boom')),
       'Algo ha fallado. Inténtalo de nuevo.',
+    );
+  });
+
+  test('a missing or inaccessible record is not reported as a failed save', () {
+    expect(
+      userMessageFor(const NotFoundException()),
+      'No existe o ya no tienes acceso.',
     );
   });
 }

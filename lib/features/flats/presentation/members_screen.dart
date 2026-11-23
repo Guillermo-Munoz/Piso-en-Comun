@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/errors/error_view.dart';
+import '../../../core/widgets/async_content.dart';
 import '../../auth/presentation/auth_providers.dart';
-import '../domain/flat.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
 
@@ -19,15 +18,21 @@ class MembersScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Miembros')),
-      body: switch (members) {
-        AsyncValue(value: final List<FlatMember> value) => RefreshIndicator(
+      body: AsyncContent(
+        value: members,
+        onRetry: () => ref.invalidate(flatMembersProvider(flatId)),
+        builder: (value) => RefreshIndicator(
           onRefresh: () => ref.refresh(flatMembersProvider(flatId).future),
           child: ListView(
             children: [
               for (final member in value)
                 ListTile(
                   leading: CircleAvatar(
-                    child: Text(member.displayName.characters.first),
+                    child: Text(
+                      member.displayName.isEmpty
+                          ? '?'
+                          : member.displayName.characters.first.toUpperCase(),
+                    ),
                   ),
                   title: Text(
                     member.userId == userId
@@ -39,12 +44,7 @@ class MembersScreen extends ConsumerWidget {
             ],
           ),
         ),
-        AsyncError(:final error) => ErrorView(
-          error: error,
-          onRetry: () => ref.invalidate(flatMembersProvider(flatId)),
-        ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      ),
     );
   }
 }

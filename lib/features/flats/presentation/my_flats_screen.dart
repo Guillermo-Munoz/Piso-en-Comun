@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
+import '../../../core/widgets/async_content.dart';
 import '../domain/flat.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
@@ -30,17 +30,14 @@ class MyFlatsScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_home_outlined),
         label: const Text('Nuevo piso'),
       ),
-      body: switch (flats) {
-        AsyncValue(value: final List<MyFlat> value) => RefreshIndicator(
+      body: AsyncContent(
+        value: flats,
+        onRetry: () => ref.invalidate(myFlatsProvider),
+        builder: (value) => RefreshIndicator(
           onRefresh: () => ref.refresh(myFlatsProvider.future),
           child: _FlatList(flats: value),
         ),
-        AsyncError(:final error) => ErrorView(
-          error: error,
-          onRetry: () => ref.invalidate(myFlatsProvider),
-        ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      ),
     );
   }
 }

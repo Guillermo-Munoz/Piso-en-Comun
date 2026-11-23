@@ -34,12 +34,17 @@ class DateField extends StatelessWidget {
       ),
       validator: (_) => validator(value),
       onTap: () async {
-        final now = DateTime.now();
+        final bounds = datePickerBounds(
+          value: value,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          now: DateTime.now(),
+        );
         final picked = await showDatePicker(
           context: context,
-          initialDate: value ?? now,
-          firstDate: firstDate ?? DateTime(now.year - 5),
-          lastDate: lastDate ?? DateTime(now.year + 10),
+          initialDate: bounds.initial,
+          firstDate: bounds.first,
+          lastDate: bounds.last,
         );
         if (picked != null) onChanged(picked);
       },

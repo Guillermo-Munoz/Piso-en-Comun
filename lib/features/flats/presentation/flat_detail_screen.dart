@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
+import '../../../core/widgets/async_content.dart';
 import '../domain/flat.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
@@ -15,8 +16,13 @@ class FlatDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return switch (ref.watch(flatProvider(flatId))) {
-      AsyncValue(value: final MyFlat value) => _FlatDetail(myFlat: value),
+    final flat = ref.watch(flatProvider(flatId));
+    return switch (flat) {
+      AsyncValue(value: final MyFlat value) => _FlatDetail(
+        myFlat: value,
+        refreshError: staleError(flat),
+        onRetry: () => ref.invalidate(flatProvider(flatId)),
+      ),
       AsyncError(:final error) => Scaffold(
         appBar: AppBar(title: const Text('Piso')),
         body: ErrorView(
@@ -35,9 +41,17 @@ class FlatDetailScreen extends ConsumerWidget {
 enum _FlatAction { edit, archive, reactivate }
 
 class _FlatDetail extends ConsumerStatefulWidget {
-  const _FlatDetail({required this.myFlat});
+  const _FlatDetail({
+    required this.myFlat,
+    required this.refreshError,
+    required this.onRetry,
+  });
 
   final MyFlat myFlat;
+
+  /// Set when the last reload failed and the data shown may be stale.
+  final Object? refreshError;
+  final VoidCallback onRetry;
 
   @override
   ConsumerState<_FlatDetail> createState() => _FlatDetailState();
@@ -137,6 +151,8 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.refreshError case final error?)
+              StaleDataBanner(error: error, onRetry: widget.onRetry),
             if (_flat.isArchived)
               Card(
                 color: colors.secondaryContainer,

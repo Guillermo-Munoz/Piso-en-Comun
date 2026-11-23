@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'app_exceptions.dart';
 import 'session_errors.dart';
 
 const sessionExpiredMessage = 'Tu sesión ha caducado. Vuelve a iniciar sesión.';
@@ -11,6 +12,7 @@ const sessionExpiredMessage = 'Tu sesión ha caducado. Vuelve a iniciar sesión.
 /// ...) as the exception message, so the rule and its wording stay apart.
 String userMessageFor(Object error) {
   if (isSessionExpiredError(error)) return sessionExpiredMessage;
+  if (error is NotFoundException) return 'No existe o ya no tienes acceso.';
   if (error is http.ClientException) {
     return 'No hay conexión. Comprueba tu red y vuelve a intentarlo.';
   }
