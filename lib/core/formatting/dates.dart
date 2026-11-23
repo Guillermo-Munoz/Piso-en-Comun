@@ -18,6 +18,11 @@ final _dateFormat = DateFormat('d MMM y', 'es_ES');
 /// "1 sept 2026"
 String formatDate(DateTime date) => _dateFormat.format(date);
 
+final _longDateFormat = DateFormat('EEEE, d MMM y', 'es_ES');
+
+/// "martes, 6 oct 2026"
+String formatLongDate(DateTime date) => _longDateFormat.format(date);
+
 /// "1 sept 2026 – 30 jun 2027"
 String formatDateRange(DateTime start, DateTime end) =>
     '${formatDate(start)} – ${formatDate(end)}';

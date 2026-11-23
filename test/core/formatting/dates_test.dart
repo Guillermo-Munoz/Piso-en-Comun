@@ -13,6 +13,7 @@ void main() {
   });
 
   test('dates are shown in Spanish', () {
+    expect(formatLongDate(DateTime(2026, 10, 6)), 'martes, 6 oct 2026');
     expect(formatDate(DateTime(2026, 9, 1)), '1 sept 2026');
     expect(
       formatDateRange(DateTime(2026, 9, 1), DateTime(2027, 6, 30)),

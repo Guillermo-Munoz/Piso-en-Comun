@@ -102,4 +102,20 @@ void main() {
       'piso.',
     );
   });
+
+  test('agenda rules have their own explanation', () {
+    expect(
+      userMessageFor(
+        const PostgrestException(message: 'activity_outside_period'),
+      ),
+      'El día está fuera del periodo del piso.',
+    );
+    expect(
+      userMessageFor(
+        const PostgrestException(message: 'flat_dates_exclude_activities'),
+      ),
+      'Hay actividades fuera de las nuevas fechas. Muévelas o bórralas '
+      'antes de cambiar el periodo.',
+    );
+  });
 }
