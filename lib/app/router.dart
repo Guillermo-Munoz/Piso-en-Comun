@@ -1,13 +1,69 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/connection/connection_check_screen.dart';
+import '../features/auth/domain/auth_status.dart';
+import '../features/auth/presentation/auth_providers.dart';
+import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_screen.dart';
+import '../features/flats/presentation/my_flats_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
 
-/// Routes grow feature by feature; phase 2 adds the auth redirect.
-final appRouter = GoRouter(
-  routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const ConnectionCheckScreen(),
-    ),
-  ],
-);
+const _publicPaths = {'/login', '/register', '/forgot-password'};
+
+/// Where to send the user for [status] when they try to open [location], or
+/// null to let them through.
+String? authRedirect(AuthStatus status, Uri location) {
+  final path = location.path;
+  switch (status) {
+    case SignedIn():
+      // /forgot-password is left alone: verifying the recovery code signs
+      // the user in before the new password is saved.
+      return path == '/login' || path == '/register' ? '/flats' : null;
+    case SignedOut(:final reason):
+      if (_publicPaths.contains(path)) return null;
+      return reason == SessionEndReason.expired ? '/login?expired=1' : '/login';
+  }
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final status = ValueNotifier<AuthStatus>(ref.read(authStatusProvider));
+  ref.listen(authStatusProvider, (_, next) => status.value = next);
+
+  final router = GoRouter(
+    initialLocation: '/flats',
+    refreshListenable: status,
+    redirect: (context, state) => authRedirect(status.value, state.uri),
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => LoginScreen(
+          sessionExpired: state.uri.queryParameters['expired'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/flats',
+        builder: (context, state) => const MyFlatsScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+    ],
+  );
+
+  ref.onDispose(() {
+    router.dispose();
+    status.dispose();
+  });
+  return router;
+});

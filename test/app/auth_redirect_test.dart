@@ -1,0 +1,41 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:piso_en_comun/app/router.dart';
+import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
+
+void main() {
+  const signedIn = SignedIn(AppUser(id: 'u1', email: 'paula@test.local'));
+  const signedOut = SignedOut();
+  const expired = SignedOut(reason: SessionEndReason.expired);
+
+  test('a valid session opening the app lands on "Mis pisos"', () {
+    expect(authRedirect(signedIn, Uri.parse('/login')), '/flats');
+    expect(authRedirect(signedIn, Uri.parse('/register')), '/flats');
+  });
+
+  test('a signed in user stays on private screens', () {
+    expect(authRedirect(signedIn, Uri.parse('/flats')), isNull);
+    expect(authRedirect(signedIn, Uri.parse('/profile')), isNull);
+  });
+
+  test(
+    'password recovery is not interrupted when the code signs the user in',
+    () {
+      expect(authRedirect(signedIn, Uri.parse('/forgot-password')), isNull);
+    },
+  );
+
+  test('without a session every private screen goes to login', () {
+    expect(authRedirect(signedOut, Uri.parse('/flats')), '/login');
+    expect(authRedirect(signedOut, Uri.parse('/profile')), '/login');
+  });
+
+  test('an expired session tells the login screen why', () {
+    expect(authRedirect(expired, Uri.parse('/flats')), '/login?expired=1');
+  });
+
+  test('public screens stay reachable without a session', () {
+    for (final path in ['/login', '/register', '/forgot-password']) {
+      expect(authRedirect(signedOut, Uri.parse(path)), isNull, reason: path);
+    }
+  });
+}
