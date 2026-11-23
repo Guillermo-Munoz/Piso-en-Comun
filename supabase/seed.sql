@@ -1,0 +1,2 @@
+-- Demo data. Loaded by `supabase db reset` after every migration.
+-- Phase 8 fills it with the shared flat, a private flat and demo accounts.
