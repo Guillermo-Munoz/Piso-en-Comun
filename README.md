@@ -71,13 +71,12 @@ Requisitos: Flutter 3.47 o superior (Dart 3.13); Node.js 20 o superior, solo par
 
 ## Datos y cuentas de demostración
 
-`tool/seed_demo.dart` crea los datos usando las mismas funciones y permisos que la app. Se puede volver a ejecutar: salta lo que ya existe. Necesita la **clave secreta** del proyecto solo para crear cuentas ya confirmadas, y se pasa como variable de entorno, nunca en un archivo:
+Los datos están en [`supabase/demo_data.sql`](supabase/demo_data.sql). Se puede ejecutar varias veces: lo que ya existe se salta. Hay dos formas de cargarlo:
 
-```bash
-SUPABASE_SECRET_KEY=sb_secret_... dart run tool/seed_demo.dart
-```
+- Pegar el archivo en el **editor SQL** del panel de Supabase y pulsar *Run*. Se ejecuta como administrador, así que no hace falta ninguna clave.
+- Desde la terminal: `npx supabase db query --remote --file supabase/demo_data.sql`.
 
-En PowerShell: `$env:SUPABASE_SECRET_KEY="sb_secret_..."; dart run tool/seed_demo.dart`.
+El script crea las cuentas ya confirmadas, con contraseña, en `auth.users` y `auth.identities`. El perfil de cada una lo crea el trigger de registro.
 
 Contraseña de todas las cuentas: `PisoDemo-2026`.
 
@@ -88,9 +87,9 @@ Contraseña de todas las cuentas: `PisoDemo-2026`.
 | `marcos.demo@example.com` | lector | — |
 | `lucia.demo@example.com` | — | — |
 
-El piso compartido trae una agenda con limpieza, compra y reunión, dos gastos y un documento. Uno de los gastos lo registró Ana pero lo pagó Marcos, que es lector. Lucía no pertenece a ningún piso: sirve para mostrar que una cuenta ajena no puede abrir los documentos.
+El piso compartido trae una agenda con limpieza, compra y reunión, y dos gastos. Los documentos se suben durante la demo, porque un archivo no se puede crear desde SQL. Uno de los gastos lo registró Ana pero lo pagó Marcos, que es lector. Lucía no pertenece a ningún piso: sirve para mostrar que una cuenta ajena no puede abrir los documentos.
 
-El correo integrado de Supabase está pensado para pruebas y envía muy pocos mensajes por hora. Las cuentas de demostración se crean ya confirmadas y no necesitan correo.
+El correo integrado de Supabase está pensado para pruebas y envía muy pocos mensajes por hora. Las cuentas de demostración ya están confirmadas y no necesitan correo.
 
 ## Pruebas
 
@@ -130,7 +129,7 @@ lib/
 supabase/
   migrations/          esquema, restricciones, funciones y políticas, versionados
   tests/database/      pruebas pgTAP
-tool/                  scripts de demostración y de comprobación
+tool/                  comprobación de concurrencia contra la nube
 ```
 
 - **Estado:** Riverpod. Cada provider con datos de una cuenta depende del usuario actual, así que al cambiar de cuenta o cerrar sesión se reconstruye y no queda nada de la anterior.
@@ -226,7 +225,7 @@ Para descargar, la app pide un enlace firmado de 60 segundos. Storage lo niega a
 
 ## Guion de la demostración
 
-Antes de empezar: `dart run tool/seed_demo.dart`, con dos sesiones abiertas (por ejemplo Chrome y un emulador) y la app abierta en las dos.
+Antes de empezar: cargar `supabase/demo_data.sql`, con dos sesiones abiertas (por ejemplo Chrome y un emulador) y la app abierta en las dos.
 
 1. **Paula crea el piso**: se registra o entra como `paula.demo@example.com`, crea un piso y comprueba que aparece como propietaria en «Mis pisos» (criterio 1).
 2. **Invitaciones**: Paula invita a `ana.demo@example.com` como editora y a `marcos.demo@example.com` como lector y copia los códigos. Para el criterio 2, Marcos introduce el código de Ana: se rechaza («Esta invitación es para otra cuenta…») y la invitación sigue pendiente. Después Ana y Marcos aceptan cada uno su código. El criterio 3 se demuestra con `dart run tool/check_concurrent_accept.dart`.

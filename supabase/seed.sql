@@ -1,3 +1,3 @@
--- Demo data is created with tool/seed_demo.dart through the same API and
--- permissions the app uses (see README, "Datos y cuentas de demostración").
--- This file stays empty so `supabase db reset` rebuilds only the schema.
+-- Demo data lives in supabase/demo_data.sql (see README, "Datos y cuentas de
+-- demostración"). This file stays empty so `supabase db reset` rebuilds only
+-- the schema.

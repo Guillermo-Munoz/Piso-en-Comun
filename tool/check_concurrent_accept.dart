@@ -1,7 +1,7 @@
 // Acceptance criterion 3 against the real project: the same invitation is
 // accepted from two "devices" at the same time and only one membership may
-// exist afterwards. Needs the demo accounts (run tool/seed_demo.dart first);
-// it uses only the publishable key.
+// exist afterwards. Needs the demo accounts (load supabase/demo_data.sql
+// first); it uses only the publishable key.
 //
 //   dart run tool/check_concurrent_accept.dart
 //

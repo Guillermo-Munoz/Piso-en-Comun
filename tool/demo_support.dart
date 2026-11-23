@@ -44,7 +44,7 @@ Future<SupabaseClient> signInAs(String who) async {
   } on AuthException catch (error) {
     fail(
       'Could not sign in as $email (${error.message}). '
-      'Run `dart run tool/seed_demo.dart` first.',
+      'Load supabase/demo_data.sql first (see README).',
     );
   }
   return client;
