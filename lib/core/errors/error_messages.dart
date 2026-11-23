@@ -1,0 +1,36 @@
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'session_errors.dart';
+
+const sessionExpiredMessage = 'Tu sesión ha caducado. Vuelve a iniciar sesión.';
+
+/// Turns any error from a repository into a message the user understands.
+///
+/// Database functions raise short keys (`flat_archived`, `not_flat_owner`,
+/// ...) as the exception message, so the rule and its wording stay apart.
+String userMessageFor(Object error) {
+  if (isSessionExpiredError(error)) return sessionExpiredMessage;
+  if (error is http.ClientException) {
+    return 'No hay conexión. Comprueba tu red y vuelve a intentarlo.';
+  }
+  if (error is PostgrestException) {
+    final byKey = _messagesByKey[error.message];
+    if (byKey != null) return byKey;
+    if (error.code == '42501') {
+      return 'No tienes permiso para hacer este cambio.';
+    }
+    // `.single()` after an update that RLS filtered out: nothing was saved.
+    if (error.code == 'PGRST116') {
+      return 'No se ha podido guardar: puede que ya no tengas permiso o que el '
+          'piso se haya archivado. Vuelve a cargar la pantalla.';
+    }
+  }
+  return 'Algo ha fallado. Inténtalo de nuevo.';
+}
+
+const _messagesByKey = {
+  'flat_archived': 'El piso está archivado: solo se puede consultar.',
+  'not_flat_owner': 'No tienes permiso para hacer este cambio.',
+  'invalid_dates': 'La fecha de fin no puede ser anterior a la de inicio.',
+};

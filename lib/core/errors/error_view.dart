@@ -1,20 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart' as http;
 
 import '../../features/auth/presentation/auth_providers.dart';
+import 'error_messages.dart';
 import 'session_errors.dart';
 
-const sessionExpiredMessage = 'Tu sesión ha caducado. Vuelve a iniciar sesión.';
-
-String userMessageFor(Object error) {
-  if (isSessionExpiredError(error)) return sessionExpiredMessage;
-  if (error is http.ClientException) {
-    return 'No hay conexión. Comprueba tu red y vuelve a intentarlo.';
-  }
-  return 'Algo ha fallado. Inténtalo de nuevo.';
-}
+export 'error_messages.dart';
 
 /// Error state for a screen: explains what happened and offers the way out,
 /// either retrying or, if the session expired, signing in again.
