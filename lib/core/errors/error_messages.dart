@@ -16,6 +16,18 @@ String userMessageFor(Object error) {
   if (error is http.ClientException) {
     return 'No hay conexión. Comprueba tu red y vuelve a intentarlo.';
   }
+  if (error is StorageException) {
+    return switch (error.statusCode) {
+      '413' => 'El archivo supera los 10 MB.',
+      '415' => 'Solo se admiten archivos PDF, JPEG o PNG.',
+      // Storage answers 400/403/404 for a file outside your flats too, so
+      // an outsider learns nothing about it.
+      '400' || '403' || '404' => 'No existe o ya no tienes acceso.',
+      _ =>
+        'No se ha podido completar la operación con el archivo. '
+            'Inténtalo de nuevo.',
+    };
+  }
   if (error is PostgrestException) {
     final byKey = _messagesByKey[error.message];
     if (byKey != null) return byKey;
@@ -61,6 +73,10 @@ const _messagesByKey = {
   'not_expense_author': 'Solo puedes cambiar los gastos que registraste.',
   'not_allowed': 'No tienes permiso para hacer este cambio.',
   'expense_not_found': 'Este gasto ya no existe.',
+  'document_file_missing':
+      'El archivo no llegó a subirse entero. Vuelve a intentarlo.',
+  'document_not_found': 'Este documento ya no existe.',
+  'not_document_author': 'Solo puedes eliminar los documentos que subiste.',
   'flat_dates_exclude_activities':
       'Hay actividades fuera de las nuevas fechas. Muévelas o bórralas '
       'antes de cambiar el periodo.',
