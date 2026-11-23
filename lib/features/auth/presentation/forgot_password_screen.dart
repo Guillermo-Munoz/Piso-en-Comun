@@ -27,6 +27,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
   bool _codeSent = false;
+  bool _codeVerified = false;
   bool _submitting = false;
   String? _error;
 
@@ -64,13 +65,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Future<void> _resetPassword() async {
     if (!_resetForm.currentState!.validate()) return;
     await _run(() async {
-      await ref
-          .read(authRepositoryProvider)
-          .resetPassword(
-            email: _email.text,
-            code: _code.text,
-            newPassword: _password.text,
-          );
+      final repository = ref.read(authRepositoryProvider);
+      // The code is single use: once verified, a retry only resends the
+      // password (for example after "same password" or "too weak").
+      if (!_codeVerified) {
+        await repository.verifyRecoveryCode(
+          email: _email.text,
+          code: _code.text,
+        );
+        _codeVerified = true;
+      }
+      await repository.updatePassword(_password.text);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -157,6 +162,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ? null
                 : () => setState(() {
                     _codeSent = false;
+                    _codeVerified = false;
                     _error = null;
                   }),
             child: const Text('No me ha llegado: volver a enviar'),

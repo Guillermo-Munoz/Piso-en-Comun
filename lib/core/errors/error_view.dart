@@ -40,8 +40,15 @@ class ErrorView extends ConsumerWidget {
             if (expired)
               FilledButton(
                 onPressed: () async {
-                  await ref.read(authControllerProvider).signOut();
-                  if (context.mounted) context.go('/login?expired=1');
+                  // The session is already invalid: go to login even if
+                  // clearing it on the server fails.
+                  try {
+                    await ref.read(authControllerProvider).signOut();
+                  } on Exception {
+                    // Nothing else to do; the local session is unusable.
+                  } finally {
+                    if (context.mounted) context.go('/login?expired=1');
+                  }
                 },
                 child: const Text('Volver a iniciar sesión'),
               )

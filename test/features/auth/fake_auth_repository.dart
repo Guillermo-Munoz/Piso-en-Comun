@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:piso_en_comun/features/auth/domain/auth_failure.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_repository.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 
-/// In-memory [AuthRepository] for tests. [signInCompleter] lets a test hold
-/// a sign in open to observe the "submitting" state.
+/// In-memory [AuthRepository] for tests. [signInCompleter] holds a sign in
+/// open to observe the "submitting" state; the failure queues make the next
+/// calls fail with the given [AuthFailure].
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository([AuthStatus initial = const SignedOut()])
     : _status = initial;
@@ -12,7 +14,12 @@ class FakeAuthRepository implements AuthRepository {
   final _controller = StreamController<AuthStatus>.broadcast();
   AuthStatus _status;
   int signInCalls = 0;
+  int verifyRecoveryCodeCalls = 0;
+  int updatePasswordCalls = 0;
   Completer<void>? signInCompleter;
+  SignUpResult signUpResult = SignUpResult.needsEmailConfirmation;
+  final updatePasswordFailures = <AuthFailure>[];
+  final signOutFailures = <AuthFailure>[];
 
   void emit(AuthStatus status) {
     _status = status;
@@ -36,18 +43,32 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String displayName,
-  }) async => SignUpResult.needsEmailConfirmation;
+  }) async => signUpResult;
 
   @override
   Future<void> requestPasswordReset(String email) async {}
 
   @override
-  Future<void> resetPassword({
+  Future<void> verifyRecoveryCode({
     required String email,
     required String code,
-    required String newPassword,
-  }) async {}
+  }) async {
+    verifyRecoveryCodeCalls++;
+  }
 
   @override
-  Future<void> signOut() async => emit(const SignedOut());
+  Future<void> updatePassword(String newPassword) async {
+    updatePasswordCalls++;
+    if (updatePasswordFailures.isNotEmpty) {
+      throw AuthFailureException(updatePasswordFailures.removeAt(0));
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    if (signOutFailures.isNotEmpty) {
+      throw AuthFailureException(signOutFailures.removeAt(0));
+    }
+    emit(const SignedOut());
+  }
 }

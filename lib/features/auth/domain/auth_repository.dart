@@ -20,13 +20,15 @@ abstract interface class AuthRepository {
   /// Sends an email with a one-time code to reset the password.
   Future<void> requestPasswordReset(String email);
 
-  /// Verifies the emailed [code] and sets [newPassword]. Leaves the user
-  /// signed in.
-  Future<void> resetPassword({
+  /// Verifies the emailed recovery [code]. The code is single use and leaves
+  /// the user signed in, so [updatePassword] is a separate step that can be
+  /// retried on its own.
+  Future<void> verifyRecoveryCode({
     required String email,
     required String code,
-    required String newPassword,
   });
+
+  Future<void> updatePassword(String newPassword);
 
   Future<void> signOut();
 }

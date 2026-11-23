@@ -69,18 +69,20 @@ class SupabaseAuthRepository implements AuthRepository {
       _guard(() => _auth.resetPasswordForEmail(email.trim()));
 
   @override
-  Future<void> resetPassword({
+  Future<void> verifyRecoveryCode({
     required String email,
     required String code,
-    required String newPassword,
-  }) => _guard(() async {
-    await _auth.verifyOTP(
+  }) => _guard(
+    () => _auth.verifyOTP(
       type: OtpType.recovery,
       email: email.trim(),
       token: code.trim(),
-    );
-    await _auth.updateUser(UserAttributes(password: newPassword));
-  });
+    ),
+  );
+
+  @override
+  Future<void> updatePassword(String newPassword) =>
+      _guard(() => _auth.updateUser(UserAttributes(password: newPassword)));
 
   @override
   Future<void> signOut() => _guard(() async {
