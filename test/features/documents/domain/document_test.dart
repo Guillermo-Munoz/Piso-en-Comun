@@ -42,4 +42,15 @@ void main() {
     expect(formatFileSize(52000), '50,8 KB');
     expect(formatFileSize(3 * 1024 * 1024), '3,0 MB');
   });
+
+  test('titles are measured like the database does, in code points', () {
+    final emoji = '🏠' * 100;
+    expect(validateDocumentTitle(emoji), isNull);
+    expect(
+      validateDocumentTitle('$emoji!'),
+      'El título no puede superar los 100 caracteres.',
+    );
+    expect(suggestedDocumentTitle('$emoji$emoji.pdf').runes.length, 100);
+    expect(validateDocumentTitle('  '), 'Introduce un título.');
+  });
 }

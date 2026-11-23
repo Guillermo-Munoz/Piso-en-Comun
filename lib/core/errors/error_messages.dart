@@ -31,6 +31,10 @@ String userMessageFor(Object error) {
   if (error is PostgrestException) {
     final byKey = _messagesByKey[error.message];
     if (byKey != null) return byKey;
+    if (error.code == '23514') {
+      return 'Algún dato no cumple las reglas, por ejemplo un texto demasiado '
+          'largo. Revísalo y vuelve a intentarlo.';
+    }
     if (error.code == '42501') {
       return 'No tienes permiso para hacer este cambio.';
     }

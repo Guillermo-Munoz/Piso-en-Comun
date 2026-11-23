@@ -90,10 +90,26 @@ DocumentFileProblem? checkDocumentFile(String fileName, int sizeBytes) {
 String documentStoragePath(String flatId, String documentId) =>
     '$flatId/$documentId';
 
+/// Same unit as the database check (char_length counts code points, which
+/// Dart exposes as runes), so a valid title here is valid there.
+const maxDocumentTitleLength = 100;
+
 String suggestedDocumentTitle(String fileName) {
   final dot = fileName.lastIndexOf('.');
   final base = dot > 0 ? fileName.substring(0, dot) : fileName;
-  return base.length > 100 ? base.substring(0, 100) : base;
+  final runes = base.runes;
+  return runes.length > maxDocumentTitleLength
+      ? String.fromCharCodes(runes.take(maxDocumentTitleLength))
+      : base;
+}
+
+String? validateDocumentTitle(String? value) {
+  final title = (value ?? '').trim();
+  if (title.isEmpty) return 'Introduce un título.';
+  if (title.runes.length > maxDocumentTitleLength) {
+    return 'El título no puede superar los $maxDocumentTitleLength caracteres.';
+  }
+  return null;
 }
 
 /// "900 B", "50,8 KB", "3,0 MB".

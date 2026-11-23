@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -120,10 +121,7 @@ class SupabaseDocumentsRepository implements DocumentsRepository {
 
     final response = await http.Response.fromStream(await _http.send(request));
     if (response.statusCode >= 300) {
-      throw StorageException(
-        response.body,
-        statusCode: response.statusCode.toString(),
-      );
+      throw storageErrorFromResponse(response.statusCode, response.body);
     }
   }
 
@@ -152,4 +150,22 @@ class SupabaseDocumentsRepository implements DocumentsRepository {
       // Left in the private bucket, unreachable from the app.
     }
   }
+}
+
+/// Storage reports its own status (for example 413 or 415) inside the JSON
+/// body, sometimes with a different HTTP status. Prefer the body's, as the
+/// SDK does, so the user gets the right explanation.
+StorageException storageErrorFromResponse(int httpStatus, String body) {
+  var status = httpStatus.toString();
+  var message = body;
+  try {
+    final json = jsonDecode(body);
+    if (json is Map) {
+      status = (json['statusCode'] ?? status).toString();
+      message = (json['message'] ?? message).toString();
+    }
+  } on FormatException {
+    // Not JSON: keep the HTTP status and the raw body.
+  }
+  return StorageException(message, statusCode: status);
 }

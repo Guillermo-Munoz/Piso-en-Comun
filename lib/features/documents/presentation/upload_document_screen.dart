@@ -123,9 +123,7 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
               controller: _title,
               enabled: !_uploading,
               decoration: const InputDecoration(labelText: 'Título visible'),
-              maxLength: 100,
-              validator: (value) =>
-                  (value ?? '').trim().isEmpty ? 'Introduce un título.' : null,
+              validator: validateDocumentTitle,
             ),
           if (_progress case final progress? when _error == null) ...[
             LinearProgressIndicator(value: progress),
