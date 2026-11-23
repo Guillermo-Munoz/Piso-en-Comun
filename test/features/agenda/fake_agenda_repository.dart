@@ -11,13 +11,16 @@ class FakeAgendaRepository implements AgendaRepository {
 
   List<Activity> activities;
   int fetchCalls = 0;
-  final _changes = StreamController<void>.broadcast();
+  final _changes = StreamController<AgendaSignal>.broadcast();
   final saved = <ActivityDraft>[];
   Object? saveError;
   Completer<void>? saveCompleter;
   int saveCalls = 0;
 
-  void emitChange() => _changes.add(null);
+  void emitChange() => _changes.add(AgendaSignal.changed);
+
+  /// The connection came back after being lost.
+  void emitReconnected() => _changes.add(AgendaSignal.reconnected);
 
   @override
   Future<List<Activity>> fetchActivities(String flatId) async {
@@ -26,7 +29,7 @@ class FakeAgendaRepository implements AgendaRepository {
   }
 
   @override
-  Stream<void> watchChanges(String flatId) => _changes.stream;
+  Stream<AgendaSignal> watchChanges(String flatId) => _changes.stream;
 
   @override
   Future<void> create(ActivityDraft draft) async {

@@ -18,16 +18,28 @@ final activitiesProvider = FutureProvider.autoDispose
       return ref.watch(agendaRepositoryProvider).fetchActivities(flatId);
     });
 
-/// While watched, keeps a Realtime subscription for the flat and reloads
-/// [activitiesProvider] on every change or reconnection.
-final agendaLiveUpdatesProvider = Provider.autoDispose.family<void, String>((
-  ref,
-  flatId,
-) {
-  ref.watch(currentUserProvider);
-  final subscription = ref
-      .watch(agendaRepositoryProvider)
-      .watchChanges(flatId)
-      .listen((_) => ref.invalidate(activitiesProvider(flatId)));
-  ref.onDispose(subscription.cancel);
-});
+/// While listened to, keeps a Realtime subscription for the flat and
+/// reloads [activitiesProvider] on every signal. Its state counts the
+/// recovered connections, so the screen can say when one happened.
+class AgendaLiveUpdates extends Notifier<int> {
+  AgendaLiveUpdates(this.flatId);
+
+  final String flatId;
+
+  @override
+  int build() {
+    ref.watch(currentUserProvider);
+    final subscription = ref
+        .watch(agendaRepositoryProvider)
+        .watchChanges(flatId)
+        .listen((signal) {
+          ref.invalidate(activitiesProvider(flatId));
+          if (signal == AgendaSignal.reconnected) state = state + 1;
+        });
+    ref.onDispose(subscription.cancel);
+    return 0;
+  }
+}
+
+final agendaLiveUpdatesProvider = NotifierProvider.autoDispose
+    .family<AgendaLiveUpdates, int, String>(AgendaLiveUpdates.new);

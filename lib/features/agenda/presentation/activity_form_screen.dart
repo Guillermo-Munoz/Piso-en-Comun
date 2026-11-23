@@ -179,6 +179,8 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
             validator: validateActivityTitle,
           ),
           DropdownButtonFormField<ActivityCategory>(
+            // Long option labels must not widen the form on small screens.
+            isExpanded: true,
             initialValue: _category,
             decoration: const InputDecoration(labelText: 'Categoría'),
             items: [

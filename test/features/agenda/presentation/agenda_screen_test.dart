@@ -77,6 +77,25 @@ void main() {
     expect(find.textContaining('17:00'), findsNothing);
   });
 
+  testWidgets('a recovered connection reloads the agenda and says so', (
+    tester,
+  ) async {
+    final agenda = FakeAgendaRepository([_plumber()]);
+    await _pump(tester, agenda);
+    final before = agenda.fetchCalls;
+
+    agenda.activities = [_plumber(start: '18:00')];
+    agenda.emitReconnected();
+    await tester.pumpAndSettle();
+
+    expect(agenda.fetchCalls, greaterThan(before));
+    expect(find.textContaining('18:00'), findsOneWidget);
+    expect(
+      find.text('Conexión recuperada: agenda actualizada.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('returning to the app reloads the agenda', (tester) async {
     final agenda = FakeAgendaRepository([_plumber()]);
     await _pump(tester, agenda);
