@@ -8,8 +8,10 @@ import 'package:piso_en_comun/features/flats/domain/flat.dart';
 import 'package:piso_en_comun/features/flats/presentation/flat_detail_screen.dart';
 import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
 import 'package:piso_en_comun/features/flats/presentation/members_screen.dart';
+import 'package:piso_en_comun/features/invitations/presentation/invitations_providers.dart';
 
 import '../../auth/fake_auth_repository.dart';
+import '../../invitations/fake_invitations_repository.dart';
 import '../fake_flats_repository.dart';
 
 const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
@@ -27,6 +29,9 @@ Future<ProviderContainer> _pump(
       overrides: [
         authRepositoryProvider.overrideWithValue(FakeAuthRepository(_paula)),
         flatsRepositoryProvider.overrideWithValue(flats),
+        invitationsRepositoryProvider.overrideWithValue(
+          FakeInvitationsRepository(),
+        ),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -118,5 +123,6 @@ void main() {
     expect(find.text('Paula (tú)'), findsOneWidget);
     expect(find.text('Lector'), findsOneWidget);
     expect(find.text('?'), findsOneWidget);
+    expect(find.text('No hay invitaciones.'), findsOneWidget);
   });
 }

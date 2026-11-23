@@ -44,6 +44,9 @@ const _messagesByKey = {
   'invitation_expired':
       'Esta invitación ha caducado. Pide una nueva al propietario del piso.',
   'already_member': 'Esa persona ya es miembro del piso.',
+  'email_not_confirmed':
+      'Confirma tu correo con el enlace que te enviamos antes de unirte a un '
+      'piso.',
   'invalid_email': 'Ese correo no es válido.',
   'invalid_role': 'Solo se puede invitar como editor o lector.',
   'member_not_found': 'Ese miembro ya no está en el piso.',

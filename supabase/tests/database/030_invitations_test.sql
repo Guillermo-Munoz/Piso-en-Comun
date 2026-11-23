@@ -8,11 +8,11 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(27);
 
-insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-4000-a000-0000000000c1', 'paula@test.local', '{"display_name": "Paula"}'),
-  ('00000000-0000-4000-a000-0000000000c2', 'ana@test.local', '{"display_name": "Ana"}'),
-  ('00000000-0000-4000-a000-0000000000c3', 'marcos@test.local', '{"display_name": "Marcos"}'),
-  ('00000000-0000-4000-a000-0000000000c4', 'lucia@test.local', '{"display_name": "Lucía"}');
+insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values
+  ('00000000-0000-4000-a000-0000000000c1', 'paula@test.local', '{"display_name": "Paula"}', now()),
+  ('00000000-0000-4000-a000-0000000000c2', 'ana@test.local', '{"display_name": "Ana"}', now()),
+  ('00000000-0000-4000-a000-0000000000c3', 'marcos@test.local', '{"display_name": "Marcos"}', now()),
+  ('00000000-0000-4000-a000-0000000000c4', 'lucia@test.local', '{"display_name": "Lucía"}', now());
 
 -- Paula creates the flat and invites Ana as editor.
 set local role authenticated;

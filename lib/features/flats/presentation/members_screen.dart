@@ -42,7 +42,11 @@ class MembersScreen extends ConsumerWidget {
         value: members,
         onRetry: () => _reload(ref),
         builder: (value) => RefreshIndicator(
-          onRefresh: () async => _reload(ref),
+          // Keep the spinner until the members are reloaded.
+          onRefresh: () {
+            _reload(ref);
+            return ref.read(flatMembersProvider(flatId).future);
+          },
           child: ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [

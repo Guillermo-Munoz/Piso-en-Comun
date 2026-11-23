@@ -96,5 +96,10 @@ void main() {
       'El código no es válido. Revísalo o pide uno nuevo.',
     );
     expect(messageFor('already_member'), 'Esa persona ya es miembro del piso.');
+    expect(
+      messageFor('email_not_confirmed'),
+      'Confirma tu correo con el enlace que te enviamos antes de unirte a un '
+      'piso.',
+    );
   });
 }
