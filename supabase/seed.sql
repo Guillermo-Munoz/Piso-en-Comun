@@ -1,2 +1,3 @@
--- Demo data. Loaded by `supabase db reset` after every migration.
--- Phase 8 fills it with the shared flat, a private flat and demo accounts.
+-- Demo data is created with tool/seed_demo.dart through the same API and
+-- permissions the app uses (see README, "Datos y cuentas de demostración").
+-- This file stays empty so `supabase db reset` rebuilds only the schema.
