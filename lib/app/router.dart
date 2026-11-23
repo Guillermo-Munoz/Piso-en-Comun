@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../features/agenda/presentation/activity_form_screen.dart';
 import '../features/agenda/presentation/agenda_screen.dart';
 import '../features/auth/domain/auth_status.dart';
+import '../features/expenses/presentation/expense_detail_screen.dart';
+import '../features/expenses/presentation/expense_form_screen.dart';
+import '../features/expenses/presentation/expenses_screen.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -92,6 +95,35 @@ final routerProvider = Provider<GoRouter>((ref) {
                       flatId: state.pathParameters['flatId']!,
                       activityId: state.pathParameters['activityId'],
                     ),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'expenses',
+                builder: (context, state) =>
+                    ExpensesScreen(flatId: state.pathParameters['flatId']!),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) => ExpenseFormScreen(
+                      flatId: state.pathParameters['flatId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':expenseId',
+                    builder: (context, state) => ExpenseDetailScreen(
+                      flatId: state.pathParameters['flatId']!,
+                      expenseId: state.pathParameters['expenseId']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) => ExpenseFormScreen(
+                          flatId: state.pathParameters['flatId']!,
+                          expenseId: state.pathParameters['expenseId'],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

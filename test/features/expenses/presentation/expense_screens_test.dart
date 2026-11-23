@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
+import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
+import 'package:piso_en_comun/features/expenses/domain/expense.dart';
+import 'package:piso_en_comun/features/expenses/domain/split.dart';
+import 'package:piso_en_comun/features/expenses/presentation/expense_form_screen.dart';
+import 'package:piso_en_comun/features/expenses/presentation/expenses_providers.dart';
+import 'package:piso_en_comun/features/expenses/presentation/expenses_screen.dart';
+import 'package:piso_en_comun/features/flats/domain/flat.dart';
+import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
+
+import '../../auth/fake_auth_repository.dart';
+import '../../flats/fake_flats_repository.dart';
+import '../fake_expenses_repository.dart';
+
+const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
+
+final _members = [
+  for (final (id, name, role) in [
+    ('paula', 'Paula', FlatRole.owner),
+    ('ana', 'Ana', FlatRole.editor),
+    ('marcos', 'Marcos', FlatRole.reader),
+  ])
+    FlatMember(
+      userId: id,
+      displayName: name,
+      role: role,
+      joinedAt: DateTime(2026, 9, 1),
+    ),
+];
+
+Expense _equal(String id, String title, int amount, List<String> people) {
+  final shares = splitEqually(totalCents: amount, participantIds: people);
+  return Expense(
+    id: id,
+    flatId: 'flat-1',
+    createdBy: 'paula',
+    paidBy: 'paula',
+    title: title,
+    amountCents: amount,
+    date: DateTime(2026, 10, 2),
+    category: ExpenseCategory.bills,
+    splitMode: SplitMode.equal,
+    shares: shares,
+  );
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  FakeExpensesRepository expenses, {
+  required String location,
+  FlatRole role = FlatRole.owner,
+}) async {
+  final router = GoRouter(
+    initialLocation: '/expenses',
+    routes: [
+      GoRoute(
+        path: '/expenses',
+        builder: (_, _) => const ExpensesScreen(flatId: 'flat-1'),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, _) => const ExpenseFormScreen(flatId: 'flat-1'),
+          ),
+        ],
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      retry: (_, _) => null,
+      overrides: [
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository(_paula)),
+        flatsRepositoryProvider.overrideWithValue(
+          FakeFlatsRepository(
+            myFlat: MyFlat(flat: testFlat(), role: role),
+            members: _members,
+          ),
+        ),
+        expensesRepositoryProvider.overrideWithValue(expenses),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
+  if (location != '/expenses') router.push(location);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _enterAmount(WidgetTester tester, String label, String value) =>
+    tester.enterText(find.widgetWithText(TextFormField, label), value);
+
+void main() {
+  setUpAll(() => initializeDateFormatting('es_ES'));
+
+  testWidgets('the summary reproduces the reference example of the brief', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      FakeExpensesRepository([
+        _equal('e1', 'Factura', 9000, ['paula', 'ana', 'marcos']),
+        _equal('e2', 'Compra', 2400, ['paula', 'ana']),
+      ]),
+      location: '/expenses',
+    );
+
+    await tester.tap(find.text('Resumen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('114,00 €'), findsOneWidget);
+    expect(find.text('Debe recibir +72,00 €'), findsOneWidget);
+    expect(find.text('Debe aportar −42,00 €'), findsOneWidget);
+    expect(find.text('Debe aportar −30,00 €'), findsOneWidget);
+  });
+
+  testWidgets('a member with nothing pending shows "Al día"', (tester) async {
+    await _pump(tester, FakeExpensesRepository(), location: '/expenses');
+
+    await tester.tap(find.text('Resumen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Al día'), findsNWidgets(3));
+  });
+
+  testWidgets('a reader cannot add expenses', (tester) async {
+    await _pump(
+      tester,
+      FakeExpensesRepository(),
+      location: '/expenses',
+      role: FlatRole.reader,
+    );
+    expect(find.text('Nuevo gasto'), findsNothing);
+  });
+
+  testWidgets('equal split previews 3,34 / 3,33 / 3,33 in selection order', (
+    tester,
+  ) async {
+    final repo = FakeExpensesRepository();
+    await _pump(tester, repo, location: '/expenses/new');
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Concepto'),
+      'Pan',
+    );
+    await _enterAmount(tester, 'Importe (€)', '10,00');
+    for (final name in ['Ana', 'Paula', 'Marcos']) {
+      // Same callback a tap runs; the tap itself is not what is under test.
+      tester
+          .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, name))
+          .onChanged!(true);
+      await tester.pump();
+    }
+
+    expect(find.text('3,34 €'), findsOneWidget);
+    expect(find.text('3,33 €'), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text('Guardar gasto'));
+    await tester.tap(find.text('Guardar gasto'));
+    await tester.pumpAndSettle();
+
+    expect(repo.saved.single.shares, const [
+      SplitShare('ana', 334),
+      SplitShare('paula', 333),
+      SplitShare('marcos', 333),
+    ]);
+  });
+
+  testWidgets('a custom split can only be saved when it matches the total', (
+    tester,
+  ) async {
+    final repo = FakeExpensesRepository();
+    await _pump(tester, repo, location: '/expenses/new');
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Concepto'),
+      'Luz',
+    );
+    await _enterAmount(tester, 'Importe (€)', '20,00');
+    await tester.ensureVisible(find.text('Personalizado'));
+    await tester.tap(find.text('Personalizado'));
+    await tester.pump();
+    await _enterAmount(tester, 'Paula', '10,00');
+    await _enterAmount(tester, 'Ana', '9,99');
+    await tester.pump();
+
+    expect(find.text('Faltan 0,01 € por repartir.'), findsOneWidget);
+    final save = find.widgetWithText(FilledButton, 'Guardar gasto');
+    await tester.ensureVisible(save);
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+
+    await _enterAmount(tester, 'Ana', '10,00');
+    await tester.pump();
+
+    expect(find.text('El reparto cuadra con el total.'), findsOneWidget);
+    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+  });
+}

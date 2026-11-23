@@ -12,7 +12,9 @@ class SubmitButton extends StatelessWidget {
 
   final String label;
   final bool submitting;
-  final VoidCallback onPressed;
+
+  /// Null disables the button, for example while the form is incomplete.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

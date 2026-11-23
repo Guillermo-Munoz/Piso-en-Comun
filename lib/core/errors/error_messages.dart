@@ -51,6 +51,16 @@ const _messagesByKey = {
   'invalid_role': 'Solo se puede invitar como editor o lector.',
   'member_not_found': 'Ese miembro ya no está en el piso.',
   'activity_outside_period': 'El día está fuera del periodo del piso.',
+  'invalid_amount': 'El importe debe ser mayor que cero.',
+  'split_empty': 'Elige al menos una persona para el reparto.',
+  'split_duplicate': 'Una persona aparece dos veces en el reparto.',
+  'split_negative': 'Ningún importe del reparto puede ser negativo.',
+  'split_sum_mismatch': 'El reparto no suma el total del gasto.',
+  'payer_not_member': 'Quien pagó ya no es miembro del piso.',
+  'participant_not_member': 'Alguien del reparto ya no es miembro del piso.',
+  'not_expense_author': 'Solo puedes cambiar los gastos que registraste.',
+  'not_allowed': 'No tienes permiso para hacer este cambio.',
+  'expense_not_found': 'Este gasto ya no existe.',
   'flat_dates_exclude_activities':
       'Hay actividades fuera de las nuevas fechas. Muévelas o bórralas '
       'antes de cambiar el periodo.',
