@@ -94,6 +94,16 @@ Future<void> _pump(
 Future<void> _enterAmount(WidgetTester tester, String label, String value) =>
     tester.enterText(find.widgetWithText(TextFormField, label), value);
 
+/// Opens "Pagado por" and picks [name] from the menu.
+Future<void> _choosePayer(WidgetTester tester, String name) async {
+  final field = find.byKey(const Key('paid-by'));
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(name).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() => initializeDateFormatting('es_ES'));
 
@@ -159,6 +169,7 @@ void main() {
     expect(find.text('3,34 €'), findsOneWidget);
     expect(find.text('3,33 €'), findsNWidgets(2));
 
+    await _choosePayer(tester, 'Paula');
     await tester.ensureVisible(find.text('Guardar gasto'));
     await tester.tap(find.text('Guardar gasto'));
     await tester.pumpAndSettle();
@@ -198,5 +209,35 @@ void main() {
 
     expect(find.text('El reparto cuadra con el total.'), findsOneWidget);
     expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+  });
+
+  testWidgets('the payer starts empty and must be chosen', (tester) async {
+    final repo = FakeExpensesRepository();
+    await _pump(tester, repo, location: '/expenses/new');
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Concepto'),
+      'Pan',
+    );
+    await _enterAmount(tester, 'Importe (€)', '10,00');
+    tester
+        .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Ana'))
+        .onChanged!(true);
+    await tester.pump();
+
+    final save = find.text('Guardar gasto');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Elige quién pagó.'), findsOneWidget);
+    expect(repo.saved, isEmpty);
+
+    await _choosePayer(tester, 'Marcos');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(repo.saved.single.paidBy, 'marcos');
   });
 }
