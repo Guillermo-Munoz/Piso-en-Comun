@@ -42,15 +42,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
   Future<void> _pickDay(Flat? flat, List<Activity> activities) async {
     final today = DateTime.now();
-    // Without a selected day, open on the next activity (or the last one).
-    final upcoming = activities.where((a) => !a.date.isBefore(today));
-    var initial =
-        _day ??
-        (upcoming.isNotEmpty
-            ? upcoming.first.date
-            : activities.isNotEmpty
-            ? activities.last.date
-            : today);
+    var initial = _day ?? pickerStartDay(activities, today);
     final bounds = datePickerBounds(
       value: initial,
       firstDate: flat?.startDate,

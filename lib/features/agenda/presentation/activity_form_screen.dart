@@ -29,16 +29,24 @@ class ActivityFormScreen extends ConsumerWidget {
     final activities = ref.watch(activitiesProvider(flatId));
     final title = activityId == null ? 'Nueva actividad' : 'Editar actividad';
 
+    // Errors first; while either is still loading, a spinner.
+    final failed = flat.hasError
+        ? flat
+        : activities.hasError
+        ? activities
+        : null;
     final loading = Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: AsyncContent(
-        value: flat.hasError ? flat : activities,
-        onRetry: () {
-          ref.invalidate(flatProvider(flatId));
-          ref.invalidate(activitiesProvider(flatId));
-        },
-        builder: (_) => const SizedBox.shrink(),
-      ),
+      body: failed == null
+          ? const Center(child: CircularProgressIndicator())
+          : AsyncContent(
+              value: failed,
+              onRetry: () {
+                ref.invalidate(flatProvider(flatId));
+                ref.invalidate(activitiesProvider(flatId));
+              },
+              builder: (_) => const SizedBox.shrink(),
+            ),
     );
     final myFlat = flat.value;
     final list = activities.value;

@@ -26,9 +26,9 @@ insert into public.flat_members (flat_id, user_id, role) values
   ('00000000-0000-4000-b000-0000000000e1', '00000000-0000-4000-a000-0000000000e3', 'reader');
 
 select ok(
-  exists (select 1 from pg_publication_tables
-          where pubname = 'supabase_realtime' and tablename = 'activities'),
-  'activities are published to Realtime'
+  not exists (select 1 from pg_publication_tables
+              where pubname = 'supabase_realtime' and tablename = 'activities'),
+  'activities use private Broadcast, not Postgres Changes'
 );
 
 -- Paula (owner) adds a cleaning shift.

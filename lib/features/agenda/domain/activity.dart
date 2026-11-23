@@ -143,5 +143,15 @@ List<AgendaDay> groupAgenda(
   return days;
 }
 
+/// Day a date picker opens on: the first activity from [today] on (today
+/// included), else the last activity, else [today].
+DateTime pickerStartDay(List<Activity> sortedActivities, DateTime today) {
+  final day = DateTime(today.year, today.month, today.day);
+  for (final activity in sortedActivities) {
+    if (!activity.date.isBefore(day)) return activity.date;
+  }
+  return sortedActivities.isNotEmpty ? sortedActivities.last.date : day;
+}
+
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

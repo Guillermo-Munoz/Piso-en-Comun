@@ -33,27 +33,28 @@ class SupabaseAgendaRepository implements AgendaRepository {
     final controller = StreamController<void>(
       onCancel: () => _client.removeChannel(channel),
     );
-    channel = _client
-        .channel('agenda:$flatId')
-        .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'activities',
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'flat_id',
-            value: flatId,
-          ),
-          callback: (_) => controller.add(null),
-        )
-        .subscribe((status, _) {
-          // Also after a reconnection: changes made while offline produced
-          // no events, so the agenda must be read again.
-          if (status == RealtimeSubscribeStatus.subscribed &&
-              !controller.isClosed) {
-            controller.add(null);
-          }
-        });
+    // Private channel: the database broadcasts every change of the flat
+    // agenda here (deletions included), and RLS on realtime.messages lets
+    // only members listen.
+    channel = _client.channel(
+      'flat:$flatId:agenda',
+      opts: const RealtimeChannelConfig(private: true),
+    );
+    for (final operation in const ['INSERT', 'UPDATE', 'DELETE']) {
+      channel.onBroadcast(
+        event: operation,
+        callback: (_) => controller.isClosed ? null : controller.add(null),
+      );
+    }
+    channel.subscribe((status, _) {
+      // Also on the first subscription: a change made between the first
+      // read and the subscription would otherwise be missed. That costs one
+      // extra read when the agenda opens.
+      if (status == RealtimeSubscribeStatus.subscribed &&
+          !controller.isClosed) {
+        controller.add(null);
+      }
+    });
     return controller.stream;
   }
 

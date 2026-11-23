@@ -14,6 +14,8 @@ class FakeAgendaRepository implements AgendaRepository {
   final _changes = StreamController<void>.broadcast();
   final saved = <ActivityDraft>[];
   Object? saveError;
+  Completer<void>? saveCompleter;
+  int saveCalls = 0;
 
   void emitChange() => _changes.add(null);
 
@@ -28,12 +30,16 @@ class FakeAgendaRepository implements AgendaRepository {
 
   @override
   Future<void> create(ActivityDraft draft) async {
+    saveCalls++;
+    await saveCompleter?.future;
     if (saveError case final error?) throw error;
     saved.add(draft);
   }
 
   @override
   Future<void> update(ActivityDraft draft) async {
+    saveCalls++;
+    await saveCompleter?.future;
     if (saveError case final error?) throw error;
     saved.add(draft);
   }

@@ -76,4 +76,25 @@ void main() {
     expect(ActivityCategory.technician.dbValue, 'technician');
     expect(() => ActivityCategory.parse('party'), throwsArgumentError);
   });
+
+  test('the day picker opens on today when there are activities today', () {
+    final activities = [
+      _activity('past', DateTime(2026, 10, 1), '09:00'),
+      _activity('today', DateTime(2026, 10, 6), '08:00'),
+      _activity('later', DateTime(2026, 10, 9), '09:00'),
+    ];
+    // At 20:00 the 08:00 activity of today still counts as today.
+    expect(
+      pickerStartDay(activities, DateTime(2026, 10, 6, 20)),
+      DateTime(2026, 10, 6),
+    );
+    expect(
+      pickerStartDay(activities, DateTime(2026, 10, 20)),
+      DateTime(2026, 10, 9),
+    );
+    expect(
+      pickerStartDay(const [], DateTime(2026, 10, 6, 20)),
+      DateTime(2026, 10, 6),
+    );
+  });
 }
