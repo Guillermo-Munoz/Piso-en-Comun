@@ -129,4 +129,23 @@ void main() {
       'Solo puedes cambiar los gastos que registraste.',
     );
   });
+
+  test('storage problems have their own explanation', () {
+    expect(
+      userMessageFor(const StorageException('too big', statusCode: '413')),
+      'El archivo supera los 10 MB.',
+    );
+    expect(
+      userMessageFor(
+        const StorageException('Object not found', statusCode: '400'),
+      ),
+      'No existe o ya no tienes acceso.',
+    );
+    expect(
+      userMessageFor(
+        const PostgrestException(message: 'document_file_missing'),
+      ),
+      'El archivo no llegó a subirse entero. Vuelve a intentarlo.',
+    );
+  });
 }
