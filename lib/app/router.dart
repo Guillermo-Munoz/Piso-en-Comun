@@ -11,6 +11,8 @@ import '../features/flats/presentation/flat_detail_screen.dart';
 import '../features/flats/presentation/flat_form_screen.dart';
 import '../features/flats/presentation/members_screen.dart';
 import '../features/flats/presentation/my_flats_screen.dart';
+import '../features/invitations/presentation/invite_screen.dart';
+import '../features/invitations/presentation/join_flat_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot-password'};
@@ -72,6 +74,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     FlatFormScreen(flatId: state.pathParameters['flatId']),
               ),
               GoRoute(
+                path: 'invite',
+                builder: (context, state) =>
+                    InviteScreen(flatId: state.pathParameters['flatId']!),
+              ),
+              GoRoute(
                 path: 'members',
                 builder: (context, state) =>
                     MembersScreen(flatId: state.pathParameters['flatId']!),
@@ -79,6 +86,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/join',
+        builder: (context, state) => const JoinFlatScreen(),
       ),
       GoRoute(
         path: '/profile',

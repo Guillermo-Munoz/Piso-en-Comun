@@ -19,6 +19,11 @@ class MyFlatsScreen extends ConsumerWidget {
         title: const Text('Mis pisos'),
         actions: [
           IconButton(
+            tooltip: 'Unirme con código',
+            icon: const Icon(Icons.group_add_outlined),
+            onPressed: () => context.push('/join'),
+          ),
+          IconButton(
             tooltip: 'Perfil',
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => context.push('/profile'),
@@ -60,7 +65,7 @@ class _FlatList extends StatelessWidget {
           SizedBox(height: 16),
           Text(
             'Todavía no participas en ningún piso.\n'
-            'Crea uno o pide a un compañero que te invite.',
+            'Crea uno, o únete con el código que te pase un compañero.',
             textAlign: TextAlign.center,
           ),
         ],

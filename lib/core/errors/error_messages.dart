@@ -35,4 +35,19 @@ const _messagesByKey = {
   'flat_archived': 'El piso está archivado: solo se puede consultar.',
   'not_flat_owner': 'No tienes permiso para hacer este cambio.',
   'invalid_dates': 'La fecha de fin no puede ser anterior a la de inicio.',
+  'invitation_not_found': 'El código no es válido. Revísalo o pide uno nuevo.',
+  'invitation_wrong_account':
+      'Esta invitación es para otra cuenta. Inicia sesión con el correo '
+      'al que se envió.',
+  'invitation_used': 'Esta invitación ya se ha usado.',
+  'invitation_revoked': 'El propietario ha revocado esta invitación.',
+  'invitation_expired':
+      'Esta invitación ha caducado. Pide una nueva al propietario del piso.',
+  'already_member': 'Esa persona ya es miembro del piso.',
+  'email_not_confirmed':
+      'Confirma tu correo con el enlace que te enviamos antes de unirte a un '
+      'piso.',
+  'invalid_email': 'Ese correo no es válido.',
+  'invalid_role': 'Solo se puede invitar como editor o lector.',
+  'member_not_found': 'Ese miembro ya no está en el piso.',
 };

@@ -73,4 +73,33 @@ void main() {
       'No existe o ya no tienes acceso.',
     );
   });
+
+  test('each invitation problem has its own explanation', () {
+    String messageFor(String key) =>
+        userMessageFor(PostgrestException(message: key, code: 'P0001'));
+    expect(
+      messageFor('invitation_expired'),
+      'Esta invitación ha caducado. Pide una nueva al propietario del piso.',
+    );
+    expect(
+      messageFor('invitation_revoked'),
+      'El propietario ha revocado esta invitación.',
+    );
+    expect(
+      messageFor('invitation_wrong_account'),
+      'Esta invitación es para otra cuenta. Inicia sesión con el correo '
+      'al que se envió.',
+    );
+    expect(messageFor('invitation_used'), 'Esta invitación ya se ha usado.');
+    expect(
+      messageFor('invitation_not_found'),
+      'El código no es válido. Revísalo o pide uno nuevo.',
+    );
+    expect(messageFor('already_member'), 'Esa persona ya es miembro del piso.');
+    expect(
+      messageFor('email_not_confirmed'),
+      'Confirma tu correo con el enlace que te enviamos antes de unirte a un '
+      'piso.',
+    );
+  });
 }

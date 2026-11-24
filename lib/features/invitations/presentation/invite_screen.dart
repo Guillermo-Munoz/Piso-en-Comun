@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/errors/error_view.dart';
+import '../../../core/formatting/dates.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/submit_button.dart';
+import '../../auth/presentation/validators.dart';
+import '../../flats/domain/flat.dart';
+import '../domain/invitation.dart';
+import 'invitations_providers.dart';
+
+class InviteScreen extends ConsumerStatefulWidget {
+  const InviteScreen({super.key, required this.flatId});
+
+  final String flatId;
+
+  @override
+  ConsumerState<InviteScreen> createState() => _InviteScreenState();
+}
+
+class _InviteScreenState extends ConsumerState<InviteScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  FlatRole _role = FlatRole.editor;
+  bool _submitting = false;
+  String? _error;
+  CreatedInvitation? _created;
+  String? _invitedEmail;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    if (_submitting || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      final created = await ref
+          .read(invitationsRepositoryProvider)
+          .create(flatId: widget.flatId, email: _email.text, role: _role);
+      if (!mounted) return;
+      ref.invalidate(flatInvitationsProvider(widget.flatId));
+      setState(() {
+        _created = created;
+        _invitedEmail = _email.text.trim().toLowerCase();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = userMessageFor(error));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  void _inviteAnother() => setState(() {
+    _created = null;
+    _email.clear();
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (_created case final created?) {
+      return _CreatedInvitationView(
+        created: created,
+        email: _invitedEmail!,
+        onInviteAnother: _inviteAnother,
+      );
+    }
+
+    return Form(
+      key: _formKey,
+      child: FormPage(
+        title: 'Invitar al piso',
+        children: [
+          TextFormField(
+            controller: _email,
+            decoration: const InputDecoration(labelText: 'Correo del invitado'),
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
+            validator: validateEmail,
+          ),
+          const Text('Rol'),
+          SegmentedButton<FlatRole>(
+            segments: const [
+              ButtonSegment(
+                value: FlatRole.editor,
+                label: Text('Editor'),
+                icon: Icon(Icons.edit_outlined),
+              ),
+              ButtonSegment(
+                value: FlatRole.reader,
+                label: Text('Lector'),
+                icon: Icon(Icons.visibility_outlined),
+              ),
+            ],
+            selected: {_role},
+            onSelectionChanged: (selection) =>
+                setState(() => _role = selection.first),
+          ),
+          Text(
+            _role == FlatRole.editor
+                ? 'Podrá crear actividades, gastos y documentos, y editar los suyos.'
+                : 'Podrá consultarlo todo y figurar en los gastos, sin modificar nada.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          if (_error != null) FormErrorText(_error!),
+          SubmitButton(
+            label: 'Crear invitación',
+            submitting: _submitting,
+            onPressed: _create,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CreatedInvitationView extends StatelessWidget {
+  const _CreatedInvitationView({
+    required this.created,
+    required this.email,
+    required this.onInviteAnother,
+  });
+
+  final CreatedInvitation created;
+  final String email;
+  final VoidCallback onInviteAnother;
+
+  String get _shareText =>
+      'Te invito a nuestro piso en Piso en Común. Inicia sesión con $email '
+      'y usa el código ${created.code} en «Unirme a un piso». '
+      'Caduca el ${formatDate(created.expiresAt)}.';
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return FormPage(
+      title: 'Invitación creada',
+      children: [
+        Text('Comparte este código con $email:'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: SelectableText(
+              created.code,
+              textAlign: TextAlign.center,
+              style: textTheme.headlineMedium?.copyWith(letterSpacing: 4),
+            ),
+          ),
+        ),
+        Text(
+          'Es de un solo uso, solo sirve para $email y caduca el '
+          '${formatDate(created.expiresAt)}. No se podrá volver a mostrar: '
+          'si se pierde, crea otra invitación.',
+          style: textTheme.bodySmall,
+        ),
+        FilledButton.icon(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: _shareText));
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Invitación copiada.')),
+              );
+            }
+          },
+          icon: const Icon(Icons.copy),
+          label: const Text('Copiar invitación'),
+        ),
+        OutlinedButton(
+          onPressed: onInviteAnother,
+          child: const Text('Invitar a otra persona'),
+        ),
+      ],
+    );
+  }
+}

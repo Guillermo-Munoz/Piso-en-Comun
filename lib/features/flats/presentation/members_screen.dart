@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/errors/error_view.dart';
+import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../invitations/domain/invitation.dart';
+import '../../invitations/presentation/invitation_labels.dart';
+import '../../invitations/presentation/invitations_providers.dart';
+import '../domain/flat.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
 
@@ -11,40 +18,214 @@ class MembersScreen extends ConsumerWidget {
 
   final String flatId;
 
+  void _reload(WidgetRef ref) {
+    ref.invalidate(flatMembersProvider(flatId));
+    ref.invalidate(flatInvitationsProvider(flatId));
+    ref.invalidate(flatProvider(flatId));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(flatMembersProvider(flatId));
-    final userId = ref.watch(currentUserProvider)?.id;
+    final permissions = ref.watch(flatProvider(flatId)).value?.permissions;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Miembros')),
+      floatingActionButton: permissions?.canManageInvitations ?? false
+          ? FloatingActionButton.extended(
+              onPressed: () => context.push('/flats/$flatId/invite'),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: const Text('Invitar'),
+            )
+          : null,
       body: AsyncContent(
         value: members,
-        onRetry: () => ref.invalidate(flatMembersProvider(flatId)),
+        onRetry: () => _reload(ref),
         builder: (value) => RefreshIndicator(
-          onRefresh: () => ref.refresh(flatMembersProvider(flatId).future),
+          // Keep the spinner until the members are reloaded.
+          onRefresh: () {
+            _reload(ref);
+            return ref.read(flatMembersProvider(flatId).future);
+          },
           child: ListView(
+            padding: const EdgeInsets.only(bottom: 96),
             children: [
               for (final member in value)
-                ListTile(
-                  leading: CircleAvatar(
-                    child: Text(
-                      member.displayName.isEmpty
-                          ? '?'
-                          : member.displayName.characters.first.toUpperCase(),
-                    ),
-                  ),
-                  title: Text(
-                    member.userId == userId
-                        ? '${member.displayName} (tú)'
-                        : member.displayName,
-                  ),
-                  subtitle: Text(roleLabel(member.role)),
+                _MemberTile(
+                  flatId: flatId,
+                  member: member,
+                  canChangeRole: permissions?.canChangeRoles ?? false,
                 ),
+              if (permissions?.canManageInvitations ?? false)
+                _InvitationsSection(flatId: flatId),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MemberTile extends ConsumerStatefulWidget {
+  const _MemberTile({
+    required this.flatId,
+    required this.member,
+    required this.canChangeRole,
+  });
+
+  final String flatId;
+  final FlatMember member;
+  final bool canChangeRole;
+
+  @override
+  ConsumerState<_MemberTile> createState() => _MemberTileState();
+}
+
+class _MemberTileState extends ConsumerState<_MemberTile> {
+  bool _saving = false;
+
+  Future<void> _changeRole(FlatRole role) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(invitationsRepositoryProvider)
+          .changeMemberRole(
+            flatId: widget.flatId,
+            userId: widget.member.userId,
+            role: role,
+          );
+      if (!mounted) return;
+      ref.invalidate(flatMembersProvider(widget.flatId));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${widget.member.displayName} ahora es '
+            '${roleLabel(role).toLowerCase()}.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userMessageFor(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final member = widget.member;
+    final isMe = member.userId == ref.watch(currentUserProvider)?.id;
+    final canChange =
+        widget.canChangeRole && member.role != FlatRole.owner && !isMe;
+
+    return ListTile(
+      leading: CircleAvatar(
+        child: Text(
+          member.displayName.isEmpty
+              ? '?'
+              : member.displayName.characters.first.toUpperCase(),
+        ),
+      ),
+      title: Text(isMe ? '${member.displayName} (tú)' : member.displayName),
+      subtitle: Text(roleLabel(member.role)),
+      trailing: canChange
+          ? PopupMenuButton<FlatRole>(
+              tooltip: 'Cambiar rol de ${member.displayName}',
+              enabled: !_saving,
+              onSelected: _changeRole,
+              itemBuilder: (context) => [
+                if (member.role != FlatRole.editor)
+                  const PopupMenuItem(
+                    value: FlatRole.editor,
+                    child: Text('Hacer editor'),
+                  ),
+                if (member.role != FlatRole.reader)
+                  const PopupMenuItem(
+                    value: FlatRole.reader,
+                    child: Text('Hacer lector'),
+                  ),
+              ],
+            )
+          : null,
+    );
+  }
+}
+
+class _InvitationsSection extends ConsumerWidget {
+  const _InvitationsSection({required this.flatId});
+
+  final String flatId;
+
+  Future<void> _revoke(
+    BuildContext context,
+    WidgetRef ref,
+    Invitation invitation,
+  ) async {
+    try {
+      await ref.read(invitationsRepositoryProvider).revoke(invitation.id);
+      ref.invalidate(flatInvitationsProvider(flatId));
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userMessageFor(error))));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final invitations = ref.watch(flatInvitationsProvider(flatId));
+    final now = DateTime.now();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(
+            'Invitaciones',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        switch (invitations) {
+          AsyncValue(value: final List<Invitation> value) when value.isEmpty =>
+            const ListTile(title: Text('No hay invitaciones.')),
+          AsyncValue(value: final List<Invitation> value) => Column(
+            children: [
+              for (final invitation in value)
+                ListTile(
+                  title: Text(invitation.email),
+                  subtitle: Text(
+                    '${roleLabel(invitation.role)} · '
+                    '${invitationStatusLabel(invitation.statusAt(now))} · '
+                    'caduca el ${formatDate(invitation.expiresAt)}',
+                  ),
+                  trailing: invitation.statusAt(now) == InvitationStatus.pending
+                      ? TextButton(
+                          onPressed: () => _revoke(context, ref, invitation),
+                          child: const Text('Revocar'),
+                        )
+                      : null,
+                ),
+            ],
+          ),
+          AsyncError(:final error) => ListTile(
+            title: Text(userMessageFor(error)),
+            trailing: TextButton(
+              onPressed: () => ref.invalidate(flatInvitationsProvider(flatId)),
+              child: const Text('Reintentar'),
+            ),
+          ),
+          _ => const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        },
+      ],
     );
   }
 }
