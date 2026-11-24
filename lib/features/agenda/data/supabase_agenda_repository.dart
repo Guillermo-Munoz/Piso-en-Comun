@@ -28,9 +28,9 @@ class SupabaseAgendaRepository implements AgendaRepository {
   }
 
   @override
-  Stream<void> watchChanges(String flatId) {
+  Stream<AgendaSignal> watchChanges(String flatId) {
     late final RealtimeChannel channel;
-    final controller = StreamController<void>(
+    final controller = StreamController<AgendaSignal>(
       onCancel: () => _client.removeChannel(channel),
     );
     // Private channel: the database broadcasts every change of the flat
@@ -43,16 +43,29 @@ class SupabaseAgendaRepository implements AgendaRepository {
     for (final operation in const ['INSERT', 'UPDATE', 'DELETE']) {
       channel.onBroadcast(
         event: operation,
-        callback: (_) => controller.isClosed ? null : controller.add(null),
+        callback: (_) =>
+            controller.isClosed ? null : controller.add(AgendaSignal.changed),
       );
     }
+    var subscribedBefore = false;
+    var connectionLost = false;
     channel.subscribe((status, _) {
-      // Also on the first subscription: a change made between the first
-      // read and the subscription would otherwise be missed. That costs one
-      // extra read when the agenda opens.
-      if (status == RealtimeSubscribeStatus.subscribed &&
-          !controller.isClosed) {
-        controller.add(null);
+      if (controller.isClosed) return;
+      switch (status) {
+        case RealtimeSubscribeStatus.subscribed:
+          if (!subscribedBefore) {
+            // Also on the first subscription: a change made between the
+            // first read and the subscription would otherwise be missed.
+            subscribedBefore = true;
+            controller.add(AgendaSignal.changed);
+          } else if (connectionLost) {
+            connectionLost = false;
+            controller.add(AgendaSignal.reconnected);
+          }
+        case RealtimeSubscribeStatus.closed ||
+            RealtimeSubscribeStatus.channelError ||
+            RealtimeSubscribeStatus.timedOut:
+          if (subscribedBefore) connectionLost = true;
       }
     });
     return controller.stream;

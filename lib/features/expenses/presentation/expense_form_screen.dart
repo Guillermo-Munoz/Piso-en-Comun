@@ -242,6 +242,8 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             onChanged: (date) => setState(() => _date = date),
           ),
           DropdownButtonFormField<ExpenseCategory>(
+            // Long option labels must not widen the form on small screens.
+            isExpanded: true,
             initialValue: _category,
             decoration: const InputDecoration(labelText: 'Categoría'),
             items: [
@@ -254,6 +256,8 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             onChanged: (value) => setState(() => _category = value!),
           ),
           DropdownButtonFormField<String>(
+            // Long option labels must not widen the form on small screens.
+            isExpanded: true,
             initialValue: _paidBy,
             decoration: const InputDecoration(labelText: 'Pagado por'),
             items: [
@@ -266,20 +270,23 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             validator: (value) => value == null ? 'Elige quién pagó.' : null,
             onChanged: (value) => setState(() => _paidBy = value),
           ),
-          SegmentedButton<SplitMode>(
-            segments: const [
-              ButtonSegment(
-                value: SplitMode.equal,
-                label: Text('A partes iguales'),
-              ),
-              ButtonSegment(
-                value: SplitMode.custom,
-                label: Text('Personalizado'),
-              ),
+          // Chips wrap to a new line on narrow screens instead of
+          // overflowing like a segmented button would.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (mode, label) in const [
+                (SplitMode.equal, 'A partes iguales'),
+                (SplitMode.custom, 'Personalizado'),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _split.mode == mode,
+                  onSelected: (_) =>
+                      setState(() => _split = _split.copyWith(mode: mode)),
+                ),
             ],
-            selected: {_split.mode},
-            onSelectionChanged: (selection) =>
-                setState(() => _split = _split.copyWith(mode: selection.first)),
           ),
           if (_split.mode == SplitMode.equal) ...[
             const Text(

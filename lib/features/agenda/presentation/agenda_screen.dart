@@ -72,7 +72,15 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(agendaLiveUpdatesProvider(widget.flatId));
+    ref.listen(agendaLiveUpdatesProvider(widget.flatId), (previous, next) {
+      if (previous != null && next > previous) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Conexión recuperada: agenda actualizada.'),
+          ),
+        );
+      }
+    });
     final activities = ref.watch(activitiesProvider(widget.flatId));
     final myFlat = ref.watch(flatProvider(widget.flatId)).value;
     final permissions = myFlat?.permissions;
