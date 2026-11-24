@@ -1,32 +1,53 @@
 # Piso en Común
 
-Aplicación móvil en Flutter para organizar la convivencia en un piso compartido: agenda, gastos con reparto y balance, y documentos privados. El backend es un proyecto de Supabase en la nube (Auth, PostgreSQL, Storage y Realtime).
+Aplicación móvil en Flutter para organizar la convivencia en un piso compartido: agenda compartida en tiempo real, gastos con reparto y balance, y documentos privados. El backend es un proyecto de Supabase en la nube (Auth, PostgreSQL, Storage y Realtime).
 
 > El enunciado completo está en [`enunciado_de_proyecto_piso_en_comun.md`](enunciado_de_proyecto_piso_en_comun.md).
 
-## Requisitos
+## Contenido
 
-- Flutter 3.47 o superior (Dart 3.13).
-- Node.js 20 o superior, solo para ejecutar la CLI de Supabase con `npx` (está fijada en `package.json`).
-- Una cuenta en [supabase.com](https://supabase.com). No hace falta Docker.
+1. [Funcionalidades](#funcionalidades)
+2. [Puesta en marcha](#puesta-en-marcha)
+3. [Datos y cuentas de demostración](#datos-y-cuentas-de-demostración)
+4. [Pruebas](#pruebas)
+5. [Arquitectura](#arquitectura)
+6. [Modelo de datos](#modelo-de-datos)
+7. [Permisos](#permisos)
+8. [Integridad y operaciones atómicas](#integridad-y-operaciones-atómicas)
+9. [Sincronización de la agenda](#sincronización-de-la-agenda)
+10. [Documentos privados](#documentos-privados)
+11. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
+12. [Guion de la demostración](#guion-de-la-demostración)
+
+## Funcionalidades
+
+- **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior.
+- **Mis pisos:** pisos o periodos ordenados por fecha de inicio, los archivados en una sección propia, y tarjetas con nombre, dirección, fechas y rol.
+- **Pisos:** creación, edición, archivado y reactivación, que solo puede hacer el propietario.
+- **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles.
+- **Agenda:** actividades agrupadas por día y hora, con filtro por categoría y día. Se actualiza en vivo entre dispositivos y se vuelve a leer al reconectar o al volver a la app.
+- **Gastos:** reparto a partes iguales (los céntimos sobrantes van en orden de selección) o por importes, filtros por categoría y por pagador, y resumen con «Debe recibir», «Debe aportar» y «Al día».
+- **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
 
 ## Puesta en marcha
 
-1. Instalar dependencias:
+Requisitos: Flutter 3.47 o superior (Dart 3.13); Node.js 20 o superior, solo para la CLI de Supabase, que está fijada en `package.json`; y una cuenta en [supabase.com](https://supabase.com). No hace falta Docker.
+
+1. **Dependencias.**
 
    ```bash
    flutter pub get
    npm install
    ```
 
-2. Crear un proyecto en el panel de Supabase y vincularlo a este repositorio:
+2. **Proyecto de Supabase.** Crear el proyecto en el panel y vincularlo al repositorio:
 
    ```bash
    npx supabase login
    npx supabase link --project-ref <project-ref>
    ```
 
-3. Aplicar las migraciones de `supabase/migrations`:
+3. **Migraciones.** Crean desde cero tablas, restricciones, funciones, políticas, el bucket y sus permisos:
 
    ```bash
    npx supabase db push --remote
@@ -34,36 +55,181 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 
    La CLI apunta a una base local por defecto: sin `--remote` intenta conectarse a `127.0.0.1` y falla.
 
-4. Configurar Auth en el panel de Supabase (*Authentication*):
-   - Mantener activada la confirmación de correo (*Sign In / Providers › Email › Confirm email*). Las invitaciones a un piso se validan contra el correo de la cuenta, así que ese correo tiene que estar verificado.
+4. **Auth**, en el panel (*Authentication*):
+   - Mantener activada la confirmación de correo (*Sign In / Providers › Email › Confirm email*). Las invitaciones se validan contra un correo verificado.
    - En *Emails › Reset Password*, incluir el código en la plantilla, por ejemplo `<p>Tu código: {{ .Token }}</p>`. La app recupera la contraseña con ese código, sin enlaces profundos.
 
-5. Configurar la app. Copiar `env/dev.example.json` a `env/dev.json` y completar la URL del proyecto y su **clave publicable** (Project Settings › API Keys). `env/dev.json` está en `.gitignore`. Las claves secretas nunca van en la app ni en el repositorio.
+5. **Configuración de la app.** Copiar `env/dev.example.json` a `env/dev.json` y completar la URL del proyecto y su **clave publicable** (*Project Settings › API Keys*). `env/dev.json` está en `.gitignore`. Las claves secretas nunca van en la app ni en el repositorio.
 
-6. Arrancar la app:
+6. **Datos de demostración:** ver la sección siguiente.
+
+7. **Arrancar la app.**
 
    ```bash
    flutter run --dart-define-from-file=env/dev.json
    ```
 
+## Datos y cuentas de demostración
+
+Los datos están en [`supabase/demo_data.sql`](supabase/demo_data.sql). Se puede ejecutar varias veces: lo que ya existe se salta. Hay dos formas de cargarlo:
+
+- Pegar el archivo en el **editor SQL** del panel de Supabase y pulsar *Run*. Se ejecuta como administrador, así que no hace falta ninguna clave.
+- Desde la terminal: `npx supabase db query --remote --file supabase/demo_data.sql`.
+
+El script crea las cuentas ya confirmadas, con contraseña, en `auth.users` y `auth.identities`. El perfil de cada una lo crea el trigger de registro.
+
+Contraseña de todas las cuentas: `PisoDemo-2026`.
+
+| Cuenta | Piso Lavapiés (demo) | Verano en Cádiz (Ana) |
+| :--- | :--- | :--- |
+| `paula.demo@example.com` | propietaria | — |
+| `ana.demo@example.com` | editora | propietaria |
+| `marcos.demo@example.com` | lector | — |
+| `lucia.demo@example.com` | — | — |
+
+El piso compartido trae una agenda con limpieza, compra y reunión, y dos gastos. Los documentos se suben durante la demo, porque un archivo no se puede crear desde SQL. Uno de los gastos lo registró Ana pero lo pagó Marcos, que es lector. Lucía no pertenece a ningún piso: sirve para mostrar que una cuenta ajena no puede abrir los documentos.
+
+El correo integrado de Supabase está pensado para pruebas y envía muy pocos mensajes por hora. Las cuentas de demostración ya están confirmadas y no necesitan correo.
+
 ## Pruebas
 
 ```bash
-flutter test                          # lógica de Dart (reparto, saldos, configuración)
-npx supabase test db --remote         # pruebas pgTAP de supabase/tests contra el proyecto vinculado
+flutter test                                # 166 pruebas de Dart y de widgets
+npx supabase test db --remote               # 141 comprobaciones pgTAP contra el proyecto vinculado
+dart run tool/check_concurrent_accept.dart  # criterio 3 contra la nube (requiere los datos de demostración)
 ```
 
-## Estructura
+Las pruebas pgTAP se ejecutan dentro de una transacción que se deshace al terminar, así que no dejan datos. Con la CLI, `test db --remote` pide confirmación.
+
+| Criterio de aceptación | Dónde se comprueba |
+| :--- | :--- |
+| 1. Paula crea el piso y queda como propietaria | `supabase/tests/database/020_flats_test.sql` |
+| 2. Un código para Ana usado por Marcos se rechaza y sigue disponible | `030_invitations_test.sql` |
+| 3. Ana acepta desde dos dispositivos a la vez: una sola membresía | `030_invitations_test.sql` (repetición) y `tool/check_concurrent_accept.dart` (concurrencia real) |
+| 4 y 5. Cambios de Ana visibles sin recargar | `test/features/agenda/presentation/agenda_screen_test.dart` y demo con dos sesiones |
+| 6. Un lector que actualiza directamente es rechazado | `040_activities_test.sql` |
+| 7. 10,00 € entre tres → 3,34 / 3,33 / 3,33 | `test/features/expenses/domain/split_test.dart` y `050_expenses_test.sql` |
+| 8. 20,00 € repartidos como 19,99 € → rechazo sin registros parciales | `split_test.dart` y `050_expenses_test.sql` |
+| 9. Ejemplo de 114 € → +72 / −42 / −30 | `balance_test.dart`, `050_expenses_test.sql` y `expense_screens_test.dart` |
+| 10. Una cuenta ajena no descarga un archivo aunque conozca la ruta | `060_documents_test.sql` |
+| 11. Piso archivado con un formulario abierto → mensaje y agenda intacta | `040_activities_test.sql` y `activity_form_screen_test.dart` |
+
+`test/app/responsive_forms_test.dart` abre los formularios principales en un móvil de 320×568 con el teclado abierto y en una tablet.
+
+## Arquitectura
 
 ```
 lib/
-  app/            # MaterialApp, rutas
-  core/           # configuración y utilidades compartidas
-  features/       # una carpeta por funcionalidad: domain / data / presentation
+  app/                 MaterialApp, rutas (go_router) y redirección según la sesión
+  core/                configuración, errores y mensajes, formato de fechas e importes, widgets comunes
+  features/<función>/
+    domain/            Dart puro: reglas (reparto, saldos, permisos, validaciones)
+    data/              acceso a Supabase
+    presentation/      pantallas y providers (Riverpod)
 supabase/
-  migrations/     # esquema, restricciones, funciones y políticas RLS
-  tests/          # pruebas pgTAP
-  seed.sql        # datos de demostración
+  migrations/          esquema, restricciones, funciones y políticas, versionados
+  tests/database/      pruebas pgTAP
+tool/                  comprobación de concurrencia contra la nube
 ```
 
-`domain` contiene Dart puro, sin Flutter ni Supabase, para que el reparto y los saldos se prueben sin iniciar la interfaz.
+- **Estado:** Riverpod. Cada provider con datos de una cuenta depende del usuario actual, así que al cambiar de cuenta o cerrar sesión se reconstruye y no queda nada de la anterior.
+- **Pantallas:** todas las que cargan datos distinguen carga, vacío, error (con «Reintentar» o «Volver a iniciar sesión») y datos que no se pudieron actualizar, que siguen visibles con un aviso.
+- **Doble envío:** los botones se desactivan mientras envían, y la app genera el identificador de pisos, actividades, gastos y documentos antes de enviarlos. Un reintento repite el mismo identificador y no crea un duplicado.
+
+## Modelo de datos
+
+```mermaid
+erDiagram
+  profiles ||--o{ flat_members : "es miembro"
+  flats ||--o{ flat_members : tiene
+  flats ||--o{ flat_invitations : tiene
+  flats ||--o{ activities : tiene
+  flats ||--o{ expenses : tiene
+  flats ||--o{ flat_documents : tiene
+  expenses ||--|{ expense_splits : "se reparte en"
+  flat_members ||--o{ expenses : "paga (flat_id, paid_by)"
+  flat_members ||--o{ expense_splits : "participa (flat_id, user_id)"
+
+  profiles { uuid id PK "= auth.users.id" text display_name }
+  flats { uuid id PK text title text address date start_date date end_date timestamptz archived_at }
+  flat_members { uuid flat_id PK uuid user_id PK flat_role role timestamptz joined_at }
+  flat_invitations { uuid id PK uuid flat_id text email flat_role role text token_hash timestamptz expires_at timestamptz used_at timestamptz revoked_at }
+  activities { uuid id PK uuid flat_id uuid created_by text title date date time start_time time end_time activity_category category }
+  expenses { uuid id PK uuid flat_id uuid created_by uuid paid_by integer amount_cents date date expense_category category split_mode split_mode }
+  expense_splits { uuid expense_id PK uuid user_id PK uuid flat_id integer amount_cents smallint position }
+  flat_documents { uuid id PK uuid flat_id uuid created_by text title text storage_path text mime_type bigint size_bytes }
+```
+
+Restricciones principales:
+
+- **Sin duplicados:** una cuenta aparece una sola vez por piso (PK `flat_id, user_id`) y una sola vez por reparto (PK `expense_id, user_id`). Cada piso tiene exactamente un propietario (índice único parcial).
+- **Pertenencia:** el pagador y los participantes son miembros del piso del gasto, gracias a claves foráneas compuestas `(flat_id, user_id) → flat_members`.
+- **Importes:** se guardan en céntimos enteros, siempre positivos y como mucho de 1.000.000 €.
+- **Agenda:** una actividad es de un solo día y su hora de fin es posterior a la de inicio. Un trigger la mantiene dentro del periodo del piso, y otro rechaza cambiar las fechas del piso si quedan actividades fuera.
+- **Invitaciones:** solo se guarda el hash SHA-256 del código. Hay una sola invitación abierta por correo y piso: una nueva sustituye a la anterior.
+- **Documentos:** la ruta del archivo es siempre `<flat_id>/<id>`, y el tipo y el tamaño se toman de Storage.
+
+## Permisos
+
+| Acción | Propietario | Editor | Lector |
+| :--- | :---: | :---: | :---: |
+| Consultar el piso, sus miembros y su contenido | Sí | Sí | Sí |
+| Crear actividades, gastos y documentos | Sí | Sí | |
+| Editar o eliminar actividades, gastos y documentos | Cualquiera | Los suyos | |
+| Editar los datos del piso, invitar, cambiar roles y archivar | Sí | | |
+
+Las reglas viven en la base de datos y Flutter solo las refleja:
+
+- **Una sola definición.** Funciones auxiliares `SECURITY DEFINER` en el esquema `private`, que la API no expone: `flat_role`, `is_flat_member`, `is_flat_owner`, `can_write_flat` (owner o editor con el piso activo) y `shares_flat_with`. Las usan todas las políticas RLS y todas las funciones. Además evitan la recursión infinita de una política de `flat_members` que se consulte a sí misma.
+- **RLS en todas las tablas.** Los miembros leen. Lo que no se escribe directamente (pisos, miembros, invitaciones, gastos, documentos) se escribe solo mediante funciones que validan a la cuenta que las ejecuta. Los permisos por columna impiden, por ejemplo, cambiar `archived_at` o el autor de una actividad.
+- **El rol se lee en cada petición**, nunca se guarda en el JWT. Por eso un cambio de rol se aplica en la siguiente escritura aunque la pantalla del otro usuario siga mostrando los permisos anteriores.
+- **Piso archivado:** `can_write_flat` lo bloquea para cualquier escritura, incluida la aceptación de invitaciones. Los miembros siguen leyendo todo.
+- En el cliente, `FlatPermissions` (Dart puro y probado) decide qué acciones se muestran. Un `UPDATE` bloqueado por RLS no da error, solo afecta 0 filas, así que la app pide la fila de vuelta y, si no llega, explica que no se guardó.
+
+## Integridad y operaciones atómicas
+
+Cada operación que toca varios registros es una función de PostgreSQL y, por tanto, una transacción:
+
+| Función | Qué garantiza |
+| :--- | :--- |
+| `create_flat` | El piso y su propietario se crean juntos. Repetirla con el mismo id devuelve el mismo piso. |
+| `accept_invitation` | Registra la membresía y el uso de la invitación a la vez. Bloquea la invitación (`FOR UPDATE`) para que dos dispositivos simultáneos produzcan una sola membresía, y repetirla devuelve la existente. Antes de mirar el estado de la invitación comprueba la cuenta, así que una cuenta ajena no averigua nada. Exige el correo confirmado. |
+| `save_expense` | El gasto y su reparto se guardan juntos. Valida el importe, la pertenencia del pagador y los participantes, que nadie esté repetido y que la suma sea exacta; si algo falla, no queda nada. Un trigger diferido vuelve a comprobar la suma al confirmar la transacción. |
+| `register_document` | La entrada solo se crea si el archivo ya está en Storage. |
+
+El reparto a partes iguales lo calcula Dart, en la vista previa del formulario, y el servidor no reparte: solo valida. Los saldos también se calculan en Dart (`lib/features/expenses/domain/balance.dart`), con enteros, y siempre suman cero.
+
+## Sincronización de la agenda
+
+- Cada alta, edición o borrado de una actividad se anuncia mediante **Broadcast con autorización**: un trigger llama a `realtime.broadcast_changes` sobre el canal privado `flat:<flat_id>:agenda`, y una política RLS sobre `realtime.messages` solo deja escucharlo a los miembros del piso.
+- Se descartó Postgres Changes porque sus eventos `DELETE` no pasan por RLS ni se pueden filtrar. Los miembros se perdían los borrados y cualquier suscriptor recibía los identificadores borrados en otros pisos.
+- La app usa cada aviso solo como señal para **volver a leer** la agenda, nunca como datos. También la vuelve a leer al suscribirse, al recuperar la conexión (avisando «Conexión recuperada»), al volver a la app y al entrar en la pantalla, para no perder cambios hechos mientras estaba desconectada.
+- **Importante:** `realtime.messages` está particionada por día, y la partición del día la crea el primer cliente que se conecta. Si nadie se conectó, los avisos de ese momento se descartan (`WarnSendingBroadcastMessage`). En uso normal siempre hay alguien conectado; antes de una demo hay que abrir la app primero.
+
+## Documentos privados
+
+1. La app comprueba el tipo y el tamaño antes de enviar, y el bucket vuelve a aplicar el mismo límite.
+2. Pide un enlace de subida firmado, que también pasa por la política de subida, y envía el archivo en trozos para mostrar el progreso. El SDK publicado no informa el progreso por sí mismo; en web la barra avanza a saltos porque el navegador acumula el envío.
+3. Llama a `register_document`, que crea la entrada solo si el archivo existe.
+4. Un reintento reutiliza el mismo identificador: si el archivo ya está subido, solo completa el registro.
+
+Para descargar, la app pide un enlace firmado de 60 segundos. Storage lo niega a quien no sea miembro del piso, aunque conozca la ruta.
+
+## Decisiones y limitaciones conocidas
+
+- **Nube sin entorno local.** Las migraciones se escribieron para poder aplicarse de nuevo sin error, porque un `db push` fallido no se deshace en el proyecto alojado.
+- **Miembros con gastos.** Las claves foráneas de los gastos impiden eliminar a un miembro que pagó o participa en alguno, para no romper el balance. La app no ofrece eliminar miembros; el enunciado solo pide cambiar roles.
+- **Archivos huérfanos.** Un archivo subido que nunca llegó a registrarse, o cuyo borrado del bucket falló tras eliminar su entrada, queda en el bucket privado. No aparece en la app ni es accesible para cuentas ajenas. Una limpieza periódica en el servidor queda como mejora.
+- **Hora local.** Las fechas y horas de la agenda son de calendario y de reloj de Madrid, sin conversiones de zona horaria.
+- **Pruebas de dispositivo.** La entrega real de los avisos de tiempo real y la subida de archivos se comprueban en la demo con dos sesiones; las pruebas automáticas cubren la autorización, los triggers y la lógica del cliente.
+
+## Guion de la demostración
+
+Antes de empezar: cargar `supabase/demo_data.sql`, con dos sesiones abiertas (por ejemplo Chrome y un emulador) y la app abierta en las dos.
+
+1. **Paula crea el piso**: se registra o entra como `paula.demo@example.com`, crea un piso y comprueba que aparece como propietaria en «Mis pisos» (criterio 1).
+2. **Invitaciones**: Paula invita a `ana.demo@example.com` como editora y a `marcos.demo@example.com` como lector y copia los códigos. Para el criterio 2, Marcos introduce el código de Ana: se rechaza («Esta invitación es para otra cuenta…») y la invitación sigue pendiente. Después Ana y Marcos aceptan cada uno su código. El criterio 3 se demuestra con `dart run tool/check_concurrent_accept.dart`.
+3. **Agenda en vivo**: con la agenda abierta en la sesión de Paula, Ana añade «Visita del fontanero» y Paula la ve aparecer (criterio 4). Ana cambia la hora y Paula la ve actualizada (criterio 5).
+4. **Gastos**: Paula registra «Factura» de 90 € pagada por ella, a partes iguales entre los tres, y «Compra» de 24 € a partes iguales solo con Ana. En «Resumen» aparecen el total de 114,00 € y los saldos Paula «Debe recibir +72,00 €», Ana «Debe aportar −42,00 €» y Marcos «Debe aportar −30,00 €», que solo participa en la factura (criterio 9).
+5. **Documentos**: Paula sube un contrato y lo abre. Con `lucia.demo@example.com`, que no pertenece al piso, no se ve ni se puede abrir; las pruebas pgTAP muestran que tampoco con la ruta (criterio 10).
+6. **Archivo**: Paula archiva el piso mientras Ana tiene abierto el formulario de una actividad. Al guardar, Ana recibe «El piso está archivado: solo se puede consultar.» y la agenda queda intacta (criterio 11).

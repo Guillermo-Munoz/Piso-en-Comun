@@ -1,2 +1,3 @@
--- Demo data. Loaded by `supabase db reset` after every migration.
--- Phase 8 fills it with the shared flat, a private flat and demo accounts.
+-- Demo data lives in supabase/demo_data.sql (see README, "Datos y cuentas de
+-- demostración"). This file stays empty so `supabase db reset` rebuilds only
+-- the schema.
