@@ -184,14 +184,14 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                 ),
               ),
             Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             Entrance(index: 1, child: _MemberMagnets(flatId: flatId)),
-            const SizedBox(height: 28),
-            Entrance(index: 2, child: _BalanceTicket(flatId: flatId)),
-            const SizedBox(height: 28),
-            Entrance(index: 3, child: _NextActivityNote(flatId: flatId)),
-            const SizedBox(height: 28),
-            Entrance(index: 4, child: _Sections(flatId: flatId)),
+            const SizedBox(height: 16),
+            Entrance(index: 2, child: _Sections(flatId: flatId)),
+            const SizedBox(height: 24),
+            Entrance(index: 3, child: _BalanceTicket(flatId: flatId)),
+            const SizedBox(height: 24),
+            Entrance(index: 4, child: _NextActivityNote(flatId: flatId)),
           ],
         ),
       ),
@@ -213,26 +213,32 @@ class _FlatHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(flat.title, style: textTheme.displaySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
           flat.address,
           style: textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
         ),
-        Text(
-          formatDateRange(flat.startDate, flat.endDate),
-          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+        Wrap(
+          spacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              formatDateRange(flat.startDate, flat.endDate),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            Text(
+              'Tu rol: ${roleLabel(myFlat.role)}',
+              style: textTheme.labelLarge?.copyWith(color: colors.primary),
+            ),
+          ],
         ),
         if (flat.description case final description?
             when description.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(description),
         ],
-        const SizedBox(height: 12),
-        Chip(
-          avatar: const Icon(Icons.badge_outlined, size: 18),
-          label: Text('Tu rol: ${roleLabel(myFlat.role)}'),
-          visualDensity: VisualDensity.compact,
-        ),
       ],
     );
   }
@@ -337,7 +343,7 @@ class _BalanceTicket extends ConsumerWidget {
               color: colors.surfaceContainer,
               elevation: 2,
               shadowColor: colors.shadow.withValues(alpha: 0.25),
-              shape: const _TicketBorder(),
+              shape: const TicketBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => context.push('/flats/$flatId/expenses'),
@@ -380,46 +386,6 @@ class _BalanceTicket extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// A till ticket: straight top, torn zigzag bottom.
-class _TicketBorder extends ShapeBorder {
-  const _TicketBorder();
-
-  static const _tooth = 9.0;
-  static const _radius = 14.0;
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      getOuterPath(rect, textDirection: textDirection);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
-    final path = Path()
-      ..moveTo(rect.left, rect.top + _radius)
-      ..quadraticBezierTo(rect.left, rect.top, rect.left + _radius, rect.top)
-      ..lineTo(rect.right - _radius, rect.top)
-      ..quadraticBezierTo(rect.right, rect.top, rect.right, rect.top + _radius)
-      ..lineTo(rect.right, rect.bottom - _tooth);
-    final teeth = (rect.width / (_tooth * 2)).floor();
-    final step = rect.width / teeth;
-    for (var i = teeth - 1; i >= 0; i--) {
-      final x = rect.left + i * step;
-      path
-        ..lineTo(x + step / 2, rect.bottom)
-        ..lineTo(x, rect.bottom - _tooth);
-    }
-    return path..close();
-  }
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-
-  @override
-  ShapeBorder scale(double t) => this;
 }
 
 /// The next thing on the agenda, as a note stuck to the door.
@@ -497,7 +463,8 @@ class _NextActivityNote extends ConsumerWidget {
   }
 }
 
-/// The flat's sections, each with a live summary of what is inside.
+/// Shortcuts to the flat's sections, each with a live summary of what is
+/// inside. Members live in the magnet row above.
 class _Sections extends ConsumerWidget {
   const _Sections({required this.flatId});
 
@@ -508,7 +475,6 @@ class _Sections extends ConsumerWidget {
     final activities = ref.watch(activitiesProvider(flatId)).value;
     final expenses = ref.watch(expensesProvider(flatId)).value;
     final documents = ref.watch(documentsProvider(flatId)).value;
-    final members = ref.watch(flatMembersProvider(flatId)).value;
 
     final upcoming = activities == null
         ? null
@@ -521,36 +487,32 @@ class _Sections extends ConsumerWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          _SectionTile(
-            icon: Icons.event_note_outlined,
-            title: 'Agenda',
-            summary: count(upcoming, 'pendiente', 'pendientes'),
-            onTap: () => context.push('/flats/$flatId/agenda'),
-          ),
-          const Divider(height: 1, indent: 72),
-          _SectionTile(
-            icon: Icons.receipt_long_outlined,
-            title: 'Gastos',
-            summary: total == null ? null : formatCents(total),
-            onTap: () => context.push('/flats/$flatId/expenses'),
-          ),
-          const Divider(height: 1, indent: 72),
-          _SectionTile(
-            icon: Icons.folder_outlined,
-            title: 'Documentos',
-            summary: count(documents?.length, 'archivo', 'archivos'),
-            onTap: () => context.push('/flats/$flatId/documents'),
-          ),
-          const Divider(height: 1, indent: 72),
-          _SectionTile(
-            icon: Icons.group_outlined,
-            title: 'Miembros',
-            summary: count(members?.length, 'persona', 'personas'),
-            onTap: () => context.push('/flats/$flatId/members'),
-          ),
-        ],
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SectionTile(
+              icon: Icons.event_note_outlined,
+              title: 'Agenda',
+              summary: count(upcoming, 'pendiente', 'pendientes'),
+              onTap: () => context.push('/flats/$flatId/agenda'),
+            ),
+            const VerticalDivider(width: 1),
+            _SectionTile(
+              icon: Icons.receipt_long_outlined,
+              title: 'Gastos',
+              summary: total == null ? null : formatCents(total),
+              onTap: () => context.push('/flats/$flatId/expenses'),
+            ),
+            const VerticalDivider(width: 1),
+            _SectionTile(
+              icon: Icons.folder_outlined,
+              title: 'Documentos',
+              summary: count(documents?.length, 'archivo', 'archivos'),
+              onTap: () => context.push('/flats/$flatId/documents'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -572,33 +534,42 @@ class _SectionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ListTile(
-      minTileHeight: 64,
-      shape: const RoundedRectangleBorder(),
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: colors.primaryContainer,
-          borderRadius: BorderRadius.circular(12),
+    final textTheme = Theme.of(context).textTheme;
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
+          child: Column(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: colors.onPrimaryContainer, size: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: textTheme.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                summary ?? ' ',
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
-        child: Icon(icon, color: colors.onPrimaryContainer, size: 22),
       ),
-      title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (summary != null)
-            Text(
-              summary!,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: colors.onSurfaceVariant),
-            ),
-          const SizedBox(width: 4),
-          Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
-        ],
-      ),
-      onTap: onTap,
     );
   }
 }

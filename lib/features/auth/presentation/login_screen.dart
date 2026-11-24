@@ -59,6 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       key: _formKey,
       child: FormPage(
         title: 'Iniciar sesión',
+        showTitle: false,
         children: [
           if (widget.sessionExpired)
             Card(

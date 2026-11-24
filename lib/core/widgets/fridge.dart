@@ -138,8 +138,9 @@ class PostItNote extends StatelessWidget {
 }
 
 /// Plays the "re-stick" move whenever [trigger] changes: the object lifts
-/// off the door and presses back with a small overshoot, so a change made
-/// by someone else is seen landing. Static when animations are off.
+/// off the door (rises, grows, casts a deeper shadow) and presses back with
+/// a small overshoot, so a change made by someone else is seen landing.
+/// Static when animations are off.
 class ReStick extends StatefulWidget {
   const ReStick({super.key, required this.trigger, required this.child});
 
@@ -153,25 +154,30 @@ class ReStick extends StatefulWidget {
 class _ReStickState extends State<ReStick> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: const Duration(milliseconds: 760),
   );
 
-  late final Animation<double> _scale = TweenSequence([
+  /// 0 on the door, 1 fully lifted; overshoots below 0 as it presses back.
+  late final Animation<double> _lift = TweenSequence([
     TweenSequenceItem(
       tween: Tween(
-        begin: 1.0,
-        end: 1.06,
+        begin: 0.0,
+        end: 1.0,
       ).chain(CurveTween(curve: Curves.easeOutCubic)),
       weight: 30,
     ),
     TweenSequenceItem(
       tween: Tween(
-        begin: 1.06,
-        end: 1.0,
+        begin: 1.0,
+        end: 0.0,
       ).chain(CurveTween(curve: Curves.elasticOut)),
       weight: 70,
     ),
   ]).animate(_controller);
+
+  late final Animation<double> _scale = _lift.drive(
+    Tween(begin: 1.0, end: 1.06),
+  );
 
   @override
   void didUpdateWidget(ReStick oldWidget) {
@@ -188,8 +194,32 @@ class _ReStickState extends State<ReStick> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ScaleTransition(scale: _scale, child: widget.child);
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _lift,
+      child: ScaleTransition(scale: _scale, child: widget.child),
+      builder: (context, child) {
+        final lift = _lift.value.clamp(0.0, 1.0);
+        if (lift == 0) return child!;
+        return Transform.translate(
+          offset: Offset(0, -10 * lift),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.22 * lift),
+                  offset: Offset(0, 16 * lift),
+                  blurRadius: 28 * lift,
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// An amount that counts to its new value instead of jumping.
@@ -208,16 +238,18 @@ class AnimatedMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = formatCents(cents, signed: signed);
-    if (reduceMotion(context)) return Text(text, style: style);
+    // Tabular digits on both paths, so the width never jumps.
+    final tabular = (style ?? const TextStyle()).copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    if (reduceMotion(context)) return Text(text, style: tabular);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: cents.toDouble()),
       duration: const Duration(milliseconds: 900),
       curve: fridgeCurve,
       builder: (context, value, _) => Text(
         formatCents(value.round(), signed: signed),
-        style: style?.copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+        style: tabular,
         semanticsLabel: text,
       ),
     );
@@ -286,7 +318,8 @@ class _EntranceState extends State<Entrance>
   }
 }
 
-/// Empty section: what is missing and the one action that fills it.
+/// Empty section: a blank note left on the door saying what is missing,
+/// and the one action that fills it.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -306,36 +339,165 @@ class EmptyState extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     // A scrollable empty state keeps pull-to-refresh working.
     return ListView(
-      padding: const EdgeInsets.fromLTRB(32, 64, 32, 32),
+      padding: const EdgeInsets.fromLTRB(40, 56, 40, 32),
       children: [
-        Center(
-          child: Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: colors.secondaryContainer,
-              borderRadius: BorderRadius.circular(28),
+        Entrance(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  PostItNote(
+                    color: colors.secondaryContainer,
+                    tilt: -2.4,
+                    padding: const EdgeInsets.fromLTRB(22, 34, 22, 28),
+                    child: Column(
+                      children: [
+                        Icon(icon, size: 36),
+                        const SizedBox(height: 14),
+                        Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: fridgeInk,
+                                fontFamily: displayFont,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    top: -14,
+                    child: ExcludeSemantics(
+                      child: Magnet(
+                        color: FridgeColors.of(context).magnets.first,
+                        name: ' ',
+                        size: 30,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Icon(icon, size: 44, color: colors.onSecondaryContainer),
           ),
         ),
-        const SizedBox(height: 24),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
         if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: 20),
-          Center(
-            child: FilledButton.tonalIcon(
-              onPressed: onAction,
-              icon: const Icon(Icons.add),
-              label: Text(actionLabel!),
+          const SizedBox(height: 32),
+          Entrance(
+            index: 2,
+            child: Center(
+              child: FilledButton.icon(
+                onPressed: onAction,
+                icon: const Icon(Icons.add),
+                label: Text(actionLabel!),
+              ),
             ),
           ),
         ],
       ],
+    );
+  }
+}
+
+/// A till ticket: rounded top, torn zigzag bottom.
+class TicketBorder extends ShapeBorder {
+  const TicketBorder({this.tooth = 9, this.radius = 14});
+
+  final double tooth;
+  final double radius;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final path = Path()
+      ..moveTo(rect.left, rect.top + radius)
+      ..quadraticBezierTo(rect.left, rect.top, rect.left + radius, rect.top)
+      ..lineTo(rect.right - radius, rect.top)
+      ..quadraticBezierTo(rect.right, rect.top, rect.right, rect.top + radius)
+      ..lineTo(rect.right, rect.bottom - tooth);
+    final teeth = math.max(1, (rect.width / (tooth * 2)).floor());
+    final step = rect.width / teeth;
+    for (var i = teeth - 1; i >= 0; i--) {
+      final x = rect.left + i * step;
+      path
+        ..lineTo(x + step / 2, rect.bottom)
+        ..lineTo(x, rect.bottom - tooth);
+    }
+    return path..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => TicketBorder(tooth: tooth * t, radius: radius);
+}
+
+/// A slip of paper held on the door by its author's magnet: a torn till
+/// ticket for an expense, a plain sheet for a document.
+class PinnedSlip extends StatelessWidget {
+  const PinnedSlip({
+    super.key,
+    required this.magnetColor,
+    required this.author,
+    required this.child,
+    this.torn = false,
+    this.onTap,
+  });
+
+  final Color magnetColor;
+
+  /// Who put it there; names the magnet for screen readers.
+  final String author;
+  final Widget child;
+  final bool torn;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: colors.surfaceContainer,
+            elevation: 1.5,
+            shadowColor: colors.shadow.withValues(alpha: 0.22),
+            shape: torn
+                ? const TicketBorder(tooth: 6, radius: 12)
+                : RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(14, 10, 4, torn ? 14 : 8),
+                child: child,
+              ),
+            ),
+          ),
+          Positioned(
+            left: -4,
+            top: -10,
+            child: ExcludeSemantics(
+              child: Magnet(color: magnetColor, name: author, size: 26),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

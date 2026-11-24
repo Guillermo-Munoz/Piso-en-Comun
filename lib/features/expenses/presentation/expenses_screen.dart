@@ -53,27 +53,6 @@ class ExpensesScreen extends ConsumerWidget {
   }
 }
 
-/// Category icon on a sticky-note square.
-class _CategoryBadge extends StatelessWidget {
-  const _CategoryBadge({required this.icon});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, color: colors.onSecondaryContainer, size: 22),
-    );
-  }
-}
-
 Map<String, String> _namesById(List<FlatMember> members) => {
   for (final member in members) member.userId: member.displayName,
 };
@@ -99,6 +78,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
     final members =
         ref.watch(flatMembersProvider(widget.flatId)).value ?? const [];
     final names = _namesById(members);
+    final magnets = FridgeColors.of(context).magnetsFor(members);
     final canCreate =
         ref
             .watch(flatProvider(widget.flatId))
@@ -174,34 +154,51 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                         ),
                       )
                     : ListView(
-                        padding: const EdgeInsets.only(bottom: 96),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
                         children: [
                           for (final (index, expense) in visible.indexed)
                             Entrance(
                               key: ValueKey(expense.id),
                               index: index,
-                              child: ListTile(
-                                leading: _CategoryBadge(
-                                  icon: expenseCategoryIcon(expense.category),
-                                ),
-                                title: Text(expense.title),
-                                subtitle: Text(
-                                  '${formatDate(expense.date)} · Pagó '
-                                  '${names[expense.paidBy] ?? '…'}',
-                                ),
-                                trailing: Text(
-                                  formatCents(expense.amountCents),
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        fontFamily: displayFont,
-                                        fontWeight: FontWeight.w700,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                ),
-                                onTap: () => context.push(
-                                  '/flats/${widget.flatId}/expenses/${expense.id}',
+                              // Each receipt is held by its payer's magnet.
+                              child: PinnedSlip(
+                                magnetColor:
+                                    magnets[expense.paidBy] ??
+                                    Theme.of(context).colorScheme.outline,
+                                author: names[expense.paidBy] ?? '',
+                                torn: true,
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.only(
+                                    left: 8,
+                                    right: 12,
+                                  ),
+                                  leading: Icon(
+                                    expenseCategoryIcon(expense.category),
+                                    semanticLabel: expenseCategoryLabel(
+                                      expense.category,
+                                    ),
+                                  ),
+                                  title: Text(expense.title),
+                                  subtitle: Text(
+                                    '${formatDate(expense.date)} · Pagó '
+                                    '${names[expense.paidBy] ?? '…'}',
+                                  ),
+                                  trailing: Text(
+                                    formatCents(expense.amountCents),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          fontFamily: displayFont,
+                                          fontWeight: FontWeight.w700,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                  onTap: () => context.push(
+                                    '/flats/${widget.flatId}/expenses/${expense.id}',
+                                  ),
                                 ),
                               ),
                             ),
