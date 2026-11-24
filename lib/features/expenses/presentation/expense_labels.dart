@@ -39,7 +39,7 @@ IconData balanceIcon(BalanceStatus status) => switch (status) {
 
 Color balanceColor(BalanceStatus status, BuildContext context) =>
     switch (status) {
-      BalanceStatus.mustReceive => FridgeColors.of(context).credit,
-      BalanceStatus.mustPay => FridgeColors.of(context).debit,
+      BalanceStatus.mustReceive => GlowColors.of(context).credit,
+      BalanceStatus.mustPay => GlowColors.of(context).debit,
       BalanceStatus.settled => Theme.of(context).colorScheme.onSurfaceVariant,
     };

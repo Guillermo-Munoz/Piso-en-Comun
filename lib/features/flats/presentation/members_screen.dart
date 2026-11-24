@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/glow.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../invitations/domain/invitation.dart';
 import '../../invitations/presentation/invitation_labels.dart';
@@ -32,10 +33,10 @@ class MembersScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Miembros')),
       floatingActionButton: permissions?.canManageInvitations ?? false
-          ? FloatingActionButton.extended(
+          ? GlowButton(
               onPressed: () => context.push('/flats/$flatId/invite'),
-              icon: const Icon(Icons.person_add_alt_1_outlined),
-              label: const Text('Invitar'),
+              icon: Icons.person_add_alt_1_outlined,
+              label: 'Invitar',
             )
           : null,
       body: AsyncContent(

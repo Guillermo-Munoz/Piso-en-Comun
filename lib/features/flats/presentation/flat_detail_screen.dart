@@ -7,7 +7,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
-import '../../../core/widgets/fridge.dart';
+import '../../../core/widgets/glow.dart';
 import '../../agenda/domain/activity.dart';
 import '../../agenda/presentation/agenda_labels.dart';
 import '../../agenda/presentation/agenda_providers.dart';
@@ -156,10 +156,10 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
         ],
       ),
       floatingActionButton: permissions.canCreateContent
-          ? FloatingActionButton.extended(
+          ? GlowButton(
               onPressed: () => context.push('/flats/$flatId/expenses/new'),
-              icon: const Icon(Icons.add),
-              label: const Text('Nuevo gasto'),
+              icon: Icons.add,
+              label: 'Nuevo gasto',
             )
           : null,
       body: RefreshIndicator(
@@ -185,11 +185,11 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
               ),
             Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
             const SizedBox(height: 16),
-            Entrance(index: 1, child: _MemberMagnets(flatId: flatId)),
+            Entrance(index: 1, child: _MemberOrbs(flatId: flatId)),
             const SizedBox(height: 14),
-            Entrance(index: 2, child: _BalanceTicket(flatId: flatId)),
+            Entrance(index: 2, child: _BalanceHero(flatId: flatId)),
             const SizedBox(height: 22),
-            Entrance(index: 3, child: _NextActivityNote(flatId: flatId)),
+            Entrance(index: 3, child: _NextActivity(flatId: flatId)),
             const SizedBox(height: 22),
             Entrance(index: 4, child: _Sections(flatId: flatId)),
           ],
@@ -244,9 +244,9 @@ class _FlatHeader extends StatelessWidget {
   }
 }
 
-/// One magnet per flatmate; tapping the row opens the members screen.
-class _MemberMagnets extends ConsumerWidget {
-  const _MemberMagnets({required this.flatId});
+/// One orb per flatmate; tapping the row opens the members screen.
+class _MemberOrbs extends ConsumerWidget {
+  const _MemberOrbs({required this.flatId});
 
   final String flatId;
 
@@ -254,7 +254,7 @@ class _MemberMagnets extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(flatMembersProvider(flatId)).value;
     if (members == null || members.isEmpty) return const SizedBox.shrink();
-    final magnets = FridgeColors.of(context).magnetsFor(members);
+    final memberColors = GlowColors.of(context).memberColorsFor(members);
     final userId = ref.watch(currentUserProvider)?.id;
     final textTheme = Theme.of(context).textTheme;
     return Semantics(
@@ -275,8 +275,8 @@ class _MemberMagnets extends ConsumerWidget {
                     width: 60,
                     child: Column(
                       children: [
-                        Magnet(
-                          color: magnets[member.userId]!,
+                        MemberOrb(
+                          color: memberColors[member.userId]!,
                           name: member.displayName,
                           size: 48,
                         ),
@@ -303,94 +303,102 @@ class _MemberMagnets extends ConsumerWidget {
   }
 }
 
-/// The current user's balance as a till ticket held by their magnet.
-class _BalanceTicket extends ConsumerWidget {
-  const _BalanceTicket({required this.flatId});
+/// The current user's balance, the hero of the flat's home: a card in the
+/// palette's gradient that bumps when the amount changes.
+class _BalanceHero extends ConsumerWidget {
+  const _BalanceHero({required this.flatId});
 
   final String flatId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(balanceProvider(flatId)).value;
-    final members = ref.watch(flatMembersProvider(flatId)).value ?? const [];
     final userId = ref.watch(currentUserProvider)?.id;
     final mine = summary == null || userId == null
         ? null
         : balanceOf(summary, userId);
     if (mine == null) return const SizedBox.shrink();
 
-    final fridge = FridgeColors.of(context);
-    final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final me = members.where((m) => m.userId == userId).firstOrNull;
-    final magnet = fridge.magnetsFor(members)[userId] ?? colors.primary;
+    const soft = Color(0xD9FFFFFF);
 
-    final (headline, amountColor) = switch (mine.status) {
-      BalanceStatus.mustPay => ('Debes', fridge.debit),
-      BalanceStatus.mustReceive => ('Te deben', fridge.credit),
-      BalanceStatus.settled => ('Estás al día', colors.onSurface),
+    final (headline, icon) = switch (mine.status) {
+      BalanceStatus.mustPay => ('Debes', Icons.north_east),
+      BalanceStatus.mustReceive => ('Te deben', Icons.south_west),
+      BalanceStatus.settled => ('Estás al día', Icons.check),
     };
 
-    return ReStick(
+    return Bump(
       trigger: mine.balanceCents,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Material(
-              color: colors.surfaceContainer,
-              elevation: 2 + 8 * ReStick.liftOf(context),
-              shadowColor: colors.shadow.withValues(alpha: 0.25),
-              shape: const TicketBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => context.push('/flats/$flatId/expenses'),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                  child: Column(
-                    children: [
-                      Text(headline, style: textTheme.titleLarge),
-                      if (mine.status != BalanceStatus.settled)
-                        AnimatedMoney(
-                          cents: mine.balanceCents.abs(),
-                          style: textTheme.displayMedium?.copyWith(
-                            color: amountColor,
+      child: GradientCard(
+        onTap: () => context.push('/flats/$flatId/expenses'),
+        padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  'Tu balance',
+                  style: textTheme.titleMedium?.copyWith(color: soft),
+                ),
+                const Spacer(),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          headline,
+                          style: textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
                           ),
                         ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Has pagado ${formatCents(mine.paidCents)} · '
-                        'Te corresponde ${formatCents(mine.assignedCents)}',
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Total del piso: ${formatCents(summary!.totalCents)}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            AnimatedMoney(
+              cents: mine.balanceCents.abs(),
+              style: textTheme.displayMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w400,
               ),
             ),
-          ),
-          Magnet(color: magnet, name: me?.displayName ?? 'Tú', size: 30),
-        ],
+            const SizedBox(height: 14),
+            Text(
+              'Has pagado ${formatCents(mine.paidCents)} · '
+              'Te corresponde ${formatCents(mine.assignedCents)}',
+              style: textTheme.bodyMedium?.copyWith(color: soft),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Total del piso: ${formatCents(summary!.totalCents)}',
+              style: textTheme.bodySmall?.copyWith(color: soft),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// The next thing on the agenda, as a note stuck to the door.
-class _NextActivityNote extends ConsumerWidget {
-  const _NextActivityNote({required this.flatId});
+/// The next thing on the agenda, washed in its category's colour.
+class _NextActivity extends ConsumerWidget {
+  const _NextActivity({required this.flatId});
 
   final String flatId;
 
@@ -400,14 +408,13 @@ class _NextActivityNote extends ConsumerWidget {
     if (activities == null) return const SizedBox.shrink();
     final now = DateTime.now();
     final next = upcomingActivities(activities, now).firstOrNull;
-    final fridge = FridgeColors.of(context);
+    final glow = GlowColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     void open() => context.push('/flats/$flatId/agenda');
 
     if (next == null) {
-      return PostItNote(
-        color: fridge.postIt(ActivityCategory.shopping),
-        tilt: 1.2,
+      return GlowTile(
+        color: Theme.of(context).colorScheme.primary,
         onTap: open,
         child: Row(
           children: [
@@ -416,7 +423,7 @@ class _NextActivityNote extends ConsumerWidget {
             Expanded(
               child: Text(
                 'Nada pendiente en la agenda.',
-                style: textTheme.titleMedium?.copyWith(color: fridgeInk),
+                style: textTheme.titleMedium,
               ),
             ),
           ],
@@ -424,18 +431,17 @@ class _NextActivityNote extends ConsumerWidget {
       );
     }
 
-    return ReStick(
+    return Bump(
       trigger: (next.id, next.date, next.startTime, next.title),
-      child: PostItNote(
-        color: fridge.postIt(next.category),
-        tilt: -1.8,
+      child: GlowTile(
+        color: glow.categoryTint(next.category),
         onTap: open,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               next.title,
-              style: textTheme.headlineSmall?.copyWith(color: fridgeInk),
+              style: textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
             Row(
@@ -446,7 +452,7 @@ class _NextActivityNote extends ConsumerWidget {
                   child: Text(
                     '${relativeDayLabel(next.date, now)}, '
                     '${timeRangeLabel(next)}',
-                    style: textTheme.titleSmall?.copyWith(color: fridgeInk),
+                    style: textTheme.titleSmall,
                   ),
                 ),
               ],
@@ -454,7 +460,7 @@ class _NextActivityNote extends ConsumerWidget {
             if (next.area case final area? when area.isNotEmpty)
               Text(
                 area,
-                style: textTheme.bodyMedium?.copyWith(color: fridgeInk),
+                style: textTheme.bodyMedium,
               ),
           ],
         ),
@@ -464,7 +470,7 @@ class _NextActivityNote extends ConsumerWidget {
 }
 
 /// The flat's sections as one list, each row with a live summary of what
-/// is inside. Members live in the magnet row above.
+/// is inside. Members live in the orb row above.
 class _Sections extends ConsumerWidget {
   const _Sections({required this.flatId});
 

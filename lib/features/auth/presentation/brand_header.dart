@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
-import '../../../core/widgets/fridge.dart';
+import '../../../core/widgets/glow.dart';
 
 /// The app's welcome: four magnets drop onto the door one after another and
 /// settle with a bounce above the name. Still when animations are off.
@@ -40,7 +40,7 @@ class _BrandHeaderState extends State<BrandHeader>
 
   @override
   Widget build(BuildContext context) {
-    final fridge = FridgeColors.of(context);
+    final glow = GlowColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     return Column(
@@ -61,9 +61,8 @@ class _BrandHeaderState extends State<BrandHeader>
                         curve: Curves.elasticOut,
                       ),
                     ),
-                    tilt: i.isEven ? -0.08 : 0.07,
-                    child: Magnet(
-                      color: fridge.magnets[i],
+                    child: MemberOrb(
+                      color: glow.memberColors[i],
                       name: letter,
                       size: 52,
                     ),
@@ -92,11 +91,9 @@ class _BrandHeaderState extends State<BrandHeader>
 class _DroppingMagnet extends AnimatedWidget {
   const _DroppingMagnet({
     required Animation<double> animation,
-    required this.tilt,
     required this.child,
   }) : super(listenable: animation);
 
-  final double tilt;
   final Widget child;
 
   @override
@@ -106,12 +103,9 @@ class _DroppingMagnet extends AnimatedWidget {
       opacity: t.clamp(0.0, 1.0),
       child: Transform.translate(
         offset: Offset(0, (1 - t) * -70),
-        child: Transform.rotate(
-          angle: tilt * t,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: child,
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: child,
         ),
       ),
     );
