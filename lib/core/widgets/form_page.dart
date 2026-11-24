@@ -3,15 +3,23 @@ import 'package:flutter/material.dart';
 /// Scrollable, width-limited body for forms: fields stay reachable with the
 /// keyboard open and do not stretch on wide screens.
 class FormPage extends StatelessWidget {
-  const FormPage({super.key, required this.title, required this.children});
+  const FormPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.showTitle = true,
+  });
 
   final String title;
+
+  /// False when the page carries its own heading (the login's brand).
+  final bool showTitle;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: showTitle ? AppBar(title: Text(title)) : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

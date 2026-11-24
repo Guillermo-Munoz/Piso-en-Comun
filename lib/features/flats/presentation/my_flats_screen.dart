@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatting/dates.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/fridge.dart';
 import '../domain/flat.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
@@ -56,31 +58,30 @@ class _FlatList extends StatelessWidget {
   Widget build(BuildContext context) {
     final groups = groupMyFlats(flats);
     if (flats.isEmpty) {
-      // A scrollable empty state keeps pull-to-refresh working.
-      return ListView(
-        padding: const EdgeInsets.all(32),
-        children: const [
-          SizedBox(height: 48),
-          Icon(Icons.home_work_outlined, size: 64),
-          SizedBox(height: 16),
-          Text(
+      return EmptyState(
+        icon: Icons.home_work_outlined,
+        message:
             'Todavía no participas en ningún piso.\n'
             'Crea uno, o únete con el código que te pase un compañero.',
-            textAlign: TextAlign.center,
-          ),
-        ],
+        actionLabel: 'Unirme con código',
+        onAction: () => context.push('/join'),
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
       children: [
         if (groups.active.isEmpty)
           const Padding(
             padding: EdgeInsets.all(16),
             child: Text('No tienes pisos activos.'),
           ),
-        for (final flat in groups.active) FlatCard(flat: flat),
+        for (final (index, flat) in groups.active.indexed)
+          Entrance(
+            key: ValueKey(flat.flat.id),
+            index: index,
+            child: FlatCard(flat: flat),
+          ),
         if (groups.archived.isNotEmpty)
           ExpansionTile(
             title: Text('Archivados (${groups.archived.length})'),
@@ -102,32 +103,56 @@ class FlatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final fridge = FridgeColors.of(context);
+    final archived = flat.flat.isArchived;
+    // Each flat keeps one magnet colour, derived from its id.
+    final magnet =
+        fridge.magnets[flat.flat.id.codeUnits.fold<int>(
+              0,
+              (hash, unit) => (hash * 31 + unit) & 0x7fffffff,
+            ) %
+            fridge.magnets.length];
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 7),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('/flats/${flat.flat.id}'),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(flat.flat.title, style: textTheme.titleMedium),
-                  ),
-                  Chip(
-                    label: Text(roleLabel(flat.role)),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ],
+              Opacity(
+                opacity: archived ? 0.45 : 1,
+                child: Magnet(color: magnet, name: flat.flat.title, size: 48),
               ),
-              Text(flat.flat.address, style: textTheme.bodyMedium),
-              const SizedBox(height: 4),
-              Text(
-                formatDateRange(flat.flat.startDate, flat.flat.endDate),
-                style: textTheme.bodySmall,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(flat.flat.title, style: textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(
+                      flat.flat.address,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      formatDateRange(flat.flat.startDate, flat.flat.endDate),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Chip(
+                      label: Text(roleLabel(flat.role)),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

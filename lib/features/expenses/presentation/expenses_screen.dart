@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/fridge.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/balance.dart';
@@ -76,6 +78,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
     final members =
         ref.watch(flatMembersProvider(widget.flatId)).value ?? const [];
     final names = _namesById(members);
+    final magnets = FridgeColors.of(context).magnetsFor(members);
 
     return Column(
       children: [
@@ -131,38 +134,59 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                   return ref.read(expensesProvider(widget.flatId).future);
                 },
                 child: visible.isEmpty
-                    ? ListView(
-                        padding: const EdgeInsets.all(32),
-                        children: [
-                          const Icon(Icons.receipt_long_outlined, size: 56),
-                          const SizedBox(height: 16),
-                          Text(
-                            list.isEmpty
-                                ? 'Todavía no hay gastos.'
-                                : 'No hay gastos con estos filtros.',
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+                    ? EmptyState(
+                        icon: Icons.receipt_long_outlined,
+                        message: list.isEmpty
+                            ? 'Todavía no hay gastos.'
+                            : 'No hay gastos con estos filtros.',
                       )
                     : ListView(
-                        padding: const EdgeInsets.only(bottom: 96),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
                         children: [
-                          for (final expense in visible)
-                            ListTile(
-                              leading: Icon(
-                                expenseCategoryIcon(expense.category),
-                              ),
-                              title: Text(expense.title),
-                              subtitle: Text(
-                                '${formatDate(expense.date)} · Pagó '
-                                '${names[expense.paidBy] ?? '…'}',
-                              ),
-                              trailing: Text(
-                                formatCents(expense.amountCents),
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              onTap: () => context.push(
-                                '/flats/${widget.flatId}/expenses/${expense.id}',
+                          for (final (index, expense) in visible.indexed)
+                            Entrance(
+                              key: ValueKey(expense.id),
+                              index: index,
+                              // Each receipt is held by its payer's magnet.
+                              child: PinnedSlip(
+                                magnetColor:
+                                    magnets[expense.paidBy] ??
+                                    Theme.of(context).colorScheme.outline,
+                                author: names[expense.paidBy] ?? '',
+                                torn: true,
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.only(
+                                    left: 8,
+                                    right: 12,
+                                  ),
+                                  leading: Icon(
+                                    expenseCategoryIcon(expense.category),
+                                    semanticLabel: expenseCategoryLabel(
+                                      expense.category,
+                                    ),
+                                  ),
+                                  title: Text(expense.title),
+                                  subtitle: Text(
+                                    '${formatDate(expense.date)} · Pagó '
+                                    '${names[expense.paidBy] ?? '…'}',
+                                  ),
+                                  trailing: Text(
+                                    formatCents(expense.amountCents),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          fontFamily: displayFont,
+                                          fontWeight: FontWeight.w700,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                  onTap: () => context.push(
+                                    '/flats/${widget.flatId}/expenses/${expense.id}',
+                                  ),
+                                ),
                               ),
                             ),
                         ],
@@ -186,60 +210,187 @@ class _BalanceSummary extends ConsumerWidget {
     final balance = ref.watch(balanceProvider(flatId));
     final members = ref.watch(flatMembersProvider(flatId)).value ?? const [];
     final names = _namesById(members);
+    final magnets = FridgeColors.of(context).magnetsFor(members);
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
 
     return AsyncContent(
       value: balance,
       onRetry: () => refreshExpenses(ref, flatId),
-      builder: (summary) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+      builder: (summary) {
+        final largest = summary.members.fold<int>(
+          0,
+          (max, m) => m.balanceCents.abs() > max ? m.balanceCents.abs() : max,
+        );
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
+          children: [
+            Entrance(
               child: Column(
                 children: [
-                  Text('Total gastado', style: textTheme.labelLarge),
-                  Text(
-                    formatCents(summary.totalCents),
-                    style: textTheme.headlineMedium,
+                  Text('Total gastado', style: textTheme.titleMedium),
+                  AnimatedMoney(
+                    cents: summary.totalCents,
+                    style: textTheme.displayMedium,
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          for (final member in summary.members)
-            Card(
-              child: ListTile(
-                leading: Icon(
-                  balanceIcon(member.status),
-                  color: balanceColor(member.status, colors),
-                ),
-                title: Text(names[member.memberId] ?? '…'),
-                subtitle: Text(
-                  'Ha pagado ${formatCents(member.paidCents)} · '
-                  'Le corresponde ${formatCents(member.assignedCents)}',
-                ),
-                trailing: Text(
-                  balanceLabel(member),
-                  style: textTheme.labelLarge?.copyWith(
-                    color: balanceColor(member.status, colors),
+            const SizedBox(height: 20),
+            for (final (index, member) in summary.members.indexed)
+              Entrance(
+                index: index + 1,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Magnet(
+                              color: magnets[member.memberId] ?? colors.primary,
+                              name: names[member.memberId] ?? '',
+                              size: 36,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                names[member.memberId] ?? '…',
+                                style: textTheme.titleMedium,
+                              ),
+                            ),
+                            Icon(
+                              balanceIcon(member.status),
+                              size: 18,
+                              color: balanceColor(member.status, context),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              balanceLabel(member),
+                              style: textTheme.labelLarge?.copyWith(
+                                color: balanceColor(member.status, context),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        _BalanceBar(
+                          cents: member.balanceCents,
+                          largest: largest,
+                          color: balanceColor(member.status, context),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Ha pagado ${formatCents(member.paidCents)} · '
+                          'Le corresponde ${formatCents(member.assignedCents)}',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+            const SizedBox(height: 8),
+            Text(
+              'Saldo = lo que ha pagado − lo que le corresponde. '
+              'La suma de todos los saldos es siempre cero.',
+              style: textTheme.bodySmall,
             ),
-          const SizedBox(height: 8),
-          Text(
-            'Saldo = lo que ha pagado − lo que le corresponde. '
-            'La suma de todos los saldos es siempre cero.',
-            style: textTheme.bodySmall,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A bar growing from the zero line: right for money to receive, left for
+/// money to pay, scaled against the largest balance of the flat.
+class _BalanceBar extends StatelessWidget {
+  const _BalanceBar({
+    required this.cents,
+    required this.largest,
+    required this.color,
+  });
+
+  final int cents;
+  final int largest;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final target = largest == 0 ? 0.0 : cents / largest;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 14,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: target),
+          duration: reduceMotion(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 900),
+          curve: fridgeCurve,
+          builder: (context, value, _) => CustomPaint(
+            painter: _BalanceBarPainter(
+              value: value,
+              color: color,
+              track: colors.surfaceContainerHighest,
+              zero: colors.outline,
+            ),
+            child: const SizedBox.expand(),
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+class _BalanceBarPainter extends CustomPainter {
+  _BalanceBarPainter({
+    required this.value,
+    required this.color,
+    required this.track,
+    required this.zero,
+  });
+
+  final double value;
+  final Color color;
+  final Color track;
+  final Color zero;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = Radius.circular(size.height / 2);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, radius),
+      Paint()..color = track,
+    );
+    final mid = size.width / 2;
+    final length = mid * value.clamp(-1.0, 1.0);
+    if (length.abs() > 0.5) {
+      final rect = length > 0
+          ? Rect.fromLTRB(mid, 0, mid + length, size.height)
+          : Rect.fromLTRB(mid + length, 0, mid, size.height);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, radius),
+        Paint()..color = color,
+      );
+    }
+    canvas.drawRect(
+      Rect.fromCenter(
+        center: Offset(mid, size.height / 2),
+        width: 2,
+        height: size.height + 6,
+      ),
+      Paint()..color = zero,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BalanceBarPainter old) =>
+      old.value != value || old.color != color || old.track != track;
 }
 
 /// Exposed for the detail screen: name and share lines of an expense.

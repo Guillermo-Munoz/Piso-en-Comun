@@ -77,7 +77,11 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
           );
       if (!mounted) return;
       ref.invalidate(documentsProvider(widget.flatId));
+      final messenger = ScaffoldMessenger.of(context);
       context.pop();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Documento subido.')),
+      );
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     }

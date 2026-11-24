@@ -7,6 +7,7 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
 import '../domain/auth_failure.dart';
 import 'auth_messages.dart';
+import 'brand_header.dart';
 import 'auth_providers.dart';
 import 'validators.dart';
 
@@ -58,6 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       key: _formKey,
       child: FormPage(
         title: 'Iniciar sesión',
+        showTitle: false,
         children: [
           if (widget.sessionExpired)
             Card(
@@ -67,11 +69,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 title: Text(sessionExpiredMessage),
               ),
             ),
-          Text(
-            'Piso en Común',
-            style: Theme.of(context).textTheme.headlineMedium,
-            textAlign: TextAlign.center,
-          ),
+          const BrandHeader(),
           TextFormField(
             key: const Key('email'),
             controller: _email,

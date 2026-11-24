@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/date_field.dart';
@@ -187,7 +188,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
       await ref.read(expensesRepositoryProvider).save(draft);
       if (!mounted) return;
       refreshExpenses(ref, widget.flatId);
+      final messenger = ScaffoldMessenger.of(context);
       context.pop();
+      messenger.showSnackBar(const SnackBar(content: Text('Gasto guardado.')));
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     } finally {
@@ -355,7 +358,7 @@ class _RemainingText extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final (text, color) = switch (remainingCents) {
-      0 => ('El reparto cuadra con el total.', Colors.green.shade700),
+      0 => ('El reparto cuadra con el total.', FridgeColors.of(context).credit),
       > 0 => (
         'Faltan ${formatCents(remainingCents)} por repartir.',
         colors.error,

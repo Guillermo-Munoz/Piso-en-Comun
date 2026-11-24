@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/fridge.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/document.dart';
@@ -73,6 +75,7 @@ class DocumentsScreen extends ConsumerWidget {
     final permissions = ref.watch(flatProvider(flatId)).value?.permissions;
     final members = ref.watch(flatMembersProvider(flatId)).value ?? const [];
     final names = {for (final m in members) m.userId: m.displayName};
+    final magnets = FridgeColors.of(context).magnetsFor(members);
     final userId = ref.watch(currentUserProvider)?.id ?? '';
 
     return Scaffold(
@@ -93,47 +96,58 @@ class DocumentsScreen extends ConsumerWidget {
             return ref.read(documentsProvider(flatId).future);
           },
           child: list.isEmpty
-              ? ListView(
-                  padding: const EdgeInsets.all(32),
-                  children: const [
-                    Icon(Icons.folder_open_outlined, size: 56),
-                    SizedBox(height: 16),
-                    Text(
-                      'Todavía no hay documentos.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+              ? EmptyState(
+                  icon: Icons.folder_open_outlined,
+                  message: 'Todavía no hay documentos.',
                 )
               : ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
                   children: [
-                    for (final document in list)
-                      ListTile(
-                        leading: Icon(
-                          document.isImage
-                              ? Icons.image_outlined
-                              : Icons.picture_as_pdf_outlined,
+                    for (final (index, document) in list.indexed)
+                      Entrance(
+                        key: ValueKey(document.id),
+                        index: index,
+                        // Each document is held by its uploader's magnet.
+                        child: PinnedSlip(
+                          magnetColor:
+                              magnets[document.createdBy] ??
+                              Theme.of(context).colorScheme.outline,
+                          author: names[document.createdBy] ?? '',
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.only(
+                              left: 8,
+                              right: 4,
+                            ),
+                            leading: Icon(
+                              document.isImage
+                                  ? Icons.image_outlined
+                                  : Icons.picture_as_pdf_outlined,
+                              semanticLabel: document.isImage
+                                  ? 'Imagen'
+                                  : 'PDF',
+                            ),
+                            title: Text(document.title),
+                            subtitle: Text(
+                              '${names[document.createdBy] ?? '…'} · '
+                              '${formatDate(document.createdAt)} · '
+                              '${formatFileSize(document.sizeBytes)}',
+                            ),
+                            onTap: () => _open(context, ref, document),
+                            trailing:
+                                permissions?.canEditItem(
+                                      createdBy: document.createdBy,
+                                      userId: userId,
+                                    ) ??
+                                    false
+                                ? IconButton(
+                                    tooltip: 'Eliminar ${document.title}',
+                                    icon: const Icon(Icons.delete_outline),
+                                    onPressed: () =>
+                                        _delete(context, ref, document),
+                                  )
+                                : null,
+                          ),
                         ),
-                        title: Text(document.title),
-                        subtitle: Text(
-                          '${names[document.createdBy] ?? '…'} · '
-                          '${formatDate(document.createdAt)} · '
-                          '${formatFileSize(document.sizeBytes)}',
-                        ),
-                        onTap: () => _open(context, ref, document),
-                        trailing:
-                            permissions?.canEditItem(
-                                  createdBy: document.createdBy,
-                                  userId: userId,
-                                ) ??
-                                false
-                            ? IconButton(
-                                tooltip: 'Eliminar ${document.title}',
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () =>
-                                    _delete(context, ref, document),
-                              )
-                            : null,
                       ),
                   ],
                 ),

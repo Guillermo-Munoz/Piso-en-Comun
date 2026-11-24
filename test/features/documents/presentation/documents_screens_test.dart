@@ -166,6 +166,7 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(repo.uploadedIds, hasLength(1));
+      expect(find.text('Documento subido.'), findsOneWidget);
       expect(find.text('Todavía no hay documentos.'), findsOneWidget);
     });
 
