@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/date_field.dart';
@@ -355,7 +356,7 @@ class _RemainingText extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final (text, color) = switch (remainingCents) {
-      0 => ('El reparto cuadra con el total.', Colors.green.shade700),
+      0 => ('El reparto cuadra con el total.', FridgeColors.of(context).credit),
       > 0 => (
         'Faltan ${formatCents(remainingCents)} por repartir.',
         colors.error,

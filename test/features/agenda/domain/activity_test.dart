@@ -97,4 +97,41 @@ void main() {
       DateTime(2026, 10, 6),
     );
   });
+
+  group('upcomingActivities', () {
+    test('keeps what has not finished yet, soonest first', () {
+      final now = DateTime(2026, 10, 6, 12, 30);
+      final activities = [
+        _activity('later', DateTime(2026, 10, 8), '09:00'),
+        _activity('past-day', DateTime(2026, 10, 5), '20:00'),
+        _activity('this-morning', DateTime(2026, 10, 6), '09:00'),
+        _activity('this-evening', DateTime(2026, 10, 6), '17:00'),
+      ];
+
+      expect(upcomingActivities(activities, now).map((a) => a.id), [
+        'this-evening',
+        'later',
+      ]);
+    });
+
+    test('an activity in progress counts until its end time', () {
+      final now = DateTime(2026, 10, 6, 12, 30);
+      final ongoing = Activity(
+        id: 'ongoing',
+        flatId: 'flat-1',
+        createdBy: 'paula',
+        title: 'Limpieza',
+        date: DateTime(2026, 10, 6),
+        startTime: const LocalTime(12, 0),
+        endTime: const LocalTime(13, 0),
+        category: ActivityCategory.cleaning,
+      );
+
+      expect(upcomingActivities([ongoing], now), [ongoing]);
+      expect(
+        upcomingActivities([ongoing], DateTime(2026, 10, 6, 13, 1)),
+        isEmpty,
+      );
+    });
+  });
 }

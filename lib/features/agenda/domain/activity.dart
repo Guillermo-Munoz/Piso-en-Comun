@@ -155,3 +155,18 @@ DateTime pickerStartDay(List<Activity> sortedActivities, DateTime today) {
 
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Activities that have not finished yet at [now], soonest first. An
+/// activity without an end time counts until its start time has passed.
+List<Activity> upcomingActivities(List<Activity> activities, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final time = LocalTime(now.hour, now.minute);
+  return groupAgenda(activities)
+      .expand((day) => day.activities)
+      .where((a) {
+        if (a.date.isAfter(today)) return true;
+        if (!_sameDay(a.date, today)) return false;
+        return !(a.endTime ?? a.startTime).isBefore(time);
+      })
+      .toList();
+}

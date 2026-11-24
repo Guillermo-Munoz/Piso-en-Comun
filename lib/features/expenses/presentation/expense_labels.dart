@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/money/money.dart';
 import '../domain/balance.dart';
 import '../domain/expense.dart';
@@ -36,9 +37,9 @@ IconData balanceIcon(BalanceStatus status) => switch (status) {
   BalanceStatus.settled => Icons.check_circle_outline,
 };
 
-Color balanceColor(BalanceStatus status, ColorScheme colors) =>
+Color balanceColor(BalanceStatus status, BuildContext context) =>
     switch (status) {
-      BalanceStatus.mustReceive => Colors.green.shade700,
-      BalanceStatus.mustPay => colors.error,
-      BalanceStatus.settled => colors.onSurfaceVariant,
+      BalanceStatus.mustReceive => FridgeColors.of(context).credit,
+      BalanceStatus.mustPay => FridgeColors.of(context).debit,
+      BalanceStatus.settled => Theme.of(context).colorScheme.onSurfaceVariant,
     };

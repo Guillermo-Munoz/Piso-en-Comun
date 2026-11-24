@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/formatting/dates.dart';
 import '../domain/activity.dart';
 
 /// Chip label.
@@ -30,3 +31,15 @@ String timeRangeLabel(Activity activity) => switch (activity.endTime) {
   final end? => '${activity.startTime.format()} – ${end.format()}',
   null => activity.startTime.format(),
 };
+
+/// "Hoy", "Mañana" or the long date.
+String relativeDayLabel(DateTime date, DateTime now) {
+  // UTC midnights, so a daylight-saving change never shortens a day.
+  final today = DateTime.utc(now.year, now.month, now.day);
+  final day = DateTime.utc(date.year, date.month, date.day);
+  return switch (day.difference(today).inDays) {
+    0 => 'Hoy',
+    1 => 'Mañana',
+    _ => formatLongDate(date),
+  };
+}
