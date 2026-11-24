@@ -99,11 +99,6 @@ class DocumentsScreen extends ConsumerWidget {
               ? EmptyState(
                   icon: Icons.folder_open_outlined,
                   message: 'Todavía no hay documentos.',
-                  actionLabel: permissions?.canCreateContent ?? false
-                      ? 'Subir el primer documento'
-                      : null,
-                  onAction: () =>
-                      context.push('/flats/$flatId/documents/upload'),
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),

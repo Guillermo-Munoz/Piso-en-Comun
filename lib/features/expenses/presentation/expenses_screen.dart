@@ -79,13 +79,6 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
         ref.watch(flatMembersProvider(widget.flatId)).value ?? const [];
     final names = _namesById(members);
     final magnets = FridgeColors.of(context).magnetsFor(members);
-    final canCreate =
-        ref
-            .watch(flatProvider(widget.flatId))
-            .value
-            ?.permissions
-            .canCreateContent ??
-        false;
 
     return Column(
       children: [
@@ -146,12 +139,6 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                         message: list.isEmpty
                             ? 'Todavía no hay gastos.'
                             : 'No hay gastos con estos filtros.',
-                        actionLabel: list.isEmpty && canCreate
-                            ? 'Anotar el primer gasto'
-                            : null,
-                        onAction: () => context.push(
-                          '/flats/${widget.flatId}/expenses/new',
-                        ),
                       )
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),

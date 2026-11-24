@@ -19,11 +19,15 @@ class Magnet extends StatelessWidget {
     required this.color,
     required this.name,
     this.size = 44,
+    this.showInitial = true,
   });
 
   final Color color;
   final String name;
   final double size;
+
+  /// False for a plain magnet holding a note, with no one behind it.
+  final bool showInitial;
 
   static String initialOf(String name) {
     final trimmed = name.trim();
@@ -59,16 +63,18 @@ class Magnet extends StatelessWidget {
             ),
           ],
         ),
-        child: Text(
-          initialOf(name),
-          style: TextStyle(
-            fontFamily: displayFont,
-            fontWeight: FontWeight.w800,
-            fontSize: size * 0.42,
-            height: 1,
-            color: onColor,
-          ),
-        ),
+        child: !showInitial
+            ? null
+            : Text(
+                initialOf(name),
+                style: TextStyle(
+                  fontFamily: displayFont,
+                  fontWeight: FontWeight.w800,
+                  fontSize: size * 0.42,
+                  height: 1,
+                  color: onColor,
+                ),
+              ),
       ),
     );
   }
@@ -95,6 +101,7 @@ class PostItNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lift = ReStick.liftOf(context);
     final note = Material(
       color: color,
       elevation: 0,
@@ -125,9 +132,9 @@ class PostItNote extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.18),
-              offset: const Offset(0, 6),
-              blurRadius: 14,
+              color: Colors.black.withValues(alpha: 0.18 + 0.14 * lift),
+              offset: Offset(0, 6 + 12 * lift),
+              blurRadius: 14 + 18 * lift,
             ),
           ],
         ),
@@ -146,6 +153,11 @@ class ReStick extends StatefulWidget {
 
   final Object? trigger;
   final Widget child;
+
+  /// How far the nearest re-sticking object is lifted off the door, 0 to 1.
+  /// Objects read it to deepen their own shadow while lifted.
+  static double liftOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Lift>()?.value ?? 0;
 
   @override
   State<ReStick> createState() => _ReStickState();
@@ -200,26 +212,29 @@ class _ReStickState extends State<ReStick> with SingleTickerProviderStateMixin {
       child: ScaleTransition(scale: _scale, child: widget.child),
       builder: (context, child) {
         final lift = _lift.value.clamp(0.0, 1.0);
-        if (lift == 0) return child!;
-        return Transform.translate(
-          offset: Offset(0, -10 * lift),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.22 * lift),
-                  offset: Offset(0, 16 * lift),
-                  blurRadius: 28 * lift,
+        // The object itself deepens its shadow, so the shadow keeps the
+        // object's own shape (tilted note, torn ticket).
+        return _Lift(
+          value: lift,
+          child: lift == 0
+              ? child!
+              : Transform.translate(
+                  offset: Offset(0, -10 * lift),
+                  child: child,
                 ),
-              ],
-            ),
-            child: child,
-          ),
         );
       },
     );
   }
+}
+
+class _Lift extends InheritedWidget {
+  const _Lift({required this.value, required super.child});
+
+  final double value;
+
+  @override
+  bool updateShouldNotify(_Lift old) => old.value != value;
 }
 
 /// An amount that counts to its new value instead of jumping.
@@ -375,8 +390,9 @@ class EmptyState extends StatelessWidget {
                     child: ExcludeSemantics(
                       child: Magnet(
                         color: FridgeColors.of(context).magnets.first,
-                        name: ' ',
+                        name: '',
                         size: 30,
+                        showInitial: false,
                       ),
                     ),
                   ),

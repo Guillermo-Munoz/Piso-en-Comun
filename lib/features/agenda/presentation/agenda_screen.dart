@@ -156,14 +156,6 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       ? EmptyState(
                           icon: Icons.event_busy_outlined,
                           message: _emptyMessage(),
-                          actionLabel:
-                              list.isEmpty &&
-                                  (permissions?.canCreateContent ?? false)
-                              ? 'Añadir la primera actividad'
-                              : null,
-                          onAction: () => context.push(
-                            '/flats/${widget.flatId}/agenda/new',
-                          ),
                         )
                       : LayoutBuilder(
                           builder: (context, constraints) => ListView(

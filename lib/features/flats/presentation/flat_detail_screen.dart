@@ -186,12 +186,12 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
             Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
             const SizedBox(height: 16),
             Entrance(index: 1, child: _MemberMagnets(flatId: flatId)),
-            const SizedBox(height: 16),
-            Entrance(index: 2, child: _Sections(flatId: flatId)),
-            const SizedBox(height: 24),
-            Entrance(index: 3, child: _BalanceTicket(flatId: flatId)),
-            const SizedBox(height: 24),
-            Entrance(index: 4, child: _NextActivityNote(flatId: flatId)),
+            const SizedBox(height: 14),
+            Entrance(index: 2, child: _BalanceTicket(flatId: flatId)),
+            const SizedBox(height: 22),
+            Entrance(index: 3, child: _NextActivityNote(flatId: flatId)),
+            const SizedBox(height: 22),
+            Entrance(index: 4, child: _Sections(flatId: flatId)),
           ],
         ),
       ),
@@ -341,14 +341,14 @@ class _BalanceTicket extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 14),
             child: Material(
               color: colors.surfaceContainer,
-              elevation: 2,
+              elevation: 2 + 8 * ReStick.liftOf(context),
               shadowColor: colors.shadow.withValues(alpha: 0.25),
               shape: const TicketBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => context.push('/flats/$flatId/expenses'),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 30, 24, 30),
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                   child: Column(
                     children: [
                       Text(headline, style: textTheme.titleLarge),
@@ -463,8 +463,8 @@ class _NextActivityNote extends ConsumerWidget {
   }
 }
 
-/// Shortcuts to the flat's sections, each with a live summary of what is
-/// inside. Members live in the magnet row above.
+/// The flat's sections as one list, each row with a live summary of what
+/// is inside. Members live in the magnet row above.
 class _Sections extends ConsumerWidget {
   const _Sections({required this.flatId});
 
@@ -487,39 +487,36 @@ class _Sections extends ConsumerWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _SectionTile(
-              icon: Icons.event_note_outlined,
-              title: 'Agenda',
-              summary: count(upcoming, 'pendiente', 'pendientes'),
-              onTap: () => context.push('/flats/$flatId/agenda'),
-            ),
-            const VerticalDivider(width: 1),
-            _SectionTile(
-              icon: Icons.receipt_long_outlined,
-              title: 'Gastos',
-              summary: total == null ? null : formatCents(total),
-              onTap: () => context.push('/flats/$flatId/expenses'),
-            ),
-            const VerticalDivider(width: 1),
-            _SectionTile(
-              icon: Icons.folder_outlined,
-              title: 'Documentos',
-              summary: count(documents?.length, 'archivo', 'archivos'),
-              onTap: () => context.push('/flats/$flatId/documents'),
-            ),
-          ],
-        ),
+      child: Column(
+        children: [
+          _SectionRow(
+            icon: Icons.event_note_outlined,
+            title: 'Agenda',
+            summary: count(upcoming, 'pendiente', 'pendientes'),
+            onTap: () => context.push('/flats/$flatId/agenda'),
+          ),
+          const Divider(height: 1, indent: 56),
+          _SectionRow(
+            icon: Icons.receipt_long_outlined,
+            title: 'Gastos',
+            summary: total == null ? null : formatCents(total),
+            onTap: () => context.push('/flats/$flatId/expenses'),
+          ),
+          const Divider(height: 1, indent: 56),
+          _SectionRow(
+            icon: Icons.folder_outlined,
+            title: 'Documentos',
+            summary: count(documents?.length, 'archivo', 'archivos'),
+            onTap: () => context.push('/flats/$flatId/documents'),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _SectionTile extends StatelessWidget {
-  const _SectionTile({
+class _SectionRow extends StatelessWidget {
+  const _SectionRow({
     required this.icon,
     required this.title,
     required this.onTap,
@@ -535,41 +532,26 @@ class _SectionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
-          child: Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: colors.onPrimaryContainer, size: 22),
+    return ListTile(
+      minTileHeight: 52,
+      shape: const RoundedRectangleBorder(),
+      leading: Icon(icon, color: colors.primary),
+      title: Text(title, style: textTheme.titleMedium),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (summary != null)
+            Text(
+              summary!,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
               ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                style: textTheme.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                summary ?? ' ',
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
+            ),
+          const SizedBox(width: 4),
+          Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+        ],
       ),
+      onTap: onTap,
     );
   }
 }
