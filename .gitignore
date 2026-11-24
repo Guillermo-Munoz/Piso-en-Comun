@@ -1,15 +1,30 @@
 # Local tool configuration (not project code)
 .copilot/
 AppData/
+.atl/
+odd/
+.claude/
+.agents/
+CLAUDE.md
+AGENTS.md
 
 # Dependencies and builds
 node_modules/
 dist/
 build/
 
-# Environment
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+*.iml
+
+# Environment (only the example file is committed)
 .env
 .env.*
+env/*.json
+!env/*.example.json
 
 # OS / editor
 .DS_Store
