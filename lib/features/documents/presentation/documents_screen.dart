@@ -6,7 +6,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
-import '../../../core/widgets/fridge.dart';
+import '../../../core/widgets/glow.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/document.dart';
@@ -75,16 +75,16 @@ class DocumentsScreen extends ConsumerWidget {
     final permissions = ref.watch(flatProvider(flatId)).value?.permissions;
     final members = ref.watch(flatMembersProvider(flatId)).value ?? const [];
     final names = {for (final m in members) m.userId: m.displayName};
-    final magnets = FridgeColors.of(context).magnetsFor(members);
+    final memberColors = GlowColors.of(context).memberColorsFor(members);
     final userId = ref.watch(currentUserProvider)?.id ?? '';
 
     return Scaffold(
       appBar: AppBar(title: const Text('Documentos')),
       floatingActionButton: permissions?.canCreateContent ?? false
-          ? FloatingActionButton.extended(
+          ? GlowButton(
               onPressed: () => context.push('/flats/$flatId/documents/upload'),
-              icon: const Icon(Icons.upload_file),
-              label: const Text('Subir documento'),
+              icon: Icons.upload_file,
+              label: 'Subir documento',
             )
           : null,
       body: AsyncContent(
@@ -108,9 +108,9 @@ class DocumentsScreen extends ConsumerWidget {
                         key: ValueKey(document.id),
                         index: index,
                         // Each document is held by its uploader's magnet.
-                        child: PinnedSlip(
-                          magnetColor:
-                              magnets[document.createdBy] ??
+                        child: AuthorRow(
+                          memberColor:
+                              memberColors[document.createdBy] ??
                               Theme.of(context).colorScheme.outline,
                           author: names[document.createdBy] ?? '',
                           child: ListTile(

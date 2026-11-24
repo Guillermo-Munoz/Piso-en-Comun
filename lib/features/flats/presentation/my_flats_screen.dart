@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatting/dates.dart';
+import '../../../app/appearance_sheet.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
-import '../../../core/widgets/fridge.dart';
+import '../../../core/widgets/glow.dart';
 import '../domain/flat.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
@@ -20,6 +21,7 @@ class MyFlatsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Mis pisos'),
         actions: [
+          const AppearanceButton(),
           IconButton(
             tooltip: 'Unirme con código',
             icon: const Icon(Icons.group_add_outlined),
@@ -32,10 +34,10 @@ class MyFlatsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: GlowButton(
         onPressed: () => context.push('/flats/new'),
-        icon: const Icon(Icons.add_home_outlined),
-        label: const Text('Nuevo piso'),
+        icon: Icons.add_home_outlined,
+        label: 'Nuevo piso',
       ),
       body: AsyncContent(
         value: flats,
@@ -104,15 +106,15 @@ class FlatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    final fridge = FridgeColors.of(context);
+    final glow = GlowColors.of(context);
     final archived = flat.flat.isArchived;
     // Each flat keeps one magnet colour, derived from its id.
     final magnet =
-        fridge.magnets[flat.flat.id.codeUnits.fold<int>(
+        glow.memberColors[flat.flat.id.codeUnits.fold<int>(
               0,
               (hash, unit) => (hash * 31 + unit) & 0x7fffffff,
             ) %
-            fridge.magnets.length];
+            glow.memberColors.length];
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 7),
       child: InkWell(
@@ -125,7 +127,7 @@ class FlatCard extends StatelessWidget {
             children: [
               Opacity(
                 opacity: archived ? 0.45 : 1,
-                child: Magnet(color: magnet, name: flat.flat.title, size: 48),
+                child: MemberOrb(color: magnet, name: flat.flat.title, size: 48),
               ),
               const SizedBox(width: 16),
               Expanded(

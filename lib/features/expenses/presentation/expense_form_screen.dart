@@ -358,7 +358,7 @@ class _RemainingText extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final (text, color) = switch (remainingCents) {
-      0 => ('El reparto cuadra con el total.', FridgeColors.of(context).credit),
+      0 => ('El reparto cuadra con el total.', GlowColors.of(context).credit),
       > 0 => (
         'Faltan ${formatCents(remainingCents)} por repartir.',
         colors.error,

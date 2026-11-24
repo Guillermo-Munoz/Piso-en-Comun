@@ -13,23 +13,23 @@ FlatMember _member(String id, DateTime joinedAt) => FlatMember(
 
 void main() {
   test('each flatmate keeps a magnet colour by joining order', () {
-    final colors = FridgeColors.light.magnetsFor([
+    final colors = GlowColors.light.memberColorsFor([
       _member('marcos', DateTime(2026, 9, 3)),
       _member('paula', DateTime(2026, 9, 1)),
       _member('ana', DateTime(2026, 9, 2)),
     ]);
 
-    expect(colors['paula'], FridgeColors.light.magnets[0]);
-    expect(colors['ana'], FridgeColors.light.magnets[1]);
-    expect(colors['marcos'], FridgeColors.light.magnets[2]);
+    expect(colors['paula'], GlowColors.light.memberColors[0]);
+    expect(colors['ana'], GlowColors.light.memberColors[1]);
+    expect(colors['marcos'], GlowColors.light.memberColors[2]);
   });
 
   test('both themes carry the fridge colours', () {
     for (final brightness in Brightness.values) {
       final theme = buildTheme(brightness);
       expect(theme.brightness, brightness);
-      expect(theme.extension<FridgeColors>(), isNotNull);
-      expect(theme.textTheme.displaySmall?.fontFamily, displayFont);
+      expect(theme.extension<GlowColors>(), isNotNull);
+      expect(theme.textTheme.displaySmall?.fontFamily, appFont);
     }
   });
 

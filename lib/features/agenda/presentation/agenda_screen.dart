@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
-import '../../../core/widgets/fridge.dart';
+import '../../../core/widgets/glow.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
@@ -102,11 +102,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         ],
       ),
       floatingActionButton: permissions?.canCreateContent ?? false
-          ? FloatingActionButton.extended(
+          ? GlowButton(
               onPressed: () =>
                   context.push('/flats/${widget.flatId}/agenda/new'),
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva actividad'),
+              icon: Icons.add,
+              label: 'Nueva actividad',
             )
           : null,
       body: Column(
@@ -259,7 +259,7 @@ class _ActivityNote extends ConsumerWidget {
     return Entrance(
       index: index,
       // A change made by a flatmate lands visibly: the note re-sticks.
-      child: ReStick(
+      child: Bump(
         trigger: (
           activity.date,
           activity.startTime,
@@ -268,9 +268,8 @@ class _ActivityNote extends ConsumerWidget {
           activity.area,
           activity.category,
         ),
-        child: PostItNote(
-          color: FridgeColors.of(context).postIt(activity.category),
-          tilt: tilt,
+        child: GlowTile(
+          color: GlowColors.of(context).categoryTint(activity.category),
           onTap: () => showModalBottomSheet<void>(
             context: context,
             showDragHandle: true,
@@ -299,20 +298,19 @@ class _ActivityNote extends ConsumerWidget {
               const SizedBox(height: 10),
               Text(
                 timeRangeLabel(activity),
-                style: textTheme.titleLarge?.copyWith(color: fridgeInk),
+                style: textTheme.titleLarge,
               ),
               const SizedBox(height: 4),
               Text(
                 activity.title,
                 style: textTheme.titleMedium?.copyWith(
-                  color: fridgeInk,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               if (activity.area case final area? when area.isNotEmpty)
                 Text(
                   area,
-                  style: textTheme.bodyMedium?.copyWith(color: fridgeInk),
+                  style: textTheme.bodyMedium,
                 ),
             ],
           ),

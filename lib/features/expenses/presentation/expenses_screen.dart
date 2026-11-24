@@ -6,7 +6,7 @@ import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
-import '../../../core/widgets/fridge.dart';
+import '../../../core/widgets/glow.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/balance.dart';
@@ -36,10 +36,10 @@ class ExpensesScreen extends ConsumerWidget {
           ),
         ),
         floatingActionButton: permissions?.canCreateContent ?? false
-            ? FloatingActionButton.extended(
+            ? GlowButton(
                 onPressed: () => context.push('/flats/$flatId/expenses/new'),
-                icon: const Icon(Icons.add),
-                label: const Text('Nuevo gasto'),
+                icon: Icons.add,
+                label: 'Nuevo gasto',
               )
             : null,
         body: TabBarView(
@@ -78,7 +78,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
     final members =
         ref.watch(flatMembersProvider(widget.flatId)).value ?? const [];
     final names = _namesById(members);
-    final magnets = FridgeColors.of(context).magnetsFor(members);
+    final memberColors = GlowColors.of(context).memberColorsFor(members);
 
     return Column(
       children: [
@@ -148,12 +148,11 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                               key: ValueKey(expense.id),
                               index: index,
                               // Each receipt is held by its payer's magnet.
-                              child: PinnedSlip(
-                                magnetColor:
-                                    magnets[expense.paidBy] ??
+                              child: AuthorRow(
+                                memberColor:
+                                    memberColors[expense.paidBy] ??
                                     Theme.of(context).colorScheme.outline,
                                 author: names[expense.paidBy] ?? '',
-                                torn: true,
                                 child: ListTile(
                                   contentPadding: const EdgeInsets.only(
                                     left: 8,
@@ -176,7 +175,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                                         .textTheme
                                         .titleMedium
                                         ?.copyWith(
-                                          fontFamily: displayFont,
+                                          fontFamily: appFont,
                                           fontWeight: FontWeight.w700,
                                           fontFeatures: const [
                                             FontFeature.tabularFigures(),
@@ -210,7 +209,7 @@ class _BalanceSummary extends ConsumerWidget {
     final balance = ref.watch(balanceProvider(flatId));
     final members = ref.watch(flatMembersProvider(flatId)).value ?? const [];
     final names = _namesById(members);
-    final magnets = FridgeColors.of(context).magnetsFor(members);
+    final memberColors = GlowColors.of(context).memberColorsFor(members);
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
 
@@ -248,8 +247,8 @@ class _BalanceSummary extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            Magnet(
-                              color: magnets[member.memberId] ?? colors.primary,
+                            MemberOrb(
+                              color: memberColors[member.memberId] ?? colors.primary,
                               name: names[member.memberId] ?? '',
                               size: 36,
                             ),
@@ -331,7 +330,7 @@ class _BalanceBar extends StatelessWidget {
           duration: reduceMotion(context)
               ? Duration.zero
               : const Duration(milliseconds: 900),
-          curve: fridgeCurve,
+          curve: glowCurve,
           builder: (context, value, _) => CustomPaint(
             painter: _BalanceBarPainter(
               value: value,

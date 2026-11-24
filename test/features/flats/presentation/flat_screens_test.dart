@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/app/theme.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
 import 'package:piso_en_comun/features/flats/presentation/flat_detail_screen.dart';
 import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
 import 'package:piso_en_comun/features/flats/presentation/members_screen.dart';
+import 'package:piso_en_comun/features/flats/presentation/my_flats_screen.dart';
 import 'package:piso_en_comun/features/invitations/presentation/invitations_providers.dart';
 
 import '../../auth/fake_auth_repository.dart';
@@ -42,6 +44,7 @@ Future<ProviderContainer> _pump(
 
 void main() {
   setUpAll(() => initializeDateFormatting('es_ES'));
+  _appearanceTests();
 
   testWidgets('the owner sees the flat menu; a reader does not', (
     tester,
@@ -124,5 +127,27 @@ void main() {
     expect(find.text('Lector'), findsOneWidget);
     expect(find.text('?'), findsOneWidget);
     expect(find.text('No hay invitaciones.'), findsOneWidget);
+  });
+}
+
+void _appearanceTests() {
+  testWidgets('my flats opens the appearance picker from its app bar', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      FakeFlatsRepository(
+        myFlat: MyFlat(flat: testFlat(), role: FlatRole.owner),
+      ),
+      const MyFlatsScreen(),
+    );
+
+    await tester.tap(find.byTooltip('Apariencia'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Oscuro'), findsOneWidget);
+    for (final palette in AppPalette.values) {
+      expect(find.text(palette.label), findsOneWidget);
+    }
   });
 }

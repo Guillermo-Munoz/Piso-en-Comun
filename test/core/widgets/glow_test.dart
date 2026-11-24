@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:piso_en_comun/core/money/money.dart';
-import 'package:piso_en_comun/core/widgets/fridge.dart';
+import 'package:piso_en_comun/core/widgets/glow.dart';
 
 Widget _app(Widget child, {bool reduceMotion = false}) => MaterialApp(
   home: MediaQuery(
@@ -13,7 +13,7 @@ Widget _app(Widget child, {bool reduceMotion = false}) => MaterialApp(
 double _scale(WidgetTester tester) => tester
     .widget<ScaleTransition>(
       find.descendant(
-        of: find.byType(ReStick),
+        of: find.byType(Bump),
         matching: find.byType(ScaleTransition),
       ),
     )
@@ -22,10 +22,10 @@ double _scale(WidgetTester tester) => tester
 
 void main() {
   testWidgets('a note re-sticks when its data changes', (tester) async {
-    await tester.pumpWidget(_app(const ReStick(trigger: 1, child: Text('A'))));
+    await tester.pumpWidget(_app(const Bump(trigger: 1, child: Text('A'))));
     expect(_scale(tester), 1);
 
-    await tester.pumpWidget(_app(const ReStick(trigger: 2, child: Text('A'))));
+    await tester.pumpWidget(_app(const Bump(trigger: 2, child: Text('A'))));
     await tester.pump(const Duration(milliseconds: 150));
     expect(_scale(tester), greaterThan(1));
 
@@ -37,10 +37,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(const ReStick(trigger: 1, child: Text('A')), reduceMotion: true),
+      _app(const Bump(trigger: 1, child: Text('A')), reduceMotion: true),
     );
     await tester.pumpWidget(
-      _app(const ReStick(trigger: 2, child: Text('A')), reduceMotion: true),
+      _app(const Bump(trigger: 2, child: Text('A')), reduceMotion: true),
     );
     await tester.pump(const Duration(milliseconds: 150));
     expect(_scale(tester), 1);
