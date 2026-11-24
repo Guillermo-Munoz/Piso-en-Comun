@@ -34,15 +34,17 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 
    La CLI apunta a una base local por defecto: sin `--remote` intenta conectarse a `127.0.0.1` y falla.
 
-4. Configurar la app. Copiar `env/dev.example.json` a `env/dev.json` y completar la URL del proyecto y su **clave publicable** (Project Settings › API Keys). `env/dev.json` está en `.gitignore`. Las claves secretas nunca van en la app ni en el repositorio.
+4. Configurar Auth en el panel de Supabase (*Authentication*):
+   - Mantener activada la confirmación de correo (*Sign In / Providers › Email › Confirm email*). Las invitaciones a un piso se validan contra el correo de la cuenta, así que ese correo tiene que estar verificado.
+   - En *Emails › Reset Password*, incluir el código en la plantilla, por ejemplo `<p>Tu código: {{ .Token }}</p>`. La app recupera la contraseña con ese código, sin enlaces profundos.
 
-5. Arrancar la app:
+5. Configurar la app. Copiar `env/dev.example.json` a `env/dev.json` y completar la URL del proyecto y su **clave publicable** (Project Settings › API Keys). `env/dev.json` está en `.gitignore`. Las claves secretas nunca van en la app ni en el repositorio.
+
+6. Arrancar la app:
 
    ```bash
    flutter run --dart-define-from-file=env/dev.json
    ```
-
-   Mientras no exista el inicio de sesión, la pantalla inicial solo comprueba la conexión con Supabase.
 
 ## Pruebas
 
