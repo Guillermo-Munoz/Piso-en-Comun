@@ -308,7 +308,9 @@ ThemeData buildTheme(Brightness brightness) {
       dividerColor: colors.outlineVariant,
     ),
     dialogTheme: DialogThemeData(
-      titleTextStyle: textTheme.headlineSmall?.copyWith(color: colors.onSurface),
+      titleTextStyle: textTheme.headlineSmall?.copyWith(
+        color: colors.onSurface,
+      ),
     ),
   );
 }
@@ -341,16 +343,20 @@ class FridgePageTransitionsBuilder extends PageTransitionsBuilder {
     );
     final exit = CurvedAnimation(parent: secondaryAnimation, curve: curve);
     return SlideTransition(
-      position: Tween(begin: const Offset(0.12, 0), end: Offset.zero)
-          .animate(enter),
+      position: Tween(
+        begin: const Offset(0.12, 0),
+        end: Offset.zero,
+      ).animate(enter),
       child: FadeTransition(
         opacity: CurvedAnimation(
           parent: animation,
           curve: const Interval(0, 0.6, curve: Curves.easeOut),
         ),
         child: SlideTransition(
-          position: Tween(begin: Offset.zero, end: const Offset(-0.06, 0))
-              .animate(exit),
+          position: Tween(
+            begin: Offset.zero,
+            end: const Offset(-0.06, 0),
+          ).animate(exit),
           child: FadeTransition(
             opacity: Tween(begin: 1.0, end: 0.6).animate(exit),
             child: child,

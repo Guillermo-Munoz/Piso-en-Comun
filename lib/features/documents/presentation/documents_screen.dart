@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/fridge.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/document.dart';
@@ -93,51 +94,77 @@ class DocumentsScreen extends ConsumerWidget {
             return ref.read(documentsProvider(flatId).future);
           },
           child: list.isEmpty
-              ? ListView(
-                  padding: const EdgeInsets.all(32),
-                  children: const [
-                    Icon(Icons.folder_open_outlined, size: 56),
-                    SizedBox(height: 16),
-                    Text(
-                      'Todavía no hay documentos.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+              ? EmptyState(
+                  icon: Icons.folder_open_outlined,
+                  message: 'Todavía no hay documentos.',
+                  actionLabel: permissions?.canCreateContent ?? false
+                      ? 'Subir el primer documento'
+                      : null,
+                  onAction: () =>
+                      context.push('/flats/$flatId/documents/upload'),
                 )
               : ListView(
                   padding: const EdgeInsets.only(bottom: 96),
                   children: [
-                    for (final document in list)
-                      ListTile(
-                        leading: Icon(
-                          document.isImage
-                              ? Icons.image_outlined
-                              : Icons.picture_as_pdf_outlined,
+                    for (final (index, document) in list.indexed)
+                      Entrance(
+                        key: ValueKey(document.id),
+                        index: index,
+                        child: ListTile(
+                          leading: _FileBadge(isImage: document.isImage),
+                          title: Text(document.title),
+                          subtitle: Text(
+                            '${names[document.createdBy] ?? '…'} · '
+                            '${formatDate(document.createdAt)} · '
+                            '${formatFileSize(document.sizeBytes)}',
+                          ),
+                          onTap: () => _open(context, ref, document),
+                          trailing:
+                              permissions?.canEditItem(
+                                    createdBy: document.createdBy,
+                                    userId: userId,
+                                  ) ??
+                                  false
+                              ? IconButton(
+                                  tooltip: 'Eliminar ${document.title}',
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () =>
+                                      _delete(context, ref, document),
+                                )
+                              : null,
                         ),
-                        title: Text(document.title),
-                        subtitle: Text(
-                          '${names[document.createdBy] ?? '…'} · '
-                          '${formatDate(document.createdAt)} · '
-                          '${formatFileSize(document.sizeBytes)}',
-                        ),
-                        onTap: () => _open(context, ref, document),
-                        trailing:
-                            permissions?.canEditItem(
-                                  createdBy: document.createdBy,
-                                  userId: userId,
-                                ) ??
-                                false
-                            ? IconButton(
-                                tooltip: 'Eliminar ${document.title}',
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () =>
-                                    _delete(context, ref, document),
-                              )
-                            : null,
                       ),
                   ],
                 ),
         ),
+      ),
+    );
+  }
+}
+
+/// File type on a coloured square: a photo or a PDF.
+class _FileBadge extends StatelessWidget {
+  const _FileBadge({required this.isImage});
+
+  final bool isImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (background, foreground) = isImage
+        ? (colors.tertiaryContainer, colors.onTertiaryContainer)
+        : (colors.primaryContainer, colors.onPrimaryContainer);
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+        isImage ? Icons.image_outlined : Icons.picture_as_pdf_outlined,
+        color: foreground,
+        size: 22,
       ),
     );
   }

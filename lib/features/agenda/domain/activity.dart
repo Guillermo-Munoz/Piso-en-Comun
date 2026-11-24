@@ -161,12 +161,9 @@ bool _sameDay(DateTime a, DateTime b) =>
 List<Activity> upcomingActivities(List<Activity> activities, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final time = LocalTime(now.hour, now.minute);
-  return groupAgenda(activities)
-      .expand((day) => day.activities)
-      .where((a) {
-        if (a.date.isAfter(today)) return true;
-        if (!_sameDay(a.date, today)) return false;
-        return !(a.endTime ?? a.startTime).isBefore(time);
-      })
-      .toList();
+  return groupAgenda(activities).expand((day) => day.activities).where((a) {
+    if (a.date.isAfter(today)) return true;
+    if (!_sameDay(a.date, today)) return false;
+    return !(a.endTime ?? a.startTime).isBefore(time);
+  }).toList();
 }

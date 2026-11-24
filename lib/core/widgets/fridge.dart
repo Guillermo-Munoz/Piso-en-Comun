@@ -158,13 +158,17 @@ class _ReStickState extends State<ReStick> with SingleTickerProviderStateMixin {
 
   late final Animation<double> _scale = TweenSequence([
     TweenSequenceItem(
-      tween: Tween(begin: 1.0, end: 1.06)
-          .chain(CurveTween(curve: Curves.easeOutCubic)),
+      tween: Tween(
+        begin: 1.0,
+        end: 1.06,
+      ).chain(CurveTween(curve: Curves.easeOutCubic)),
       weight: 30,
     ),
     TweenSequenceItem(
-      tween: Tween(begin: 1.06, end: 1.0)
-          .chain(CurveTween(curve: Curves.elasticOut)),
+      tween: Tween(
+        begin: 1.06,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.elasticOut)),
       weight: 70,
     ),
   ]).animate(_controller);
@@ -272,8 +276,10 @@ class _EntranceState extends State<Entrance>
     return FadeTransition(
       opacity: curved,
       child: SlideTransition(
-        position: Tween(begin: const Offset(0, 0.18), end: Offset.zero)
-            .animate(curved),
+        position: Tween(
+          begin: const Offset(0, 0.18),
+          end: Offset.zero,
+        ).animate(curved),
         child: widget.child,
       ),
     );

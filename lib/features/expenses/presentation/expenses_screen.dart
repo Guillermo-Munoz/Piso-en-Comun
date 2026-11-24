@@ -178,6 +178,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                         children: [
                           for (final (index, expense) in visible.indexed)
                             Entrance(
+                              key: ValueKey(expense.id),
                               index: index,
                               child: ListTile(
                                 leading: _CategoryBadge(

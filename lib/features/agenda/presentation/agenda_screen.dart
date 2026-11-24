@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatting/dates.dart';
+import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/fridge.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
@@ -151,37 +153,56 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     return ref.read(activitiesProvider(widget.flatId).future);
                   },
                   child: days.isEmpty
-                      ? ListView(
-                          padding: const EdgeInsets.all(32),
-                          children: [
-                            const Icon(Icons.event_busy_outlined, size: 56),
-                            const SizedBox(height: 16),
-                            Text(_emptyMessage(), textAlign: TextAlign.center),
-                          ],
+                      ? EmptyState(
+                          icon: Icons.event_busy_outlined,
+                          message: _emptyMessage(),
+                          actionLabel:
+                              list.isEmpty &&
+                                  (permissions?.canCreateContent ?? false)
+                              ? 'Añadir la primera actividad'
+                              : null,
+                          onAction: () => context.push(
+                            '/flats/${widget.flatId}/agenda/new',
+                          ),
                         )
-                      : ListView(
-                          padding: const EdgeInsets.only(bottom: 96),
-                          children: [
-                            for (final day in days) ...[
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  16,
-                                  16,
-                                  4,
+                      : LayoutBuilder(
+                          builder: (context, constraints) => ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
+                            children: [
+                              for (final day in days) ...[
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    4,
+                                    20,
+                                    4,
+                                    14,
+                                  ),
+                                  child: Text(
+                                    formatLongDate(day.date),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge,
+                                  ),
                                 ),
-                                child: Text(
-                                  formatLongDate(day.date),
-                                  style: Theme.of(context).textTheme.titleSmall,
+                                _NoteGrid(
+                                  width: constraints.maxWidth - 32,
+                                  children: [
+                                    for (final (i, activity)
+                                        in day.activities.indexed)
+                                      _ActivityNote(
+                                        key: ValueKey(activity.id),
+                                        activity: activity,
+                                        permissions: permissions,
+                                        tilt:
+                                            _tilts[(i + day.date.day) %
+                                                _tilts.length],
+                                        index: i,
+                                      ),
+                                  ],
                                 ),
-                              ),
-                              for (final activity in day.activities)
-                                _ActivityTile(
-                                  activity: activity,
-                                  permissions: permissions,
-                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                 );
               },
@@ -193,11 +214,44 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   }
 }
 
-class _ActivityTile extends ConsumerWidget {
-  const _ActivityTile({required this.activity, required this.permissions});
+/// Tilts a hand gives notes stuck one after another.
+const _tilts = [-1.6, 1.2, -0.7, 1.7, -1.1];
+
+/// Notes in as many columns as fit, each column at least 160 wide.
+class _NoteGrid extends StatelessWidget {
+  const _NoteGrid({required this.width, required this.children});
+
+  final double width;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = 14.0;
+    final columns = (width / 160).floor().clamp(1, 4);
+    final noteWidth = (width - gap * (columns - 1)) / columns;
+    return Wrap(
+      spacing: gap,
+      runSpacing: gap,
+      children: [
+        for (final child in children) SizedBox(width: noteWidth, child: child),
+      ],
+    );
+  }
+}
+
+class _ActivityNote extends ConsumerWidget {
+  const _ActivityNote({
+    super.key,
+    required this.activity,
+    required this.permissions,
+    required this.tilt,
+    required this.index,
+  });
 
   final Activity activity;
   final FlatPermissions? permissions;
+  final double tilt;
+  final int index;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -208,22 +262,69 @@ class _ActivityTile extends ConsumerWidget {
           userId: userId,
         ) ??
         false;
-    final details = [
-      timeRangeLabel(activity),
-      categoryLabel(activity.category),
-      if (activity.area case final area? when area.isNotEmpty) area,
-    ].join(' · ');
+    final textTheme = Theme.of(context).textTheme;
 
-    return ListTile(
-      leading: Icon(categoryIcon(activity.category)),
-      title: Text(activity.title),
-      subtitle: Text(details),
-      trailing: canEdit ? const Icon(Icons.edit_outlined) : null,
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (context) =>
-            _ActivityDetails(activity: activity, canEdit: canEdit),
+    return Entrance(
+      index: index,
+      // A change made by a flatmate lands visibly: the note re-sticks.
+      child: ReStick(
+        trigger: (
+          activity.date,
+          activity.startTime,
+          activity.endTime,
+          activity.title,
+          activity.area,
+          activity.category,
+        ),
+        child: PostItNote(
+          color: FridgeColors.of(context).postIt(activity.category),
+          tilt: tilt,
+          onTap: () => showModalBottomSheet<void>(
+            context: context,
+            showDragHandle: true,
+            builder: (context) =>
+                _ActivityDetails(activity: activity, canEdit: canEdit),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    categoryIcon(activity.category),
+                    size: 20,
+                    semanticLabel: categoryLabel(activity.category),
+                  ),
+                  const Spacer(),
+                  if (canEdit)
+                    const Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      semanticLabel: 'Puedes editarla',
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                timeRangeLabel(activity),
+                style: textTheme.titleLarge?.copyWith(color: fridgeInk),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                activity.title,
+                style: textTheme.titleMedium?.copyWith(
+                  color: fridgeInk,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (activity.area case final area? when area.isNotEmpty)
+                Text(
+                  area,
+                  style: textTheme.bodyMedium?.copyWith(color: fridgeInk),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

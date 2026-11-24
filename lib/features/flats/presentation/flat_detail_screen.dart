@@ -591,9 +591,8 @@ class _SectionTile extends StatelessWidget {
           if (summary != null)
             Text(
               summary!,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           const SizedBox(width: 4),
           Icon(Icons.chevron_right, color: colors.onSurfaceVariant),

@@ -188,7 +188,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
       await ref.read(expensesRepositoryProvider).save(draft);
       if (!mounted) return;
       refreshExpenses(ref, widget.flatId);
+      final messenger = ScaffoldMessenger.of(context);
       context.pop();
+      messenger.showSnackBar(const SnackBar(content: Text('Gasto guardado.')));
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     } finally {

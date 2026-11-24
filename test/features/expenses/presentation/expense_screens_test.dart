@@ -179,6 +179,7 @@ void main() {
       SplitShare('paula', 333),
       SplitShare('marcos', 333),
     ]);
+    expect(find.text('Gasto guardado.'), findsOneWidget);
   });
 
   testWidgets('a custom split can only be saved when it matches the total', (
