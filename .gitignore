@@ -7,6 +7,10 @@ odd/
 .agents/
 CLAUDE.md
 AGENTS.md
+.agent/
+.impeccable/
+PRODUCT.md
+DESIGN.md
 
 # Dependencies and builds
 node_modules/
