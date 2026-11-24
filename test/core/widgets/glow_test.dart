@@ -87,4 +87,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(formatCents(11400)), findsOneWidget);
   });
+
+  testWidgets('a screen reader can activate a glow button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    await tester.pumpWidget(
+      _app(GlowButton(onPressed: () => taps++, icon: Icons.add, label: 'Add')),
+    );
+
+    expect(
+      tester.getSemantics(find.byType(GlowButton)),
+      matchesSemantics(
+        label: 'Add',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Add'));
+    expect(taps, 1);
+    semantics.dispose();
+  });
 }

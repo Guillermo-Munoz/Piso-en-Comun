@@ -611,6 +611,9 @@ class GlowButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      // Excluding the children drops the InkWell's tap action, so the node
+      // must carry it itself or screen readers cannot press the button.
+      onTap: onPressed,
       excludeSemantics: true,
       child: AnimatedOpacity(
         opacity: enabled ? 1 : 0.5,
