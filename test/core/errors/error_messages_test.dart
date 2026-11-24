@@ -118,4 +118,15 @@ void main() {
       'antes de cambiar el periodo.',
     );
   });
+
+  test('expense rules have their own explanation', () {
+    expect(
+      userMessageFor(const PostgrestException(message: 'split_sum_mismatch')),
+      'El reparto no suma el total del gasto.',
+    );
+    expect(
+      userMessageFor(const PostgrestException(message: 'not_expense_author')),
+      'Solo puedes cambiar los gastos que registraste.',
+    );
+  });
 }

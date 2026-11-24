@@ -49,4 +49,13 @@ void main() {
       },
     );
   });
+
+  test('input format has no thousands separator and parses back', () {
+    for (final cents in [5, 1999, 123456, 123456789]) {
+      final text = formatCentsForInput(cents);
+      expect(text.contains('.'), isFalse, reason: text);
+      expect(tryParseEurosToCents(text), cents, reason: text);
+    }
+    expect(formatCentsForInput(123456), '1234,56');
+  });
 }

@@ -191,9 +191,10 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
               title: 'Agenda',
               onTap: () => context.push('/flats/${_flat.id}/agenda'),
             ),
-            const _SectionTile(
+            _SectionTile(
               icon: Icons.receipt_long_outlined,
               title: 'Gastos',
+              onTap: () => context.push('/flats/${_flat.id}/expenses'),
             ),
             const _SectionTile(
               icon: Icons.folder_outlined,
