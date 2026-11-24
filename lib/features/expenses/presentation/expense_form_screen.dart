@@ -8,7 +8,6 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
-import '../../auth/presentation/auth_providers.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/expense.dart';
@@ -110,17 +109,14 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
   late DateTime? _date = widget.initial?.date ?? DateTime.now();
   late ExpenseCategory _category =
       widget.initial?.category ?? ExpenseCategory.other;
-  late String? _paidBy = widget.initial?.paidBy ?? _defaultPayer();
+  // A new expense starts with no payer: choosing it is deliberate, since
+  // who registers an expense is often not who paid it.
+  late String? _paidBy = widget.initial?.paidBy;
   late SplitEditor _split = _initialSplit();
   bool _saving = false;
   String? _error;
 
   bool get _isEditing => widget.initial != null;
-
-  String? _defaultPayer() {
-    final me = ref.read(currentUserProvider)?.id;
-    return widget.members.any((m) => m.userId == me) ? me : null;
-  }
 
   SplitEditor _initialSplit() {
     final expense = widget.initial;
@@ -256,10 +252,14 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             onChanged: (value) => setState(() => _category = value!),
           ),
           DropdownButtonFormField<String>(
+            key: const Key('paid-by'),
             // Long option labels must not widen the form on small screens.
             isExpanded: true,
             initialValue: _paidBy,
-            decoration: const InputDecoration(labelText: 'Pagado por'),
+            decoration: const InputDecoration(
+              labelText: 'Pagado por',
+              hintText: 'Elige quién pagó',
+            ),
             items: [
               for (final member in widget.members)
                 DropdownMenuItem(
