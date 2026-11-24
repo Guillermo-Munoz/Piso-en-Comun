@@ -7,6 +7,9 @@ import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/flats/presentation/flat_detail_screen.dart';
+import '../features/flats/presentation/flat_form_screen.dart';
+import '../features/flats/presentation/members_screen.dart';
 import '../features/flats/presentation/my_flats_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 
@@ -53,6 +56,29 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/flats',
         builder: (context, state) => const MyFlatsScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (context, state) => const FlatFormScreen(),
+          ),
+          GoRoute(
+            path: ':flatId',
+            builder: (context, state) =>
+                FlatDetailScreen(flatId: state.pathParameters['flatId']!),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (context, state) =>
+                    FlatFormScreen(flatId: state.pathParameters['flatId']),
+              ),
+              GoRoute(
+                path: 'members',
+                builder: (context, state) =>
+                    MembersScreen(flatId: state.pathParameters['flatId']!),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/profile',
