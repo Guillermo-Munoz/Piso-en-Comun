@@ -334,7 +334,7 @@ class _BalanceTicket extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Material(
-              color: colors.surfaceContainerLowest,
+              color: colors.surfaceContainer,
               elevation: 2,
               shadowColor: colors.shadow.withValues(alpha: 0.25),
               shape: const _TicketBorder(),
