@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/agenda/presentation/activity_form_screen.dart';
+import '../features/agenda/presentation/agenda_screen.dart';
 import '../features/auth/domain/auth_status.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
@@ -72,6 +74,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'edit',
                 builder: (context, state) =>
                     FlatFormScreen(flatId: state.pathParameters['flatId']),
+              ),
+              GoRoute(
+                path: 'agenda',
+                builder: (context, state) =>
+                    AgendaScreen(flatId: state.pathParameters['flatId']!),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) => ActivityFormScreen(
+                      flatId: state.pathParameters['flatId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':activityId/edit',
+                    builder: (context, state) => ActivityFormScreen(
+                      flatId: state.pathParameters['flatId']!,
+                      activityId: state.pathParameters['activityId'],
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'invite',

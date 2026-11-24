@@ -50,4 +50,8 @@ const _messagesByKey = {
   'invalid_email': 'Ese correo no es válido.',
   'invalid_role': 'Solo se puede invitar como editor o lector.',
   'member_not_found': 'Ese miembro ya no está en el piso.',
+  'activity_outside_period': 'El día está fuera del periodo del piso.',
+  'flat_dates_exclude_activities':
+      'Hay actividades fuera de las nuevas fechas. Muévelas o bórralas '
+      'antes de cambiar el periodo.',
 };

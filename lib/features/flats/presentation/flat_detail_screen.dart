@@ -186,9 +186,10 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
               ),
             ),
             const SizedBox(height: 8),
-            const _SectionTile(
+            _SectionTile(
               icon: Icons.event_note_outlined,
               title: 'Agenda',
+              onTap: () => context.push('/flats/${_flat.id}/agenda'),
             ),
             const _SectionTile(
               icon: Icons.receipt_long_outlined,
