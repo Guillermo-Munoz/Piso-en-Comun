@@ -229,10 +229,16 @@ Para descargar, la app pide un enlace firmado de 60 segundos. Storage lo niega a
 
 Antes de empezar: cargar `supabase/demo_data.sql`, con dos sesiones abiertas (por ejemplo Chrome y un emulador) y la app abierta en las dos.
 
-1. **Paula crea el piso**: se registra o entra como `paula.demo@example.com`, crea un piso y comprueba que aparece como propietaria en «Mis pisos» (criterio 1).
-2. **Invitaciones**: Paula invita a `ana.demo@example.com` como editora y a `marcos.demo@example.com` como lector y copia los códigos. Para el criterio 2, Marcos introduce el código de Ana: se rechaza («Esta invitación es para otra cuenta…») y la invitación sigue pendiente. Después Ana y Marcos aceptan cada uno su código. El criterio 3 se demuestra con `dart run tool/check_concurrent_accept.dart`.
-3. **Agenda en vivo**: con la agenda abierta en la sesión de Paula, Ana añade «Visita del fontanero» y Paula la ve aparecer (criterio 4). Ana cambia la hora y Paula la ve actualizada (criterio 5).
-4. **Gastos**: Paula registra «Factura» de 90 € pagada por ella, a partes iguales entre los tres, y «Compra» de 24 € a partes iguales solo con Ana. En «Resumen» aparecen el total de 114,00 € y los saldos Paula «Debe recibir +72,00 €», Ana «Debe aportar −42,00 €» y Marcos «Debe aportar −30,00 €», que solo participa en la factura (criterio 9).
-5. **Documentos**: Paula sube un contrato y lo abre. Con `lucia.demo@example.com`, que no pertenece al piso, no se ve ni se puede abrir; las pruebas pgTAP muestran que tampoco con la ruta (criterio 10).
-6. **Archivo**: Paula archiva el piso mientras Ana tiene abierto el formulario de una actividad. Al guardar, Ana recibe «El piso está archivado: solo se puede consultar.» y la agenda queda intacta (criterio 11).
-7. **Cierre del periodo** (ampliación): en el piso archivado, Paula toca «Ver el cierre del periodo». Aparecen el total de 114,00 €, los saldos finales y las transferencias «Ana paga 42,00 € a Paula» y «Marcos paga 30,00 € a Paula», y la comprobación de que los saldos suman 0,00 €.
+El recorrido sigue el orden del enunciado: crear el piso y aceptar las invitaciones, modificar una actividad y verla en la segunda sesión, registrar los gastos y comprobar el balance, y cerrar con el acceso a un documento.
+
+1. **Creación del piso y aceptación de las invitaciones**: Paula entra como `paula.demo@example.com`, crea un piso y comprueba que aparece como propietaria en «Mis pisos» (criterio 1). Invita a `ana.demo@example.com` como editora y a `marcos.demo@example.com` como lector, y copia los códigos. Para el criterio 2, Marcos introduce el código de Ana: se rechaza («Esta invitación es para otra cuenta…») y la invitación sigue pendiente. Después Ana y Marcos aceptan cada uno su código. El criterio 3 se demuestra con `dart run tool/check_concurrent_accept.dart`.
+2. **Modificación de una actividad vista en la segunda sesión**: con la agenda abierta en la sesión de Paula, Ana añade «Visita del fontanero» y Paula la ve aparecer (criterio 4). Ana cambia la hora y Paula la ve actualizada sin recargar (criterio 5).
+3. **Registro de gastos y balance**: Paula registra «Factura» de 90 € pagada por ella, a partes iguales entre los tres, y «Compra» de 24 € a partes iguales solo con Ana. En «Resumen» aparecen el total de 114,00 € y los saldos Paula «Debe recibir +72,00 €», Ana «Debe aportar −42,00 €» y Marcos «Debe aportar −30,00 €», que solo participa en la factura (criterio 9).
+4. **Cierre de la demo: acceso legítimo a un documento y rechazo desde otra cuenta**: Paula sube un contrato en «Documentos» y lo abre. Con `lucia.demo@example.com`, que no pertenece al piso, el contrato no se ve ni se puede abrir; las pruebas pgTAP muestran que tampoco con la ruta (criterio 10).
+
+### Comprobaciones adicionales, después de la demo
+
+No forman parte del recorrido del enunciado y se muestran una vez terminado.
+
+- **Archivo** (criterio 11): Paula archiva el piso mientras Ana tiene abierto el formulario de una actividad. Al guardar, Ana recibe «El piso está archivado: solo se puede consultar.» y la agenda queda intacta.
+- **Cierre del periodo** (ampliación): en el piso archivado, Paula toca «Ver el cierre del periodo». Aparecen el total de 114,00 €, los saldos finales, las transferencias «Ana paga 42,00 € a Paula» y «Marcos paga 30,00 € a Paula», y la comprobación de que los saldos suman 0,00 €.
