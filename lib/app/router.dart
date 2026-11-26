@@ -7,6 +7,7 @@ import '../features/agenda/presentation/agenda_screen.dart';
 import '../features/auth/domain/auth_status.dart';
 import '../features/documents/presentation/documents_screen.dart';
 import '../features/documents/presentation/upload_document_screen.dart';
+import '../features/expenses/presentation/closing_screen.dart';
 import '../features/expenses/presentation/expense_detail_screen.dart';
 import '../features/expenses/presentation/expense_form_screen.dart';
 import '../features/expenses/presentation/expenses_screen.dart';
@@ -141,6 +142,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                 ],
+              ),
+              GoRoute(
+                path: 'closing',
+                builder: (context, state) =>
+                    ClosingScreen(flatId: state.pathParameters['flatId']!),
               ),
               GoRoute(
                 path: 'invite',

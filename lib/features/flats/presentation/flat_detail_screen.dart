@@ -177,10 +177,23 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
             if (_flat.isArchived)
               Card(
                 color: Theme.of(context).colorScheme.secondaryContainer,
-                child: const ListTile(
-                  leading: Icon(Icons.inventory_2_outlined),
-                  title: Text('Piso archivado'),
-                  subtitle: Text('Solo se puede consultar.'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ListTile(
+                      leading: Icon(Icons.inventory_2_outlined),
+                      title: Text('Piso archivado'),
+                      subtitle: Text('Solo se puede consultar.'),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(56, 0, 8, 8),
+                      child: TextButton.icon(
+                        onPressed: () => context.push('/flats/$flatId/closing'),
+                        icon: const Icon(Icons.fact_check_outlined),
+                        label: const Text('Ver el cierre del periodo'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
@@ -439,10 +452,7 @@ class _NextActivity extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              next.title,
-              style: textTheme.headlineSmall,
-            ),
+            Text(next.title, style: textTheme.headlineSmall),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -458,10 +468,7 @@ class _NextActivity extends ConsumerWidget {
               ],
             ),
             if (next.area case final area? when area.isNotEmpty)
-              Text(
-                area,
-                style: textTheme.bodyMedium,
-              ),
+              Text(area, style: textTheme.bodyMedium),
           ],
         ),
       ),
