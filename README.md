@@ -95,7 +95,7 @@ El correo integrado de Supabase está pensado para pruebas y envía muy pocos me
 ## Pruebas
 
 ```bash
-flutter test                                # 166 pruebas de Dart y de widgets
+flutter test                                # 196 pruebas de Dart y de widgets
 npx supabase test db --remote               # 141 comprobaciones pgTAP contra el proyecto vinculado
 dart run tool/check_concurrent_accept.dart  # criterio 3 contra la nube (requiere los datos de demostración)
 ```
@@ -114,6 +114,7 @@ Las pruebas pgTAP se ejecutan dentro de una transacción que se deshace al termi
 | 9. Ejemplo de 114 € → +72 / −42 / −30 | `balance_test.dart`, `050_expenses_test.sql` y `expense_screens_test.dart` |
 | 10. Una cuenta ajena no descarga un archivo aunque conozca la ruta | `060_documents_test.sql` |
 | 11. Piso archivado con un formulario abierto → mensaje y agenda intacta | `040_activities_test.sql` y `activity_form_screen_test.dart` |
+| Ampliación: cierre del periodo, con transferencias que dejan los saldos a cero al céntimo | `test/features/expenses/domain/settlement_test.dart` y `closing_screen_test.dart` |
 
 `test/app/responsive_forms_test.dart` abre los formularios principales en un móvil de 320×568 con el teclado abierto y en una tablet.
 
@@ -234,3 +235,4 @@ Antes de empezar: cargar `supabase/demo_data.sql`, con dos sesiones abiertas (po
 4. **Gastos**: Paula registra «Factura» de 90 € pagada por ella, a partes iguales entre los tres, y «Compra» de 24 € a partes iguales solo con Ana. En «Resumen» aparecen el total de 114,00 € y los saldos Paula «Debe recibir +72,00 €», Ana «Debe aportar −42,00 €» y Marcos «Debe aportar −30,00 €», que solo participa en la factura (criterio 9).
 5. **Documentos**: Paula sube un contrato y lo abre. Con `lucia.demo@example.com`, que no pertenece al piso, no se ve ni se puede abrir; las pruebas pgTAP muestran que tampoco con la ruta (criterio 10).
 6. **Archivo**: Paula archiva el piso mientras Ana tiene abierto el formulario de una actividad. Al guardar, Ana recibe «El piso está archivado: solo se puede consultar.» y la agenda queda intacta (criterio 11).
+7. **Cierre del periodo** (ampliación): en el piso archivado, Paula toca «Ver el cierre del periodo». Aparecen el total de 114,00 €, los saldos finales y las transferencias «Ana paga 42,00 € a Paula» y «Marcos paga 30,00 € a Paula», y la comprobación de que los saldos suman 0,00 €.
