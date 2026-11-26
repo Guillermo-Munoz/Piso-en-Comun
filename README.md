@@ -27,6 +27,7 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 - **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles.
 - **Agenda:** actividades agrupadas por día y hora, con filtro por categoría y día. Se actualiza en vivo entre dispositivos y se vuelve a leer al reconectar o al volver a la app.
 - **Gastos:** reparto a partes iguales (los céntimos sobrantes van en orden de selección) o por importes, filtros por categoría y por pagador, y resumen con «Debe recibir», «Debe aportar» y «Al día».
+- **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €.
 - **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
 
 ## Puesta en marcha

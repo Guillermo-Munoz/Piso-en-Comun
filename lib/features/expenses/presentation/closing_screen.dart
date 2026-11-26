@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme.dart';
+import '../../../core/formatting/dates.dart';
+import '../../../core/money/money.dart';
+import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/glow.dart';
+import '../../flats/domain/flat.dart';
+import '../../flats/presentation/flats_providers.dart';
+import '../domain/balance.dart';
+import '../domain/settlement.dart';
+import 'expense_labels.dart';
+import 'expenses_providers.dart';
+
+/// The closing of a period: the final total, balances and the transfers
+/// that settle them. Only for archived flats, which are read-only, so the
+/// summary computed here cannot change.
+class ClosingScreen extends ConsumerWidget {
+  const ClosingScreen({super.key, required this.flatId});
+
+  final String flatId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flat = ref.watch(flatProvider(flatId));
+    return Scaffold(
+      appBar: AppBar(title: const Text('Cierre del periodo')),
+      body: AsyncContent(
+        value: flat,
+        onRetry: () => ref.invalidate(flatProvider(flatId)),
+        builder: (myFlat) => myFlat.flat.isArchived
+            ? _Closing(flat: myFlat.flat)
+            : const EmptyState(
+                icon: Icons.lock_clock_outlined,
+                message:
+                    'El cierre estará disponible cuando se archive el piso.',
+              ),
+      ),
+    );
+  }
+}
+
+class _Closing extends ConsumerWidget {
+  const _Closing({required this.flat});
+
+  final Flat flat;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balance = ref.watch(balanceProvider(flat.id));
+    final expenseCount = ref.watch(expensesProvider(flat.id)).value?.length;
+    final members = ref.watch(flatMembersProvider(flat.id)).value ?? const [];
+    final names = {
+      for (final member in members) member.userId: member.displayName,
+    };
+    final memberColors = GlowColors.of(context).memberColorsFor(members);
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return AsyncContent(
+      value: balance,
+      onRetry: () => refreshExpenses(ref, flat.id),
+      builder: (summary) {
+        final transfers = proposeSettlement(summary);
+        final sum = summary.members.fold<int>(0, (s, m) => s + m.balanceCents);
+        String name(String id) => names[id] ?? '…';
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+          children: [
+            Text(flat.title, style: textTheme.headlineSmall),
+            Text(
+              formatDateRange(flat.startDate, flat.endDate),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            if (flat.archivedAt case final archivedAt?)
+              Text(
+                'Cerrado el ${formatDate(archivedAt)}',
+                style: textTheme.labelLarge?.copyWith(color: colors.primary),
+              ),
+            const SizedBox(height: 20),
+            Center(child: Text('Total gastado', style: textTheme.titleMedium)),
+            Center(
+              child: Text(
+                formatCents(summary.totalCents),
+                style: textTheme.displayMedium,
+              ),
+            ),
+            if (expenseCount != null)
+              Center(
+                child: Text(
+                  '$expenseCount '
+                  '${expenseCount == 1 ? 'gasto registrado' : 'gastos registrados'}',
+                  style: textTheme.bodyMedium,
+                ),
+              ),
+            const SizedBox(height: 24),
+            Text('Saldos finales', style: textTheme.titleLarge),
+            const SizedBox(height: 8),
+            for (final member in summary.members)
+              Card(
+                child: ListTile(
+                  leading: MemberOrb(
+                    color: memberColors[member.memberId] ?? colors.primary,
+                    name: name(member.memberId),
+                    size: 36,
+                  ),
+                  title: Text(name(member.memberId)),
+                  subtitle: Text(
+                    'Ha pagado ${formatCents(member.paidCents)} · '
+                    'Le corresponde ${formatCents(member.assignedCents)}',
+                  ),
+                  trailing: Text(
+                    balanceLabel(member),
+                    style: textTheme.labelLarge?.copyWith(
+                      color: balanceColor(member.status, context),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 24),
+            Text('Para quedar en paz', style: textTheme.titleLarge),
+            const SizedBox(height: 8),
+            if (transfers.isEmpty)
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.check_circle_outline),
+                  title: Text('Nadie debe nada: el piso está en paz.'),
+                ),
+              )
+            else
+              for (final transfer in transfers)
+                Card(
+                  child: ListTile(
+                    leading: Icon(
+                      balanceIcon(BalanceStatus.mustPay),
+                      color: balanceColor(BalanceStatus.mustPay, context),
+                    ),
+                    title: Text(
+                      '${name(transfer.fromId)} paga '
+                      '${formatCents(transfer.amountCents)} a '
+                      '${name(transfer.toId)}',
+                    ),
+                  ),
+                ),
+            const SizedBox(height: 16),
+            Text(
+              'Los saldos suman ${formatCents(sum)}: '
+              'el balance cuadra al céntimo.',
+              style: textTheme.bodySmall,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

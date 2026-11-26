@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/core/formatting/dates.dart';
+import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
+import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
+import 'package:piso_en_comun/features/expenses/domain/expense.dart';
+import 'package:piso_en_comun/features/expenses/domain/split.dart';
+import 'package:piso_en_comun/features/expenses/presentation/closing_screen.dart';
+import 'package:piso_en_comun/features/expenses/presentation/expenses_providers.dart';
+import 'package:piso_en_comun/features/flats/domain/flat.dart';
+import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
+
+import '../../auth/fake_auth_repository.dart';
+import '../../flats/fake_flats_repository.dart';
+import '../fake_expenses_repository.dart';
+
+/// formatCents puts a non-breaking space before the euro sign.
+const _eur = ' €';
+
+const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
+
+final _members = [
+  for (final (id, name, role) in [
+    ('paula', 'Paula', FlatRole.owner),
+    ('ana', 'Ana', FlatRole.editor),
+    ('marcos', 'Marcos', FlatRole.reader),
+  ])
+    FlatMember(
+      userId: id,
+      displayName: name,
+      role: role,
+      joinedAt: DateTime(2026, 9, 1),
+    ),
+];
+
+Expense _paidByPaula(String id, int amount, List<String> people) => Expense(
+  id: id,
+  flatId: 'flat-1',
+  createdBy: 'paula',
+  paidBy: 'paula',
+  title: id,
+  amountCents: amount,
+  date: DateTime(2026, 10, 2),
+  category: ExpenseCategory.bills,
+  splitMode: SplitMode.equal,
+  shares: splitEqually(totalCents: amount, participantIds: people),
+);
+
+/// The reference example of the brief: 90 € among three and 24 € between
+/// Paula and Ana, both paid by Paula.
+final _reference = [
+  _paidByPaula('Factura', 9000, ['paula', 'ana', 'marcos']),
+  _paidByPaula('Compra', 2400, ['paula', 'ana']),
+];
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required bool archived,
+  List<Expense>? expenses,
+}) async {
+  // Tall enough for the whole summary, so the lazy list builds every row.
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      retry: (_, _) => null,
+      overrides: [
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository(_paula)),
+        flatsRepositoryProvider.overrideWithValue(
+          FakeFlatsRepository(
+            myFlat: MyFlat(
+              flat: testFlat(archived: archived),
+              role: FlatRole.reader,
+            ),
+            members: _members,
+          ),
+        ),
+        expensesRepositoryProvider.overrideWithValue(
+          FakeExpensesRepository(expenses ?? _reference),
+        ),
+      ],
+      child: const MaterialApp(home: ClosingScreen(flatId: 'flat-1')),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting('es_ES'));
+
+  testWidgets('an archived flat shows its final summary and the transfers', (
+    tester,
+  ) async {
+    await _pump(tester, archived: true);
+
+    expect(find.text('Cierre del periodo'), findsOneWidget);
+    expect(
+      find.text('Cerrado el ${formatDate(DateTime(2027, 7, 1))}'),
+      findsOneWidget,
+    );
+    expect(find.text('114,00$_eur'), findsOneWidget);
+    expect(find.text('2 gastos registrados'), findsOneWidget);
+    expect(find.text('Debe recibir +72,00$_eur'), findsOneWidget);
+    expect(find.text('Debe aportar −42,00$_eur'), findsOneWidget);
+    expect(find.text('Debe aportar −30,00$_eur'), findsOneWidget);
+    expect(find.text('Ana paga 42,00$_eur a Paula'), findsOneWidget);
+    expect(find.text('Marcos paga 30,00$_eur a Paula'), findsOneWidget);
+    expect(
+      find.text('Los saldos suman 0,00$_eur: el balance cuadra al céntimo.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a flat with everyone settled needs no transfers', (
+    tester,
+  ) async {
+    await _pump(tester, archived: true, expenses: const []);
+
+    expect(find.text('0,00$_eur'), findsOneWidget);
+    expect(find.text('0 gastos registrados'), findsOneWidget);
+    expect(find.text('Nadie debe nada: el piso está en paz.'), findsOneWidget);
+    expect(find.textContaining(' paga '), findsNothing);
+  });
+
+  testWidgets('an active flat has no closing yet', (tester) async {
+    await _pump(tester, archived: false);
+
+    expect(
+      find.text('El cierre estará disponible cuando se archive el piso.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining(' paga '), findsNothing);
+  });
+}

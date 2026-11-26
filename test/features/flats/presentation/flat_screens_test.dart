@@ -69,6 +69,16 @@ void main() {
 
     expect(find.text('Piso archivado'), findsOneWidget);
     expect(find.text('Solo se puede consultar.'), findsOneWidget);
+    expect(find.text('Ver el cierre del periodo'), findsOneWidget);
+  });
+
+  testWidgets('an active flat offers no closing', (tester) async {
+    final repo = FakeFlatsRepository(
+      myFlat: MyFlat(flat: testFlat(), role: FlatRole.owner),
+    );
+    await _pump(tester, repo, const FlatDetailScreen(flatId: 'flat-1'));
+
+    expect(find.text('Ver el cierre del periodo'), findsNothing);
   });
 
   testWidgets('a failed reload is reported instead of showing stale data', (
