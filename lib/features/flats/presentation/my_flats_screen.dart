@@ -127,7 +127,11 @@ class FlatCard extends StatelessWidget {
             children: [
               Opacity(
                 opacity: archived ? 0.45 : 1,
-                child: MemberOrb(color: magnet, name: flat.flat.title, size: 48),
+                child: MemberOrb(
+                  color: magnet,
+                  name: flat.flat.title,
+                  size: 48,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(

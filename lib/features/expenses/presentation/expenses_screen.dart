@@ -248,7 +248,9 @@ class _BalanceSummary extends ConsumerWidget {
                         Row(
                           children: [
                             MemberOrb(
-                              color: memberColors[member.memberId] ?? colors.primary,
+                              color:
+                                  memberColors[member.memberId] ??
+                                  colors.primary,
                               name: names[member.memberId] ?? '',
                               size: 36,
                             ),
