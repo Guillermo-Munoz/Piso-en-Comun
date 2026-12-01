@@ -17,6 +17,7 @@ import '../../expenses/domain/balance.dart';
 import '../../expenses/presentation/expenses_providers.dart';
 import '../../expenses/presentation/expenses_screen.dart';
 import '../domain/flat.dart';
+import '../../issues/presentation/issues_providers.dart';
 import 'flat_cover.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
@@ -168,6 +169,7 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
           refreshExpenses(ref, flatId);
           ref.invalidate(activitiesProvider(flatId));
           ref.invalidate(documentsProvider(flatId));
+          ref.invalidate(issuesProvider(flatId));
           return ref.refresh(flatProvider(flatId).future);
         },
         child: ListView(
@@ -495,6 +497,7 @@ class _Sections extends ConsumerWidget {
     final activities = ref.watch(activitiesProvider(flatId)).value;
     final expenses = ref.watch(expensesProvider(flatId)).value;
     final documents = ref.watch(documentsProvider(flatId)).value;
+    final pendingIssues = ref.watch(pendingIssuesCountProvider(flatId));
 
     final upcoming = activities == null
         ? null
@@ -528,6 +531,13 @@ class _Sections extends ConsumerWidget {
             title: 'Documentos',
             summary: count(documents?.length, 'archivo', 'archivos'),
             onTap: () => context.push('/flats/$flatId/documents'),
+          ),
+          const Divider(height: 1, indent: 56),
+          _SectionRow(
+            icon: Icons.build_outlined,
+            title: 'Averías',
+            summary: count(pendingIssues, 'pendiente', 'pendientes'),
+            onTap: () => context.push('/flats/$flatId/issues'),
           ),
         ],
       ),

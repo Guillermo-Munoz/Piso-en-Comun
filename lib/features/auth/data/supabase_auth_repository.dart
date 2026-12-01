@@ -5,10 +5,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../documents/data/supabase_documents_repository.dart'
     show documentsBucket;
+import '../../flats/data/supabase_flats_repository.dart' show flatCoversBucket;
+import '../../issues/data/supabase_issues_repository.dart'
+    show issuePhotosBucket;
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_status.dart';
 import 'auth_error_mapping.dart';
+
+/// Buckets whose files live under `<flat_id>/`: emptied for the flats an
+/// account deletion removes entirely.
+const _flatBuckets = [documentsBucket, flatCoversBucket, issuePhotosBucket];
 
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository(this._client);
@@ -101,8 +108,11 @@ class SupabaseAuthRepository implements AuthRepository {
     // folders with more files than one listing returns.
     final soloFlats = (await _client.rpc('account_deletion_solo_flats') as List)
         .cast<String>();
-    final bucket = _client.storage.from(documentsBucket);
-    for (final flatId in soloFlats) {
+    for (final (flatId, bucketId) in [
+      for (final flatId in soloFlats)
+        for (final bucketId in _flatBuckets) (flatId, bucketId),
+    ]) {
+      final bucket = _client.storage.from(bucketId);
       while (true) {
         final files = await bucket.list(path: flatId);
         if (files.isEmpty) break;

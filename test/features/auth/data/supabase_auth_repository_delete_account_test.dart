@@ -9,12 +9,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const _base = 'https://project.test';
 const _json = {'content-type': 'application/json'};
 
-/// Fake Supabase server for account deletion: one solo flat whose folder
-/// holds [files] until they are removed.
+/// Fake Supabase server for account deletion: one solo flat whose folder in
+/// each bucket holds the names in [files] until they are removed.
 class _FakeServer {
   _FakeServer({required this.files, this.removeRefused = false});
 
-  final List<String> files;
+  /// Bucket id → file names in the solo flat's folder.
+  final Map<String, List<String>> files;
   final bool removeRefused;
   final calls = <String>[];
   final removedPaths = <String>[];
@@ -36,21 +37,23 @@ class _FakeServer {
     if (path.endsWith('/rpc/account_deletion_solo_flats')) {
       return http.Response('["flat-1"]', 200, headers: _json);
     }
-    if (path.endsWith('/object/list/flat-documents')) {
+    final list = RegExp(r'/object/list/([^/]+)$').firstMatch(path);
+    if (list != null) {
       return http.Response(
         jsonEncode([
-          for (final name in files) {'name': name},
+          for (final name in files[list[1]] ?? const <String>[]) {'name': name},
         ]),
         200,
         headers: _json,
       );
     }
-    if (request.method == 'DELETE' && path.endsWith('/object/flat-documents')) {
+    final remove = RegExp(r'/storage/v1/object/([^/]+)$').firstMatch(path);
+    if (request.method == 'DELETE' && remove != null) {
       if (removeRefused) return http.Response('[]', 200, headers: _json);
       final prefixes = (jsonDecode(request.body)['prefixes'] as List)
           .cast<String>();
-      removedPaths.addAll(prefixes);
-      files.clear();
+      removedPaths.addAll(prefixes.map((p) => '${remove[1]}/$p'));
+      files[remove[1]]?.clear();
       return http.Response(
         jsonEncode([
           for (final p in prefixes) {'name': p},
@@ -76,23 +79,54 @@ class _FakeServer {
 }
 
 void main() {
-  test('empties the folders of solo flats, then deletes the account', () async {
-    final server = _FakeServer(files: ['doc-1', 'doc-2']);
+  test(
+    'empties the folders of solo flats in every bucket, then deletes the '
+    'account',
+    () async {
+      final server = _FakeServer(
+        files: {
+          'flat-documents': ['doc-1', 'doc-2'],
+          'flat-covers': ['cover-1'],
+          'flat-issue-photos': ['issue-1'],
+        },
+      );
+
+      await server.repository().deleteAccount();
+
+      expect(server.removedPaths, [
+        'flat-documents/flat-1/doc-1',
+        'flat-documents/flat-1/doc-2',
+        'flat-covers/flat-1/cover-1',
+        'flat-issue-photos/flat-1/issue-1',
+      ]);
+      final calls = server.calls.where((c) => !c.contains('/auth/')).toList();
+      expect(calls.first, 'POST /rest/v1/rpc/account_deletion_solo_flats');
+      expect(calls.last, 'POST /rest/v1/rpc/delete_my_account');
+    },
+  );
+
+  test('an empty folder is listed once and not removed', () async {
+    final server = _FakeServer(
+      files: {
+        'flat-documents': ['doc-1'],
+      },
+    );
 
     await server.repository().deleteAccount();
 
-    expect(server.removedPaths, ['flat-1/doc-1', 'flat-1/doc-2']);
-    expect(server.calls.where((c) => !c.contains('/auth/')).toList(), [
-      'POST /rest/v1/rpc/account_deletion_solo_flats',
-      'POST /storage/v1/object/list/flat-documents',
-      'DELETE /storage/v1/object/flat-documents',
-      'POST /storage/v1/object/list/flat-documents',
-      'POST /rest/v1/rpc/delete_my_account',
-    ]);
+    expect(
+      server.calls.where((c) => c.startsWith('DELETE /storage')).toList(),
+      ['DELETE /storage/v1/object/flat-documents'],
+    );
   });
 
   test('a refused file delete stops before deleting the account', () async {
-    final server = _FakeServer(files: ['doc-1'], removeRefused: true);
+    final server = _FakeServer(
+      files: {
+        'flat-documents': ['doc-1'],
+      },
+      removeRefused: true,
+    );
 
     await expectLater(
       server.repository().deleteAccount(),
