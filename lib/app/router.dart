@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/agenda/domain/activity.dart';
 import '../features/agenda/presentation/activity_form_screen.dart';
 import '../features/agenda/presentation/agenda_screen.dart';
 import '../features/auth/domain/auth_status.dart';
@@ -21,6 +22,9 @@ import '../features/flats/presentation/members_screen.dart';
 import '../features/flats/presentation/my_flats_screen.dart';
 import '../features/invitations/presentation/invite_screen.dart';
 import '../features/invitations/presentation/join_flat_screen.dart';
+import '../features/issues/presentation/issue_detail_screen.dart';
+import '../features/issues/presentation/issue_form_screen.dart';
+import '../features/issues/presentation/issues_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot-password'};
@@ -39,6 +43,20 @@ String? authRedirect(AuthStatus status, Uri location) {
       return reason == SessionEndReason.expired ? '/login?expired=1' : '/login';
   }
 }
+
+/// The new-activity form, prefilled from the optional `title` and
+/// `category` query parameters (a breakdown schedules the technician's
+/// visit this way). An unknown category is ignored.
+ActivityFormScreen newActivityScreen(
+  String flatId,
+  Map<String, String> query,
+) => ActivityFormScreen(
+  flatId: flatId,
+  initialTitle: query['title'],
+  initialCategory: ActivityCategory.values
+      .where((category) => category.dbValue == query['category'])
+      .firstOrNull,
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
   final status = ValueNotifier<AuthStatus>(ref.read(authStatusProvider));
@@ -88,8 +106,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) => ActivityFormScreen(
-                      flatId: state.pathParameters['flatId']!,
+                    builder: (context, state) => newActivityScreen(
+                      state.pathParameters['flatId']!,
+                      state.uri.queryParameters,
                     ),
                   ),
                   GoRoute(
@@ -139,6 +158,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'upload',
                     builder: (context, state) => UploadDocumentScreen(
                       flatId: state.pathParameters['flatId']!,
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'issues',
+                builder: (context, state) =>
+                    IssuesScreen(flatId: state.pathParameters['flatId']!),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) => IssueFormScreen(
+                      flatId: state.pathParameters['flatId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':issueId',
+                    builder: (context, state) => IssueDetailScreen(
+                      flatId: state.pathParameters['flatId']!,
+                      issueId: state.pathParameters['issueId']!,
                     ),
                   ),
                 ],

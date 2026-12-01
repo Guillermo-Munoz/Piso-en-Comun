@@ -18,10 +18,21 @@ import 'time_field.dart';
 
 /// Creates an activity, or edits it when [activityId] is given.
 class ActivityFormScreen extends ConsumerWidget {
-  const ActivityFormScreen({super.key, required this.flatId, this.activityId});
+  const ActivityFormScreen({
+    super.key,
+    required this.flatId,
+    this.activityId,
+    this.initialTitle,
+    this.initialCategory,
+  });
 
   final String flatId;
   final String? activityId;
+
+  /// Seed a new activity (for example a breakdown's technician visit).
+  /// Ignored when editing.
+  final String? initialTitle;
+  final ActivityCategory? initialCategory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,15 +75,27 @@ class ActivityFormScreen extends ConsumerWidget {
         );
       }
     }
-    return _ActivityForm(myFlat: myFlat, initial: initial);
+    if (initial != null) return _ActivityForm(myFlat: myFlat, initial: initial);
+    return _ActivityForm(
+      myFlat: myFlat,
+      initialTitle: initialTitle,
+      initialCategory: initialCategory,
+    );
   }
 }
 
 class _ActivityForm extends ConsumerStatefulWidget {
-  const _ActivityForm({required this.myFlat, this.initial});
+  const _ActivityForm({
+    required this.myFlat,
+    this.initial,
+    this.initialTitle,
+    this.initialCategory,
+  });
 
   final MyFlat myFlat;
   final Activity? initial;
+  final String? initialTitle;
+  final ActivityCategory? initialCategory;
 
   @override
   ConsumerState<_ActivityForm> createState() => _ActivityFormState();
@@ -82,13 +105,16 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
   final _formKey = GlobalKey<FormState>();
   // Generated once per form: a double tap or a retry reuses it.
   late final String _id = widget.initial?.id ?? const Uuid().v4();
-  late final _title = TextEditingController(text: widget.initial?.title);
+  late final _title = TextEditingController(
+    text: widget.initial?.title ?? widget.initialTitle,
+  );
   late final _area = TextEditingController(text: widget.initial?.area);
   late final _notes = TextEditingController(text: widget.initial?.notes);
   late DateTime? _date = widget.initial?.date;
   late LocalTime? _start = widget.initial?.startTime;
   late LocalTime? _end = widget.initial?.endTime;
-  late ActivityCategory? _category = widget.initial?.category;
+  late ActivityCategory? _category =
+      widget.initial?.category ?? widget.initialCategory;
   bool _saving = false;
   String? _error;
 

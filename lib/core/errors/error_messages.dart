@@ -81,6 +81,10 @@ const _messagesByKey = {
       'El archivo no llegó a subirse entero. Vuelve a intentarlo.',
   'document_not_found': 'Este documento ya no existe.',
   'not_document_author': 'Solo puedes eliminar los documentos que subiste.',
+  'issue_photo_not_found':
+      'La foto no llegó a subirse entera. Vuelve a intentarlo.',
+  'issue_not_found': 'Esta avería ya no existe.',
+  'not_issue_author': 'Solo puedes eliminar las averías que avisaste.',
   'flat_dates_exclude_activities':
       'Hay actividades fuera de las nuevas fechas. Muévelas o bórralas '
       'antes de cambiar el periodo.',
