@@ -54,6 +54,7 @@ Future<void> _pump(
   FakeExpensesRepository expenses, {
   required String location,
   FlatRole role = FlatRole.owner,
+  List<FlatMember>? members,
 }) async {
   final router = GoRouter(
     initialLocation: '/expenses',
@@ -79,7 +80,7 @@ Future<void> _pump(
         flatsRepositoryProvider.overrideWithValue(
           FakeFlatsRepository(
             myFlat: MyFlat(flat: testFlat(), role: role),
-            members: _members,
+            members: members ?? _members,
           ),
         ),
         expensesRepositoryProvider.overrideWithValue(expenses),
@@ -240,5 +241,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.saved.single.paidBy, 'marcos');
+  });
+
+  testWidgets('a deleted account is not offered for a new expense', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      FakeExpensesRepository(),
+      location: '/expenses/new',
+      members: [
+        ..._members,
+        FlatMember(
+          userId: 'lucia',
+          displayName: 'Cuenta eliminada',
+          role: FlatRole.reader,
+          joinedAt: DateTime(2026, 9, 1),
+          isDeleted: true,
+        ),
+      ],
+    );
+
+    expect(find.widgetWithText(CheckboxListTile, 'Ana'), findsOneWidget);
+    expect(find.text('Cuenta eliminada'), findsNothing);
+
+    final payer = find.byKey(const Key('paid-by'));
+    await tester.ensureVisible(payer);
+    await tester.tap(payer);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Marcos'), findsWidgets);
+    expect(find.text('Cuenta eliminada'), findsNothing);
   });
 }

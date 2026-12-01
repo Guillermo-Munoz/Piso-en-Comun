@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../documents/data/supabase_documents_repository.dart'
+    show documentsBucket;
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_status.dart';
@@ -90,6 +92,35 @@ class SupabaseAuthRepository implements AuthRepository {
     // meant for the previous one.
     await _client.removeAllChannels();
     await _auth.signOut();
+  });
+
+  @override
+  Future<void> deleteAccount() => _guard(() async {
+    // Files first: delete_my_account deletes these flats, and afterwards no
+    // one could reach their folders. Removing a page at a time also covers
+    // folders with more files than one listing returns.
+    final soloFlats = (await _client.rpc('account_deletion_solo_flats') as List)
+        .cast<String>();
+    final bucket = _client.storage.from(documentsBucket);
+    for (final flatId in soloFlats) {
+      while (true) {
+        final files = await bucket.list(path: flatId);
+        if (files.isEmpty) break;
+        final removed = await bucket.remove([
+          for (final file in files) '$flatId/${file.name}',
+        ]);
+        // Storage reports a delete that policies refused as an empty result,
+        // not an error: stop instead of listing the same files forever.
+        if (removed.isEmpty) {
+          throw const StorageException('files_not_removed', statusCode: '403');
+        }
+      }
+    }
+    await _client.rpc('delete_my_account');
+    // The server already revoked every session with the user; only the
+    // local one is left to clear.
+    await _client.removeAllChannels();
+    await _auth.signOut(scope: SignOutScope.local);
   });
 
   Future<T> _guard<T>(Future<T> Function() action) async {

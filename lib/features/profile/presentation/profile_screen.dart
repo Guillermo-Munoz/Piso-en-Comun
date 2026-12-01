@@ -50,6 +50,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late final _name = TextEditingController(text: widget.profile.displayName);
   bool _saving = false;
   bool _signingOut = false;
+  bool _deleting = false;
   String? _error;
 
   @override
@@ -95,6 +96,30 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     }
   }
 
+  Future<void> _deleteAccount() async {
+    if (_deleting) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => const _DeleteAccountDialog(),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      // On success the session ends and the router leaves this screen.
+      await ref.read(authControllerProvider).deleteAccount();
+    } catch (error) {
+      if (mounted) {
+        final message = error is AuthFailureException
+            ? authFailureMessage(error.failure)
+            : userMessageFor(error);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = ref.watch(currentUserProvider)?.email ?? '';
@@ -133,8 +158,59 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             icon: const Icon(Icons.logout),
             label: const Text('Cerrar sesión'),
           ),
+          TextButton.icon(
+            onPressed: _deleting ? null : _deleteAccount,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            icon: _deleting
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.delete_forever_outlined),
+            label: const Text('Eliminar cuenta'),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatelessWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: const Text('¿Eliminar tu cuenta?'),
+      content: const SingleChildScrollView(
+        child: Text(
+          'Se borrarán tu correo, tu contraseña y tu nombre.\n\n'
+          'Los pisos en los que estás solo se eliminarán con todo su '
+          'contenido.\n\n'
+          'En los pisos compartidos, tus gastos, actividades y documentos se '
+          'quedan para que los balances de tus compañeros no cambien, y '
+          'aparecerás como «Cuenta eliminada». Si eres el propietario, el '
+          'rol pasa a otro miembro.\n\n'
+          'Esta acción no se puede deshacer.',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
+          ),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Eliminar'),
+        ),
+      ],
     );
   }
 }

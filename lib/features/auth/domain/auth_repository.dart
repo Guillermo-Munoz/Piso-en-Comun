@@ -31,4 +31,9 @@ abstract interface class AuthRepository {
   Future<void> updatePassword(String newPassword);
 
   Future<void> signOut();
+
+  /// Deletes the signed-in account and signs out. Flats with no other active
+  /// member are deleted with their files; shared flats keep the history under
+  /// an anonymized name.
+  Future<void> deleteAccount();
 }

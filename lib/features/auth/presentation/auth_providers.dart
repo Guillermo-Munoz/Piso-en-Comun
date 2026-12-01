@@ -41,6 +41,8 @@ class AuthController {
   final AuthRepository _repository;
 
   Future<void> signOut() => _repository.signOut();
+
+  Future<void> deleteAccount() => _repository.deleteAccount();
 }
 
 final authControllerProvider = Provider<AuthController>(

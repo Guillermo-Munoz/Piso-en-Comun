@@ -20,6 +20,8 @@ class FakeAuthRepository implements AuthRepository {
   SignUpResult signUpResult = SignUpResult.needsEmailConfirmation;
   final updatePasswordFailures = <AuthFailure>[];
   final signOutFailures = <AuthFailure>[];
+  int deleteAccountCalls = 0;
+  final deleteAccountFailures = <AuthFailure>[];
 
   void emit(AuthStatus status) {
     _status = status;
@@ -68,6 +70,15 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> signOut() async {
     if (signOutFailures.isNotEmpty) {
       throw AuthFailureException(signOutFailures.removeAt(0));
+    }
+    emit(const SignedOut());
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteAccountCalls++;
+    if (deleteAccountFailures.isNotEmpty) {
+      throw AuthFailureException(deleteAccountFailures.removeAt(0));
     }
     emit(const SignedOut());
   }

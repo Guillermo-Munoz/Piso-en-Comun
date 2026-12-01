@@ -64,7 +64,19 @@ class ExpenseFormScreen extends ConsumerWidget {
         );
       }
     }
-    return _ExpenseForm(flatId: flatId, members: memberList, initial: initial);
+    // A deleted account cannot pay or owe anything new. It stays only where
+    // an existing expense already includes it, so editing keeps the balance.
+    final involved = {
+      if (initial != null) ...[
+        initial.paidBy,
+        for (final share in initial.shares) share.memberId,
+      ],
+    };
+    final selectable = [
+      for (final member in memberList)
+        if (!member.isDeleted || involved.contains(member.userId)) member,
+    ];
+    return _ExpenseForm(flatId: flatId, members: selectable, initial: initial);
   }
 }
 
