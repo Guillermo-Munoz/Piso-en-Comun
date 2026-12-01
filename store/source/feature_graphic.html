@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  Source of store/feature_graphic.png, the 1024x500 Google Play feature
+  graphic. Render it with headless Edge or Chrome, then flatten the alpha
+  channel (Play wants JPEG or 24-bit PNG):
+    msedge --headless=new --hide-scrollbars --force-device-scale-factor=1
+      --allow-file-access-from-files --window-size=1024,500
+      --screenshot=feature.png store/source/feature_graphic.html
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Outfit; font-weight: 400; src: url("../../assets/fonts/Outfit-400.ttf"); }
+  @font-face { font-family: Outfit; font-weight: 600; src: url("../../assets/fonts/Outfit-600.ttf"); }
+  @font-face { font-family: Outfit; font-weight: 700; src: url("../../assets/fonts/Outfit-700.ttf"); }
+  html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: Outfit, sans-serif;
+    background:
+      radial-gradient(520px 380px at 12% 8%, #f7d6f0 0%, transparent 70%),
+      radial-gradient(600px 420px at 70% 100%, #dcc6fb 0%, transparent 70%),
+      #ede4fc;
+  }
+  .art {
+    position: absolute; right: 0; top: 0; width: 476px; height: 500px;
+    background: url("../../assets/images/welcome_light.png") 58% 0 / 540px auto no-repeat;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%), linear-gradient(to top, transparent 0%, #000 12%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .copy { position: absolute; left: 64px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 28px rgba(124, 58, 237, .28); }
+  h1 { margin: 0; font-weight: 700; font-size: 52px; line-height: 1; letter-spacing: -1px; white-space: nowrap; color: #1c1530; }
+  p { margin: 26px 0 0; font-size: 24px; line-height: 1.35; color: #4e4563; }
+  .chips { display: flex; gap: 10px; margin-top: 30px; }
+  .chip {
+    padding: 9px 18px; border-radius: 999px; font-weight: 600; font-size: 19px; color: #fff;
+    background: linear-gradient(90deg, #7c3aed, #c026d3 60%, #f472b6);
+    box-shadow: 0 6px 16px rgba(192, 38, 211, .25);
+  }
+</style>
+</head>
+<body>
+  <div class="art"></div>
+  <div class="copy">
+    <div class="brand">
+      <img src="../../icono.png" alt="">
+      <h1>Piso en Común</h1>
+    </div>
+    <p>La agenda, los gastos, los documentos y las averías del piso, en un solo sitio.</p>
+    <div class="chips">
+      <span class="chip">Agenda</span>
+      <span class="chip">Gastos</span>
+      <span class="chip">Averías</span>
+    </div>
+  </div>
+</body>
+</html>
