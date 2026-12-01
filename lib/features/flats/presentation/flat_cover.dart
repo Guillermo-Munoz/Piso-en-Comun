@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/photos/photo_picker.dart';
+import '../../../core/photos/photo_source_sheet.dart';
 import '../../../core/photos/remote_photo.dart';
 import '../domain/flat.dart';
 import 'flats_providers.dart';
@@ -48,4 +50,25 @@ class FlatCoverImage extends ConsumerWidget {
         ? AspectRatio(aspectRatio: aspectRatio, child: photo)
         : SizedBox.square(dimension: size, child: photo);
   }
+}
+
+/// Asks for a photo (camera or gallery) and makes it [flat]'s cover,
+/// reporting the upload through [onProgress]. Returns the new cover path, or
+/// null when the user cancels. Errors are left to the caller to explain.
+Future<String?> pickAndUploadCover(
+  BuildContext context,
+  WidgetRef ref,
+  Flat flat, {
+  required void Function(double progress) onProgress,
+}) async {
+  final source = await showPhotoSourceSheet(context);
+  if (source == null || !context.mounted) return null;
+  final photo = await ref.read(photoPickerProvider).pick(source);
+  if (photo == null) return null;
+  onProgress(0);
+  final path = await ref
+      .read(flatsRepositoryProvider)
+      .setCover(flat.id, photo, onProgress: onProgress);
+  refreshFlat(ref, flat.id);
+  return path;
 }
