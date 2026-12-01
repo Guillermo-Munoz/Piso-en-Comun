@@ -10,6 +10,7 @@ void main() {
   test('a valid session opening the app lands on "Mis pisos"', () {
     expect(authRedirect(signedIn, Uri.parse('/login')), '/flats');
     expect(authRedirect(signedIn, Uri.parse('/register')), '/flats');
+    expect(authRedirect(signedIn, Uri.parse('/welcome')), '/flats');
   });
 
   test('a signed in user stays on private screens', () {
@@ -24,9 +25,9 @@ void main() {
     },
   );
 
-  test('without a session every private screen goes to login', () {
-    expect(authRedirect(signedOut, Uri.parse('/flats')), '/login');
-    expect(authRedirect(signedOut, Uri.parse('/profile')), '/login');
+  test('without a session every private screen goes to the welcome screen', () {
+    expect(authRedirect(signedOut, Uri.parse('/flats')), '/welcome');
+    expect(authRedirect(signedOut, Uri.parse('/profile')), '/welcome');
   });
 
   test('an expired session tells the login screen why', () {
@@ -34,7 +35,12 @@ void main() {
   });
 
   test('public screens stay reachable without a session', () {
-    for (final path in ['/login', '/register', '/forgot-password']) {
+    for (final path in [
+      '/welcome',
+      '/login',
+      '/register',
+      '/forgot-password',
+    ]) {
       expect(authRedirect(signedOut, Uri.parse(path)), isNull, reason: path);
     }
   });

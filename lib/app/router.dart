@@ -16,6 +16,7 @@ import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/auth/presentation/welcome_screen.dart';
 import '../features/flats/presentation/flat_detail_screen.dart';
 import '../features/flats/presentation/flat_form_screen.dart';
 import '../features/flats/presentation/members_screen.dart';
@@ -27,7 +28,7 @@ import '../features/issues/presentation/issue_form_screen.dart';
 import '../features/issues/presentation/issues_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 
-const _publicPaths = {'/login', '/register', '/forgot-password'};
+const _publicPaths = {'/welcome', '/login', '/register', '/forgot-password'};
 
 /// Where to send the user for [status] when they try to open [location], or
 /// null to let them through.
@@ -37,10 +38,15 @@ String? authRedirect(AuthStatus status, Uri location) {
     case SignedIn():
       // /forgot-password is left alone: verifying the recovery code signs
       // the user in before the new password is saved.
-      return path == '/login' || path == '/register' ? '/flats' : null;
+      return const {'/welcome', '/login', '/register'}.contains(path)
+          ? '/flats'
+          : null;
     case SignedOut(:final reason):
       if (_publicPaths.contains(path)) return null;
-      return reason == SessionEndReason.expired ? '/login?expired=1' : '/login';
+      // An expired session goes straight to the login, which explains why.
+      return reason == SessionEndReason.expired
+          ? '/login?expired=1'
+          : '/welcome';
   }
 }
 
@@ -67,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: status,
     redirect: (context, state) => authRedirect(status.value, state.uri),
     routes: [
+      GoRoute(
+        path: '/welcome',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
       GoRoute(
         path: '/login',
         builder: (context, state) => LoginScreen(
