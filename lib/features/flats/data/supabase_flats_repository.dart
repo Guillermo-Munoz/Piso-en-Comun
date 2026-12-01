@@ -38,24 +38,25 @@ class SupabaseFlatsRepository implements FlatsRepository {
     return _myFlatFromRow(row);
   }
 
+  static FlatMember _memberFromRow(Map<String, dynamic> row) {
+    final profile = row['profiles'] as Map<String, dynamic>;
+    return FlatMember(
+      userId: row['user_id'] as String,
+      displayName: profile['display_name'] as String,
+      role: FlatRole.parse(row['role'] as String),
+      joinedAt: DateTime.parse(row['joined_at'] as String).toLocal(),
+      isDeleted: profile['deleted_at'] != null,
+    );
+  }
+
   @override
   Future<List<FlatMember>> fetchMembers(String flatId) async {
     final rows = await _client
         .from('flat_members')
-        .select('user_id, role, joined_at, profiles(display_name)')
+        .select('user_id, role, joined_at, profiles(display_name, deleted_at)')
         .eq('flat_id', flatId)
         .order('joined_at');
-    return [
-      for (final row in rows)
-        FlatMember(
-          userId: row['user_id'] as String,
-          displayName:
-              (row['profiles'] as Map<String, dynamic>)['display_name']
-                  as String,
-          role: FlatRole.parse(row['role'] as String),
-          joinedAt: DateTime.parse(row['joined_at'] as String).toLocal(),
-        ),
-    ];
+    return rows.map(_memberFromRow).toList();
   }
 
   @override

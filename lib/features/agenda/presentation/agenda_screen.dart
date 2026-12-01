@@ -209,9 +209,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 /// Tilts a hand gives notes stuck one after another.
 const _tilts = [-1.6, 1.2, -0.7, 1.7, -1.1];
 
-/// Notes in as many columns as fit, each column at least 160 wide.
+/// Notes in as many columns as fit, each at least [minNoteWidth] wide: one
+/// full-width note per row on a phone, two on a tablet, up to four.
 class _NoteGrid extends StatelessWidget {
   const _NoteGrid({required this.width, required this.children});
+
+  /// Wide enough for a long title and the time range on one or two lines.
+  static const minNoteWidth = 280.0;
 
   final double width;
   final List<Widget> children;
@@ -219,7 +223,7 @@ class _NoteGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const gap = 14.0;
-    final columns = (width / 160).floor().clamp(1, 4);
+    final columns = ((width + gap) / (minNoteWidth + gap)).floor().clamp(1, 4);
     final noteWidth = (width - gap * (columns - 1)) / columns;
     return Wrap(
       spacing: gap,

@@ -58,4 +58,60 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('delete account', () {
+    Future<void> openConfirmation(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Eliminar cuenta'));
+      await tester.tap(find.text('Eliminar cuenta'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('explains the consequences, deletes and signs out', (
+      tester,
+    ) async {
+      final auth = await _pump(tester);
+
+      await openConfirmation(tester);
+      expect(find.text('¿Eliminar tu cuenta?'), findsOneWidget);
+      expect(find.textContaining('no se puede deshacer'), findsOneWidget);
+      expect(find.textContaining('Cuenta eliminada'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+      // Signed out, the screen shows a spinner until the router (absent
+      // here) leaves it, so it never settles.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(auth.deleteAccountCalls, 1);
+      expect(auth.currentStatus, isA<SignedOut>());
+    });
+
+    testWidgets('cancelling keeps the account', (tester) async {
+      final auth = await _pump(tester);
+
+      await openConfirmation(tester);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(auth.deleteAccountCalls, 0);
+      expect(auth.currentStatus, _paula);
+    });
+
+    testWidgets('a failed deletion tells the user and keeps the account', (
+      tester,
+    ) async {
+      final auth = await _pump(tester);
+      auth.deleteAccountFailures.add(AuthFailure.network);
+
+      await openConfirmation(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No hay conexión. Comprueba tu red y vuelve a intentarlo.'),
+        findsOneWidget,
+      );
+      expect(auth.currentStatus, _paula);
+    });
+  });
 }

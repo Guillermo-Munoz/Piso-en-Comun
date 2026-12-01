@@ -1,0 +1,6 @@
+# Copy to android/key.properties (ignored by git) and fill in your upload key.
+# storeFile is resolved relative to android/app/; an absolute path also works.
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=upload
+storeFile=C:/Users/YOUR_USER/piso-upload.jks

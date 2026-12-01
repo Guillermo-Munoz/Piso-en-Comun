@@ -51,6 +51,7 @@ Future<void> _pump(
   required String location,
   required String userId,
   required FlatRole role,
+  List<FlatMember>? members,
 }) async {
   final router = GoRouter(
     initialLocation: '/expenses',
@@ -86,7 +87,7 @@ Future<void> _pump(
         flatsRepositoryProvider.overrideWithValue(
           FakeFlatsRepository(
             myFlat: MyFlat(flat: testFlat(), role: role),
-            members: _members,
+            members: members ?? _members,
           ),
         ),
         expensesRepositoryProvider.overrideWithValue(repo),
@@ -121,6 +122,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.saved.single.amountCents, 123456);
+    expect(repo.saved.single.shares, _rent.shares);
+  });
+
+  testWidgets('editing keeps a deleted account already in the expense', (
+    tester,
+  ) async {
+    final repo = FakeExpensesRepository([_rent]);
+    await _pump(
+      tester,
+      repo,
+      location: '/expenses/e1/edit',
+      userId: 'paula',
+      role: FlatRole.owner,
+      members: [
+        _members.first,
+        FlatMember(
+          userId: 'ana',
+          displayName: 'Cuenta eliminada',
+          role: FlatRole.reader,
+          joinedAt: DateTime(2026, 9, 1),
+          isDeleted: true,
+        ),
+      ],
+    );
+
+    expect(
+      find.widgetWithText(TextFormField, 'Cuenta eliminada'),
+      findsOneWidget,
+    );
+
+    final save = find.text('Guardar gasto');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
     expect(repo.saved.single.shares, _rent.shares);
   });
 

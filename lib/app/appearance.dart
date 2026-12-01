@@ -13,7 +13,7 @@ final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
 @immutable
 class Appearance {
   const Appearance({
-    this.mode = ThemeMode.dark,
+    this.mode = ThemeMode.light,
     this.palette = AppPalette.aurora,
   });
 

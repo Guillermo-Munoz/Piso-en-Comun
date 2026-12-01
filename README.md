@@ -16,12 +16,13 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 8. [Integridad y operaciones atómicas](#integridad-y-operaciones-atómicas)
 9. [Sincronización de la agenda](#sincronización-de-la-agenda)
 10. [Documentos privados](#documentos-privados)
-11. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
-12. [Guion de la demostración](#guion-de-la-demostración)
+11. [Publicar en Google Play](#publicar-en-google-play)
+12. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
+13. [Guion de la demostración](#guion-de-la-demostración)
 
 ## Funcionalidades
 
-- **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior.
+- **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior. Desde el perfil se puede eliminar la cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)).
 - **Mis pisos:** pisos o periodos ordenados por fecha de inicio, los archivados en una sección propia, y tarjetas con nombre, dirección, fechas y rol.
 - **Pisos:** creación, edición, archivado y reactivación, que solo puede hacer el propietario.
 - **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles.
@@ -152,7 +153,7 @@ erDiagram
   flat_members ||--o{ expenses : "paga (flat_id, paid_by)"
   flat_members ||--o{ expense_splits : "participa (flat_id, user_id)"
 
-  profiles { uuid id PK "= auth.users.id" text display_name }
+  profiles { uuid id PK "= auth.users.id" text display_name timestamptz deleted_at }
   flats { uuid id PK text title text address date start_date date end_date timestamptz archived_at }
   flat_members { uuid flat_id PK uuid user_id PK flat_role role timestamptz joined_at }
   flat_invitations { uuid id PK uuid flat_id text email flat_role role text token_hash timestamptz expires_at timestamptz used_at timestamptz revoked_at }
@@ -170,6 +171,19 @@ Restricciones principales:
 - **Agenda:** una actividad es de un solo día y su hora de fin es posterior a la de inicio. Un trigger la mantiene dentro del periodo del piso, y otro rechaza cambiar las fechas del piso si quedan actividades fuera.
 - **Invitaciones:** solo se guarda el hash SHA-256 del código. Hay una sola invitación abierta por correo y piso: una nueva sustituye a la anterior.
 - **Documentos:** la ruta del archivo es siempre `<flat_id>/<id>`, y el tipo y el tamaño se toman de Storage.
+
+### Eliminar la cuenta
+
+Google Play exige poder borrar la cuenta desde la app. En el perfil, «Eliminar cuenta» pide confirmación y hace esto:
+
+1. `account_deletion_solo_flats()` devuelve los pisos sin otro miembro activo (los que ya borraron su cuenta no cuentan). La app vacía su carpeta del bucket con la API de Storage, porque borrar filas de `storage.objects` desde SQL deja los archivos guardados. Una política propia lo permite aunque el piso esté archivado.
+2. `delete_my_account()`, en una sola transacción, hace lo siguiente:
+   - Borra esos pisos con todo su contenido.
+   - En los pisos compartidos deja como lector al usuario, revoca sus invitaciones pendientes y, si era propietario, pasa la propiedad a otro miembro activo: primero un editor y, si no hay, un lector; entre ellos, el que lleva más tiempo en el piso.
+   - Renombra el perfil a «Cuenta eliminada», marca `deleted_at` y borra el usuario de `auth.users`, con sus sesiones.
+3. La app cierra la sesión local.
+
+El perfil se conserva sin datos personales porque los gastos, los repartos, las actividades y los documentos de los pisos compartidos apuntan a él: así los balances de los demás no cambian. Por eso `profiles.id` ya no tiene clave foránea a `auth.users`. Una cuenta eliminada no aparece como pagador ni participante en los gastos nuevos, pero sigue en los que ya la incluían.
 
 ## Permisos
 
@@ -216,6 +230,28 @@ El reparto a partes iguales lo calcula Dart, en la vista previa del formulario, 
 4. Un reintento reutiliza el mismo identificador: si el archivo ya está subido, solo completa el registro.
 
 Para descargar, la app pide un enlace firmado de 60 segundos. Storage lo niega a quien no sea miembro del piso, aunque conozca la ruta.
+
+## Publicar en Google Play
+
+La versión release incluye el permiso `INTERNET` en el manifest principal (las variantes de debug y profile lo añaden por su cuenta, así que sin él la app publicada no llegaría a Supabase). El identificador es `com.pisoencomun.piso_en_comun` y no se puede cambiar después de publicar.
+
+1. Crear la clave de subida, fuera del repositorio:
+
+   ```powershell
+   & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\piso-upload.jks" -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+
+2. Copiar `android/key.properties.example` a `android/key.properties` (ignorado por git) y rellenar las contraseñas y la ruta del `.jks`. Sin ese archivo la build release se firma con la clave de debug, y Google Play la rechaza.
+3. Subir `version` en `pubspec.yaml` en cada envío (el número tras `+` debe crecer siempre).
+4. Generar el paquete:
+
+   ```bash
+   flutter build appbundle --release --dart-define-from-file=env/dev.json
+   ```
+
+   El archivo queda en `build/app/outputs/bundle/release/app-release.aab`.
+5. En Play Console, activar Play App Signing al crear la app y subir el `.aab`.
+6. Publicar `docs/legal/` en una web pública y dar en Play Console sus dos direcciones: `privacidad.html` (política de privacidad) y `eliminar-cuenta.html` (solicitud de eliminación de la cuenta).
 
 ## Decisiones y limitaciones conocidas
 
