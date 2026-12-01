@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/submit_button.dart';
 import '../domain/auth_failure.dart';
 import 'auth_messages.dart';
@@ -129,23 +130,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             textInputAction: TextInputAction.next,
             validator: validateRecoveryCode,
           ),
-          TextFormField(
+          PasswordField(
             controller: _password,
-            decoration: const InputDecoration(
-              labelText: 'Contraseña nueva',
-              helperText: 'Al menos $minPasswordLength caracteres.',
-            ),
-            obscureText: true,
+            labelText: 'Contraseña nueva',
+            helperText: 'Al menos $minPasswordLength caracteres.',
             autofillHints: const [AutofillHints.newPassword],
             textInputAction: TextInputAction.next,
             validator: validateNewPassword,
           ),
-          TextFormField(
+          PasswordField(
             controller: _confirmation,
-            decoration: const InputDecoration(
-              labelText: 'Repite la contraseña',
-            ),
-            obscureText: true,
+            labelText: 'Repite la contraseña',
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _resetPassword(),
             validator: (value) =>
