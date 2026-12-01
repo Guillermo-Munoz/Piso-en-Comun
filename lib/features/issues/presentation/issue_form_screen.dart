@@ -45,7 +45,15 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
   Future<void> _pickPhoto() async {
     final source = await showPhotoSourceSheet(context);
     if (source == null || !mounted) return;
-    final photo = await ref.read(photoPickerProvider).pick(source);
+    setState(() => _error = null);
+    final PickedPhoto? photo;
+    try {
+      photo = await ref.read(photoPickerProvider).pick(source);
+    } catch (error) {
+      // For example, camera permission denied: say so instead of nothing.
+      if (mounted) setState(() => _error = userMessageFor(error));
+      return;
+    }
     if (photo == null || !mounted) return;
     setState(() {
       _photo = photo;

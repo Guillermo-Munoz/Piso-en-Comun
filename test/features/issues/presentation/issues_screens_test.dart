@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -229,6 +230,23 @@ void main() {
       expect(repo.reports.single.draft.title, 'Persiana');
     });
 
+    testWidgets('a camera that fails says so instead of nothing', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        repo: FakeIssuesRepository(),
+        location: '/flats/flat-1/issues/new',
+        picker: _FailingPhotoPicker(),
+      );
+
+      await _tapVisible(tester, find.text('Añadir foto'));
+      await _tapVisible(tester, find.text('Hacer una foto'));
+
+      expect(find.text('Algo ha fallado. Inténtalo de nuevo.'), findsOneWidget);
+      expect(find.text('Añadir foto'), findsOneWidget);
+    });
+
     testWidgets('a removed photo is not sent', (tester) async {
       final repo = FakeIssuesRepository();
       await _pump(
@@ -401,4 +419,11 @@ void main() {
       );
     });
   });
+}
+
+/// The system camera refused, for example because permission was denied.
+class _FailingPhotoPicker extends FakePhotoPicker {
+  @override
+  Future<PickedPhoto?> pick(PhotoSource source) async =>
+      throw PlatformException(code: 'camera_access_denied');
 }

@@ -46,8 +46,13 @@ final flatCoverUrlProvider = FutureProvider.autoDispose.family<Uri, String>((
   ref.watch(currentUserProvider);
   final url = await ref.watch(flatsRepositoryProvider).coverUrl(coverPath);
   final link = ref.keepAlive();
-  final timer = Timer(const Duration(minutes: 50), link.close);
-  ref.onDispose(timer.cancel);
+  // Signed for an hour: sign again shortly before, so a screen still showing
+  // the cover gets a fresh URL instead of a broken image.
+  final renew = Timer(const Duration(minutes: 50), () {
+    link.close();
+    ref.invalidateSelf();
+  });
+  ref.onDispose(renew.cancel);
   return url;
 });
 
