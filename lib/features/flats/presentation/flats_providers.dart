@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -32,6 +34,21 @@ final flatMembersProvider = FutureProvider.family<List<FlatMember>, String>((
 ) async {
   ref.watch(currentUserProvider);
   return ref.watch(flatsRepositoryProvider).fetchMembers(flatId);
+});
+
+/// Signed URL of a cover photo, kept per path: Image.network caches by URL,
+/// so rebuilds must not sign a new one. A new cover is a new path. The URL
+/// lasts an hour; an unused one is dropped before it expires.
+final flatCoverUrlProvider = FutureProvider.autoDispose.family<Uri, String>((
+  ref,
+  coverPath,
+) async {
+  ref.watch(currentUserProvider);
+  final url = await ref.watch(flatsRepositoryProvider).coverUrl(coverPath);
+  final link = ref.keepAlive();
+  final timer = Timer(const Duration(minutes: 50), link.close);
+  ref.onDispose(timer.cancel);
+  return url;
 });
 
 /// Reloads everything that shows [flatId] after a change.

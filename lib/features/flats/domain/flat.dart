@@ -25,6 +25,7 @@ class Flat {
     required this.endDate,
     this.description,
     this.archivedAt,
+    this.coverPath,
   });
 
   final String id;
@@ -35,7 +36,22 @@ class Flat {
   final String? description;
   final DateTime? archivedAt;
 
+  /// Name of the cover photo in the private covers bucket; null when the
+  /// flat has none.
+  final String? coverPath;
+
   bool get isArchived => archivedAt != null;
+
+  Flat withCoverPath(String? coverPath) => Flat(
+    id: id,
+    title: title,
+    address: address,
+    startDate: startDate,
+    endDate: endDate,
+    description: description,
+    archivedAt: archivedAt,
+    coverPath: coverPath,
+  );
 }
 
 /// A flat as seen by the signed in user: the flat plus their role in it.
