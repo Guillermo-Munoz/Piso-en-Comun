@@ -20,10 +20,8 @@ class Appearance {
   final ThemeMode mode;
   final AppPalette palette;
 
-  Appearance copyWith({ThemeMode? mode, AppPalette? palette}) => Appearance(
-    mode: mode ?? this.mode,
-    palette: palette ?? this.palette,
-  );
+  Appearance copyWith({ThemeMode? mode, AppPalette? palette}) =>
+      Appearance(mode: mode ?? this.mode, palette: palette ?? this.palette);
 }
 
 final appearanceProvider = NotifierProvider<AppearanceController, Appearance>(

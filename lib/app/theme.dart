@@ -300,7 +300,10 @@ class GlowColors extends ThemeExtension<GlowColors> {
       memberColors: t < 0.5 ? memberColors : other.memberColors,
       categoryTints: {
         for (final category in ActivityCategory.values)
-          category: mix(categoryTints[category]!, other.categoryTints[category]!),
+          category: mix(
+            categoryTints[category]!,
+            other.categoryTints[category]!,
+          ),
       },
       accent: [
         for (var i = 0; i < accent.length; i++) mix(accent[i], other.accent[i]),
@@ -398,7 +401,8 @@ ThemeData buildTheme(
     primaryContainer: tone.primaryContainer,
     onPrimaryContainer: tone.onPrimaryContainer,
     secondary: tone.secondary,
-    inversePrimary: palette.tone(dark ? Brightness.light : Brightness.dark)
+    inversePrimary: palette
+        .tone(dark ? Brightness.light : Brightness.dark)
         .primary,
   );
   final glow = GlowColors.resolve(brightness, palette);
