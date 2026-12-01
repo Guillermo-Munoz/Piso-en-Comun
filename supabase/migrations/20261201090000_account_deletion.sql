@@ -88,6 +88,14 @@ begin
     raise exception 'not_authenticated' using errcode = '42501';
   end if;
 
+  -- accept_invitation locks the invitation and then the flat: take the same
+  -- order so a concurrent acceptance waits instead of deadlocking.
+  perform 1
+  from public.flat_invitations i
+  where i.flat_id in (select m.flat_id from public.flat_members m where m.user_id = v_uid)
+  order by i.id
+  for update;
+
   -- Lock the caller's flats in a fixed order. Adding a member takes a key
   -- share lock on the flat, so nobody joins a flat while it is being deleted.
   perform 1
@@ -103,8 +111,11 @@ begin
     order by m.flat_id
   loop
     if not private.has_other_active_member(v_flat.flat_id, v_uid) then
-      -- Cascades to members, invitations, activities, expenses, splits and
-      -- document rows.
+      -- Expenses first: in a single cascade from flats, the check of
+      -- expense_splits_participant_member runs before the splits are
+      -- removed and fails.
+      delete from public.expenses where flat_id = v_flat.flat_id;
+      -- Cascades to members, invitations, activities and document rows.
       delete from public.flats where id = v_flat.flat_id;
       continue;
     end if;
