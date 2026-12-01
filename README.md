@@ -16,8 +16,9 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 8. [Integridad y operaciones atómicas](#integridad-y-operaciones-atómicas)
 9. [Sincronización de la agenda](#sincronización-de-la-agenda)
 10. [Documentos privados](#documentos-privados)
-11. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
-12. [Guion de la demostración](#guion-de-la-demostración)
+11. [Publicar en Google Play](#publicar-en-google-play)
+12. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
+13. [Guion de la demostración](#guion-de-la-demostración)
 
 ## Funcionalidades
 
@@ -216,6 +217,27 @@ El reparto a partes iguales lo calcula Dart, en la vista previa del formulario, 
 4. Un reintento reutiliza el mismo identificador: si el archivo ya está subido, solo completa el registro.
 
 Para descargar, la app pide un enlace firmado de 60 segundos. Storage lo niega a quien no sea miembro del piso, aunque conozca la ruta.
+
+## Publicar en Google Play
+
+La versión release incluye el permiso `INTERNET` en el manifest principal (las variantes de debug y profile lo añaden por su cuenta, así que sin él la app publicada no llegaría a Supabase). El identificador es `com.pisoencomun.piso_en_comun` y no se puede cambiar después de publicar.
+
+1. Crear la clave de subida, fuera del repositorio:
+
+   ```powershell
+   & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\piso-upload.jks" -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+
+2. Copiar `android/key.properties.example` a `android/key.properties` (ignorado por git) y rellenar las contraseñas y la ruta del `.jks`. Sin ese archivo la build release se firma con la clave de debug, y Google Play la rechaza.
+3. Subir `version` en `pubspec.yaml` en cada envío (el número tras `+` debe crecer siempre).
+4. Generar el paquete:
+
+   ```bash
+   flutter build appbundle --release --dart-define-from-file=env/dev.json
+   ```
+
+   El archivo queda en `build/app/outputs/bundle/release/app-release.aab`.
+5. En Play Console, activar Play App Signing al crear la app y subir el `.aab`.
 
 ## Decisiones y limitaciones conocidas
 
