@@ -1,17 +1,34 @@
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/formatting/dates.dart';
+import '../../../core/photos/photo_picker.dart';
+import '../../../core/storage/signed_upload.dart';
 import '../domain/flat.dart';
 import '../domain/flats_repository.dart';
 
+const flatCoversBucket = 'flat-covers';
+
 class SupabaseFlatsRepository implements FlatsRepository {
-  SupabaseFlatsRepository(this._client);
+  /// [newId] names each uploaded cover file; tests pass a fixed one.
+  SupabaseFlatsRepository(
+    this._client, {
+    http.Client? httpClient,
+    String Function()? newId,
+  }) : _http = httpClient ?? http.Client(),
+       _newId = newId ?? (() => const Uuid().v4());
 
   final SupabaseClient _client;
+  final http.Client _http;
+  final String Function() _newId;
+
+  StorageFileApi get _covers => _client.storage.from(flatCoversBucket);
 
   static const _flatColumns =
-      'id, title, address, start_date, end_date, description, archived_at';
+      'id, title, address, start_date, end_date, description, archived_at, '
+      'cover_path';
 
   @override
   Future<List<MyFlat>> fetchMyFlats(String userId) async {
@@ -106,6 +123,64 @@ class SupabaseFlatsRepository implements FlatsRepository {
     return _flatFromRow(row);
   }
 
+  @override
+  Future<String> setCover(
+    String flatId,
+    PickedPhoto photo, {
+    required void Function(double progress) onProgress,
+  }) async {
+    // Always a new file: a cover is never overwritten, so members still
+    // showing the old one keep a working URL until they reload.
+    final path = '$flatId/${_newId()}';
+    // Creating the signed URL checks the upload policy (owner, active
+    // flat); the bucket checks type and size.
+    final signed = await _covers.createSignedUploadUrl(path);
+    await putWithProgress(
+      _http,
+      Uri.parse(signed.signedUrl),
+      photo.bytes,
+      photo.mimeType,
+      onProgress,
+    );
+    onProgress(1);
+    final String? previous;
+    try {
+      previous = await _client.rpc<String?>(
+        'set_flat_cover',
+        params: {'p_flat_id': flatId, 'p_path': path},
+      );
+    } catch (_) {
+      // The new file is not the cover: do not leave it behind.
+      await _removeQuietly(path);
+      rethrow;
+    }
+    if (previous != null) await _removeQuietly(previous);
+    return path;
+  }
+
+  @override
+  Future<void> removeCover(String flatId) async {
+    // The cover goes first, so the flat stops showing it even if removing
+    // the file then fails.
+    final previous = await _client.rpc<String?>(
+      'set_flat_cover',
+      params: {'p_flat_id': flatId, 'p_path': null},
+    );
+    if (previous != null) await _removeQuietly(previous);
+  }
+
+  @override
+  Future<Uri> coverUrl(String coverPath) async =>
+      Uri.parse(await _covers.createSignedUrl(coverPath, 3600));
+
+  Future<void> _removeQuietly(String path) async {
+    try {
+      await _covers.remove([path]);
+    } on StorageException {
+      // Left in the private bucket, unreachable from the app.
+    }
+  }
+
   MyFlat _myFlatFromRow(Map<String, dynamic> row) => MyFlat(
     flat: _flatFromRow(row['flats'] as Map<String, dynamic>),
     role: FlatRole.parse(row['role'] as String),
@@ -122,6 +197,7 @@ class SupabaseFlatsRepository implements FlatsRepository {
       final String value => DateTime.parse(value).toLocal(),
       _ => null,
     },
+    coverPath: row['cover_path'] as String?,
   );
 
   String? _blankToNull(String? value) {

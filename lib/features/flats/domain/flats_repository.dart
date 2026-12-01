@@ -1,3 +1,4 @@
+import '../../../core/photos/photo_picker.dart';
 import 'flat.dart';
 
 abstract interface class FlatsRepository {
@@ -15,4 +16,19 @@ abstract interface class FlatsRepository {
   Future<Flat> updateFlat(FlatDraft draft);
 
   Future<Flat> setArchived({required String flatId, required bool archived});
+
+  /// Uploads [photo] as the cover of [flatId] (owner of an active flat
+  /// only), reporting upload progress from 0 to 1, and removes the cover it
+  /// replaces. Returns the new cover path.
+  Future<String> setCover(
+    String flatId,
+    PickedPhoto photo, {
+    required void Function(double progress) onProgress,
+  });
+
+  /// Removes the cover of [flatId] and its file.
+  Future<void> removeCover(String flatId);
+
+  /// A URL to show the cover at [coverPath], valid for one hour.
+  Future<Uri> coverUrl(String coverPath);
 }

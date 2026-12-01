@@ -8,6 +8,7 @@ import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
 import '../domain/flat.dart';
+import 'flat_cover.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
 
@@ -127,11 +128,9 @@ class FlatCard extends StatelessWidget {
             children: [
               Opacity(
                 opacity: archived ? 0.45 : 1,
-                child: MemberOrb(
-                  color: magnet,
-                  name: flat.flat.title,
-                  size: 48,
-                ),
+                child: flat.flat.coverPath == null
+                    ? MemberOrb(color: magnet, name: flat.flat.title, size: 48)
+                    : FlatCoverImage.thumbnail(flat: flat.flat),
               ),
               const SizedBox(width: 16),
               Expanded(

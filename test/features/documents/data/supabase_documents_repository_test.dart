@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:piso_en_comun/core/storage/signed_upload.dart';
 import 'package:piso_en_comun/features/documents/data/supabase_documents_repository.dart';
 import 'package:piso_en_comun/features/documents/domain/document.dart';
 import 'package:supabase/supabase.dart';

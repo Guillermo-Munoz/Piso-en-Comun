@@ -44,6 +44,10 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- image_picker opens the system camera for flat and breakdown photos. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE"/>
+        </intent>
         <!-- url_launcher opens signed document links in an external app. -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>

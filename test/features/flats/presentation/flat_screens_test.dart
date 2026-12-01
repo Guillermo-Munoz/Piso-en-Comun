@@ -6,13 +6,17 @@ import 'package:piso_en_comun/app/theme.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
+import 'package:piso_en_comun/features/flats/presentation/flat_cover.dart';
 import 'package:piso_en_comun/features/flats/presentation/flat_detail_screen.dart';
 import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
 import 'package:piso_en_comun/features/flats/presentation/members_screen.dart';
 import 'package:piso_en_comun/features/flats/presentation/my_flats_screen.dart';
 import 'package:piso_en_comun/features/invitations/presentation/invitations_providers.dart';
+import 'package:piso_en_comun/features/issues/domain/issue.dart';
+import 'package:piso_en_comun/features/issues/presentation/issues_providers.dart';
 
 import '../../auth/fake_auth_repository.dart';
+import '../../issues/fakes.dart';
 import '../../invitations/fake_invitations_repository.dart';
 import '../fake_flats_repository.dart';
 
@@ -70,6 +74,54 @@ void main() {
     expect(find.text('Piso archivado'), findsOneWidget);
     expect(find.text('Solo se puede consultar.'), findsOneWidget);
     expect(find.text('Ver el cierre del periodo'), findsOneWidget);
+  });
+
+  testWidgets('the flat home shows the cover photo only when there is one', (
+    tester,
+  ) async {
+    final repo = FakeFlatsRepository(
+      myFlat: MyFlat(
+        flat: testFlat(coverPath: 'flat-1/cover-1'),
+        role: FlatRole.reader,
+      ),
+    );
+    await _pump(tester, repo, const FlatDetailScreen(flatId: 'flat-1'));
+    expect(find.byType(FlatCoverImage), findsOneWidget);
+
+    repo.myFlat = MyFlat(flat: testFlat(), role: FlatRole.reader);
+    await _pump(tester, repo, const FlatDetailScreen(flatId: 'flat-1'));
+    expect(find.byType(FlatCoverImage), findsNothing);
+  });
+
+  testWidgets('the flat home counts pending breakdowns', (tester) async {
+    final repo = FakeFlatsRepository(
+      myFlat: MyFlat(flat: testFlat(), role: FlatRole.reader),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository(_paula)),
+          flatsRepositoryProvider.overrideWithValue(repo),
+          issuesRepositoryProvider.overrideWithValue(
+            FakeIssuesRepository([
+              testIssue(id: 'i1'),
+              testIssue(id: 'i2', title: 'Persiana atascada'),
+              testIssue(id: 'i3', status: IssueStatus.fixed),
+            ]),
+          ),
+        ],
+        child: const MaterialApp(home: FlatDetailScreen(flatId: 'flat-1')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.widgetWithText(ListTile, 'Averías');
+    await tester.ensureVisible(row);
+    expect(
+      find.descendant(of: row, matching: find.text('2 pendientes')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an active flat offers no closing', (tester) async {

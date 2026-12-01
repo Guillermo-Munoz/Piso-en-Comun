@@ -16,9 +16,10 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 8. [Integridad y operaciones atómicas](#integridad-y-operaciones-atómicas)
 9. [Sincronización de la agenda](#sincronización-de-la-agenda)
 10. [Documentos privados](#documentos-privados)
-11. [Publicar en Google Play](#publicar-en-google-play)
-12. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
-13. [Guion de la demostración](#guion-de-la-demostración)
+11. [Fotos: portada del piso y averías](#fotos-portada-del-piso-y-averías)
+12. [Publicar en Google Play](#publicar-en-google-play)
+13. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
+14. [Guion de la demostración](#guion-de-la-demostración)
 
 ## Funcionalidades
 
@@ -149,18 +150,20 @@ erDiagram
   flats ||--o{ activities : tiene
   flats ||--o{ expenses : tiene
   flats ||--o{ flat_documents : tiene
+  flats ||--o{ flat_issues : tiene
   expenses ||--|{ expense_splits : "se reparte en"
   flat_members ||--o{ expenses : "paga (flat_id, paid_by)"
   flat_members ||--o{ expense_splits : "participa (flat_id, user_id)"
 
   profiles { uuid id PK "= auth.users.id" text display_name timestamptz deleted_at }
-  flats { uuid id PK text title text address date start_date date end_date timestamptz archived_at }
+  flats { uuid id PK text title text address date start_date date end_date timestamptz archived_at text cover_path }
   flat_members { uuid flat_id PK uuid user_id PK flat_role role timestamptz joined_at }
   flat_invitations { uuid id PK uuid flat_id text email flat_role role text token_hash timestamptz expires_at timestamptz used_at timestamptz revoked_at }
   activities { uuid id PK uuid flat_id uuid created_by text title date date time start_time time end_time activity_category category }
   expenses { uuid id PK uuid flat_id uuid created_by uuid paid_by integer amount_cents date date expense_category category split_mode split_mode }
   expense_splits { uuid expense_id PK uuid user_id PK uuid flat_id integer amount_cents smallint position }
   flat_documents { uuid id PK uuid flat_id uuid created_by text title text storage_path text mime_type bigint size_bytes }
+  flat_issues { uuid id PK uuid flat_id uuid created_by text title text description text photo_path text status timestamptz fixed_at uuid fixed_by }
 ```
 
 Restricciones principales:
@@ -230,6 +233,15 @@ El reparto a partes iguales lo calcula Dart, en la vista previa del formulario, 
 4. Un reintento reutiliza el mismo identificador: si el archivo ya está subido, solo completa el registro.
 
 Para descargar, la app pide un enlace firmado de 60 segundos. Storage lo niega a quien no sea miembro del piso, aunque conozca la ruta.
+
+## Fotos: portada del piso y averías
+
+Las fotos se hacen con la cámara o se eligen de la galería y se reducen en el móvil (lado mayor de 1600 px; en JPEG salvo que la original sea PNG) antes de subirlas, con la misma subida en trozos y barra de progreso que los documentos. Se guardan en buckets privados de 5 MB que admiten JPEG, PNG y WebP, con la ruta `<flat_id>/<id>`, y se muestran con enlaces firmados de una hora que la app reutiliza mientras son válidos.
+
+- **Portada (`flat-covers`):** solo el propietario, con el piso activo, la añade, la cambia o la quita desde «Editar piso». `set_flat_cover` comprueba que el archivo exista y que lo haya subido él, guarda `flats.cover_path` y devuelve la ruta anterior para borrar el archivo viejo. La columna no está en el permiso de actualización de `flats`: solo se cambia con esa función. Todos los miembros ven la foto en «Mis pisos» y en la cabecera del piso.
+- **Averías (`flat_issues`, `flat-issue-photos`):** propietarios y editores avisan con un título obligatorio y, si quieren, una descripción y una foto (`report_issue`, idempotente con el mismo identificador), y las marcan como arregladas o pendientes (`set_issue_status`). Las borra quien la avisó o el propietario (`delete_issue`, que devuelve la ruta de la foto para borrarla). Los lectores solo consultan y un piso archivado no admite cambios. Desde una avería, «Programar visita del técnico» abre el formulario de la agenda con la categoría Técnico y el título ya puestos. La pantalla del piso muestra cuántas averías hay pendientes.
+
+Al eliminar una cuenta, la app vacía también las carpetas de portada y de averías de los pisos que se borran enteros.
 
 ## Publicar en Google Play
 
