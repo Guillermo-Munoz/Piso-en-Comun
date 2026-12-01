@@ -17,6 +17,7 @@ import '../../expenses/domain/balance.dart';
 import '../../expenses/presentation/expenses_providers.dart';
 import '../../expenses/presentation/expenses_screen.dart';
 import '../domain/flat.dart';
+import 'flat_cover.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
 
@@ -225,6 +226,12 @@ class _FlatHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // The flat's photo, stuck on the door above its name.
+        if (flat.coverPath != null) ...[
+          const SizedBox(height: 8),
+          FlatCoverImage(flat: flat),
+          const SizedBox(height: 16),
+        ],
         Text(flat.title, style: textTheme.displaySmall),
         const SizedBox(height: 6),
         Text(

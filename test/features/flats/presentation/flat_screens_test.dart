@@ -6,6 +6,7 @@ import 'package:piso_en_comun/app/theme.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
+import 'package:piso_en_comun/features/flats/presentation/flat_cover.dart';
 import 'package:piso_en_comun/features/flats/presentation/flat_detail_screen.dart';
 import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
 import 'package:piso_en_comun/features/flats/presentation/members_screen.dart';
@@ -70,6 +71,23 @@ void main() {
     expect(find.text('Piso archivado'), findsOneWidget);
     expect(find.text('Solo se puede consultar.'), findsOneWidget);
     expect(find.text('Ver el cierre del periodo'), findsOneWidget);
+  });
+
+  testWidgets('the flat home shows the cover photo only when there is one', (
+    tester,
+  ) async {
+    final repo = FakeFlatsRepository(
+      myFlat: MyFlat(
+        flat: testFlat(coverPath: 'flat-1/cover-1'),
+        role: FlatRole.reader,
+      ),
+    );
+    await _pump(tester, repo, const FlatDetailScreen(flatId: 'flat-1'));
+    expect(find.byType(FlatCoverImage), findsOneWidget);
+
+    repo.myFlat = MyFlat(flat: testFlat(), role: FlatRole.reader);
+    await _pump(tester, repo, const FlatDetailScreen(flatId: 'flat-1'));
+    expect(find.byType(FlatCoverImage), findsNothing);
   });
 
   testWidgets('an active flat offers no closing', (tester) async {
