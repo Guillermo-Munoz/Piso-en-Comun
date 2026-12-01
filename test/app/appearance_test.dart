@@ -16,24 +16,24 @@ Future<ProviderContainer> _container(Map<String, Object> stored) async {
 }
 
 void main() {
-  test('starts dark with the Aurora palette when nothing was chosen', () async {
+  test('starts light with the Aurora palette when nothing was chosen', () async {
     final container = await _container({});
 
     final appearance = container.read(appearanceProvider);
 
-    expect(appearance.mode, ThemeMode.dark);
+    expect(appearance.mode, ThemeMode.light);
     expect(appearance.palette, AppPalette.aurora);
   });
 
   test('restores the mode and palette saved earlier', () async {
     final container = await _container({
-      'appearance.mode': 'light',
+      'appearance.mode': 'dark',
       'appearance.palette': 'jade',
     });
 
     final appearance = container.read(appearanceProvider);
 
-    expect(appearance.mode, ThemeMode.light);
+    expect(appearance.mode, ThemeMode.dark);
     expect(appearance.palette, AppPalette.jade);
   });
 
@@ -45,7 +45,7 @@ void main() {
 
     final appearance = container.read(appearanceProvider);
 
-    expect(appearance.mode, ThemeMode.dark);
+    expect(appearance.mode, ThemeMode.light);
     expect(appearance.palette, AppPalette.aurora);
   });
 
