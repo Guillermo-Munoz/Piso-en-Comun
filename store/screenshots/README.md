@@ -1,7 +1,8 @@
 # Google Play screenshots
 
-Eight phone screenshots, 1080x2150, 24-bit PNG without alpha (Play accepts
-2-8, longest side at most twice the shortest).
+Eight phone screenshots, 1080x1920 (9:16), 24-bit PNG without alpha (Play
+accepts 2-8, in 16:9 or 9:16). The test lays the app out at that size
+whatever the phone's real screen is.
 
 ## How they are made
 
