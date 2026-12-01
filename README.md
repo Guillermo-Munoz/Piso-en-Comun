@@ -262,7 +262,7 @@ La versión release incluye el permiso `INTERNET` en el manifest principal (las 
    ```
 
    El archivo queda en `build/app/outputs/bundle/release/app-release.aab`.
-5. En Play Console, activar Play App Signing al crear la app y subir el `.aab`.
+5. En Play Console, activar Play App Signing al crear la app y subir el `.aab`. El icono de la ficha (512×512, PNG de 32 bits) está en `store/play_icon_512.png`; la fuente en alta resolución es `icono.png` (1024×1024).
 6. Publicar `docs/legal/` en una web pública y dar en Play Console sus dos direcciones: `privacidad.html` (política de privacidad) y `eliminar-cuenta.html` (solicitud de eliminación de la cuenta).
 
 ## Decisiones y limitaciones conocidas
