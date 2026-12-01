@@ -177,4 +177,81 @@ void main() {
     expect(find.byType(FlatCoverImage), findsNothing);
     expect(find.byType(MemberOrb), findsOneWidget);
   });
+
+  group('flat card photo', () {
+    testWidgets('the cover fills the width of the card', (tester) async {
+      await _pumpAt(tester, _repo(coverPath: 'flat-1/cover-0'), '/flats');
+
+      final cover = find.byType(FlatCoverImage);
+      expect(tester.widget<FlatCoverImage>(cover).size, isNull);
+      expect(tester.getSize(cover).width, greaterThan(250));
+    });
+
+    testWidgets('the owner changes the cover from the card', (tester) async {
+      final repo = _repo(coverPath: 'flat-1/cover-0');
+      final picker = FakePhotoPicker(testPhoto());
+      await _pumpAt(tester, repo, '/flats', picker: picker);
+
+      await tester.tap(find.byTooltip('Cambiar foto'));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Hacer una foto');
+
+      expect(picker.sources, [PhotoSource.camera]);
+      expect(repo.coverCalls, ['set flat-1']);
+    });
+
+    testWidgets('the owner adds a cover from a card without one', (
+      tester,
+    ) async {
+      final repo = _repo();
+      await _pumpAt(
+        tester,
+        repo,
+        '/flats',
+        picker: FakePhotoPicker(testPhoto()),
+      );
+
+      await tester.tap(find.byTooltip('Añadir foto'));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Elegir de la galería');
+
+      expect(repo.coverCalls, ['set flat-1']);
+    });
+
+    testWidgets('a refused change from the card says why', (tester) async {
+      final repo = _repo()
+        ..coverError = const PostgrestException(message: 'flat_archived');
+      await _pumpAt(
+        tester,
+        repo,
+        '/flats',
+        picker: FakePhotoPicker(testPhoto()),
+      );
+
+      await tester.tap(find.byTooltip('Añadir foto'));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Elegir de la galería');
+
+      expect(
+        find.text('El piso está archivado: solo se puede consultar.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('only the owner of an active flat gets the photo button', (
+      tester,
+    ) async {
+      await _pumpAt(tester, _repo(role: FlatRole.editor), '/flats');
+      expect(find.byTooltip('Añadir foto'), findsNothing);
+
+      await _pumpAt(
+        tester,
+        FakeFlatsRepository(
+          myFlat: MyFlat(flat: testFlat(archived: true), role: FlatRole.owner),
+        ),
+        '/flats',
+      );
+      expect(find.byTooltip('Añadir foto'), findsNothing);
+    });
+  });
 }

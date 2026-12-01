@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/errors/error_view.dart';
-import '../../../core/photos/photo_picker.dart';
-import '../../../core/photos/photo_source_sheet.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
@@ -197,25 +195,18 @@ class _CoverSectionState extends ConsumerState<_CoverSection> {
   bool get _busy => _progress != null || _removing;
 
   Future<void> _pick() async {
-    final source = await showPhotoSourceSheet(context);
-    if (source == null || !mounted) return;
     setState(() => _error = null);
     try {
-      final photo = await ref.read(photoPickerProvider).pick(source);
-      if (photo == null || !mounted) return;
-      setState(() => _progress = 0);
-      final path = await ref
-          .read(flatsRepositoryProvider)
-          .setCover(
-            widget.flat.id,
-            photo,
-            onProgress: (value) {
-              if (mounted) setState(() => _progress = value);
-            },
-          );
-      if (!mounted) return;
+      final path = await pickAndUploadCover(
+        context,
+        ref,
+        widget.flat,
+        onProgress: (value) {
+          if (mounted) setState(() => _progress = value);
+        },
+      );
+      if (path == null || !mounted) return;
       setState(() => _coverPath = path);
-      refreshFlat(ref, widget.flat.id);
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     } finally {

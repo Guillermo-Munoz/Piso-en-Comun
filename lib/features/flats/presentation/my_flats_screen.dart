@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../app/appearance_sheet.dart';
 import '../../../app/theme.dart';
+import '../../../core/errors/error_messages.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
 import '../domain/flat.dart';
@@ -98,17 +99,46 @@ class _FlatList extends StatelessWidget {
   }
 }
 
-class FlatCard extends StatelessWidget {
+class FlatCard extends ConsumerStatefulWidget {
   const FlatCard({super.key, required this.flat});
 
   final MyFlat flat;
 
   @override
+  ConsumerState<FlatCard> createState() => _FlatCardState();
+}
+
+class _FlatCardState extends ConsumerState<FlatCard> {
+  /// Upload progress while the owner changes the photo from the card.
+  double? _progress;
+
+  Future<void> _changePhoto() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await pickAndUploadCover(
+        context,
+        ref,
+        widget.flat.flat,
+        onProgress: (value) {
+          if (mounted) setState(() => _progress = value);
+        },
+      );
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final flat = widget.flat;
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final glow = GlowColors.of(context);
     final archived = flat.flat.isArchived;
+    final hasCover = flat.flat.coverPath != null;
+    final canChangePhoto = flat.permissions.canEditFlat;
     // Each flat keeps one magnet colour, derived from its id.
     final magnet =
         glow.memberColors[flat.flat.id.codeUnits.fold<int>(
@@ -116,51 +146,90 @@ class FlatCard extends StatelessWidget {
               (hash, unit) => (hash * 31 + unit) & 0x7fffffff,
             ) %
             glow.memberColors.length];
+    final photoButton = IconButton.filledTonal(
+      tooltip: hasCover ? 'Cambiar foto' : 'Añadir foto',
+      onPressed: _progress == null ? _changePhoto : null,
+      icon: const Icon(Icons.add_a_photo_outlined),
+    );
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 7),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('/flats/${flat.flat.id}'),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Opacity(
-                opacity: archived ? 0.45 : 1,
-                child: flat.flat.coverPath == null
-                    ? MemberOrb(color: magnet, name: flat.flat.title, size: 48)
-                    : FlatCoverImage.thumbnail(flat: flat.flat),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The flat's photo, stuck on the door across the whole card.
+            if (hasCover)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                child: Stack(
                   children: [
-                    Text(flat.flat.title, style: textTheme.titleLarge),
-                    const SizedBox(height: 4),
-                    Text(
-                      flat.flat.address,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                    Opacity(
+                      opacity: archived ? 0.45 : 1,
+                      child: FlatCoverImage(flat: flat.flat),
                     ),
-                    Text(
-                      formatDateRange(flat.flat.startDate, flat.flat.endDate),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Chip(
-                      label: Text(roleLabel(flat.role)),
-                      visualDensity: VisualDensity.compact,
-                    ),
+                    if (canChangePhoto)
+                      Positioned(top: 8, right: 8, child: photoButton),
                   ],
                 ),
               ),
-            ],
-          ),
+            if (_progress case final progress?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: LinearProgressIndicator(value: progress),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!hasCover) ...[
+                    Opacity(
+                      opacity: archived ? 0.45 : 1,
+                      child: MemberOrb(
+                        color: magnet,
+                        name: flat.flat.title,
+                        size: 48,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(flat.flat.title, style: textTheme.titleLarge),
+                        const SizedBox(height: 4),
+                        Text(
+                          flat.flat.address,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        Text(
+                          formatDateRange(
+                            flat.flat.startDate,
+                            flat.flat.endDate,
+                          ),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Chip(
+                          label: Text(roleLabel(flat.role)),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!hasCover && canChangePhoto) photoButton,
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
