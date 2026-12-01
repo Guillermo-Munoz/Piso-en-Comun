@@ -8,8 +8,8 @@ const welcomeDarkImage = 'assets/images/welcome_dark.png';
 
 /// The plain colour each illustration fades into at its bottom edge, so the
 /// rest of the screen continues it without a seam.
-const _lightGround = Color(0xFFF0E7FC);
-const _darkGround = Color(0xFF130E1B);
+const _lightGround = Color(0xFFEDE4FC);
+const _darkGround = Color(0xFF120F1A);
 
 /// First screen without a session: flatmates sticking notes on the fridge
 /// door, the app's name and one action, "Inicio", that opens the login.
