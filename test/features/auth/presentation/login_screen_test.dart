@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:piso_en_comun/app/appearance.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/auth/presentation/login_screen.dart';
+import 'package:piso_en_comun/features/auth/presentation/remembered_email.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake_auth_repository.dart';
 
@@ -68,5 +71,99 @@ void main() {
       find.text('Tu sesión ha caducado. Vuelve a iniciar sesión.'),
       findsOneWidget,
     );
+  });
+
+  group('Recordarme', () {
+    Future<SharedPreferences> pumpWithPrefs(
+      WidgetTester tester,
+      FakeAuthRepository repo,
+      Map<String, Object> stored,
+    ) async {
+      SharedPreferences.setMockInitialValues(stored);
+      final prefs = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(repo),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+          ],
+          child: const MaterialApp(home: LoginScreen()),
+        ),
+      );
+      return prefs;
+    }
+
+    bool checked(WidgetTester tester) => tester
+        .widget<CheckboxListTile>(
+          find.widgetWithText(CheckboxListTile, 'Recordarme'),
+        )
+        .value!;
+
+    testWidgets('a remembered email is filled in and the box is ticked', (
+      tester,
+    ) async {
+      await pumpWithPrefs(tester, FakeAuthRepository(), {
+        rememberedEmailKey: 'paula@test.local',
+      });
+
+      expect(find.text('paula@test.local'), findsOneWidget);
+      expect(checked(tester), isTrue);
+    });
+
+    testWidgets('signing in with the box ticked remembers the email', (
+      tester,
+    ) async {
+      final prefs = await pumpWithPrefs(tester, FakeAuthRepository(), {});
+      expect(checked(tester), isFalse);
+
+      await tester.enterText(
+        find.byKey(const Key('email')),
+        ' paula@test.local ',
+      );
+      await tester.enterText(find.byKey(const Key('password')), 'secret123');
+      await tester.tap(find.text('Recordarme'));
+      await tester.tap(find.byKey(const Key('submit')));
+      await tester.pumpAndSettle();
+
+      expect(prefs.getString(rememberedEmailKey), 'paula@test.local');
+    });
+
+    testWidgets('signing in with the box unticked forgets the email', (
+      tester,
+    ) async {
+      final prefs = await pumpWithPrefs(tester, FakeAuthRepository(), {
+        rememberedEmailKey: 'paula@test.local',
+      });
+
+      await tester.enterText(find.byKey(const Key('password')), 'secret123');
+      await tester.tap(find.text('Recordarme'));
+      await tester.tap(find.byKey(const Key('submit')));
+      await tester.pumpAndSettle();
+
+      expect(prefs.getString(rememberedEmailKey), isNull);
+    });
+
+    testWidgets('the password is never stored by the app', (tester) async {
+      final prefs = await pumpWithPrefs(tester, FakeAuthRepository(), {});
+
+      await tester.enterText(
+        find.byKey(const Key('email')),
+        'paula@test.local',
+      );
+      await tester.enterText(find.byKey(const Key('password')), 'secret123');
+      await tester.tap(find.text('Recordarme'));
+      await tester.tap(find.byKey(const Key('submit')));
+      await tester.pumpAndSettle();
+
+      for (final key in prefs.getKeys()) {
+        expect(prefs.get(key).toString(), isNot(contains('secret123')));
+      }
+    });
+  });
+
+  testWidgets('the login password can be shown', (tester) async {
+    await _pumpLogin(tester, FakeAuthRepository());
+
+    expect(find.byTooltip('Mostrar contraseña'), findsOneWidget);
   });
 }
