@@ -74,6 +74,10 @@ void main() {
   }
 
   testWidgets('capture the Play Store screens', (tester) async {
+    // Play wants phone screenshots in 9:16; lay the app out at 1080x1920
+    // whatever the phone's real screen is.
+    tester.view.physicalSize = const Size(1080, 1920);
+    addTearDown(tester.view.resetPhysicalSize);
     await app.main();
     await settle(tester, 3);
     final client = Supabase.instance.client;
