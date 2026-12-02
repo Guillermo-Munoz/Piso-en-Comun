@@ -580,7 +580,7 @@ class GlowPageTransitionsBuilder extends PageTransitionsBuilder {
   const GlowPageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 420);
+  Duration get transitionDuration => const Duration(milliseconds: 300);
 
   @override
   Widget buildTransitions<T>(

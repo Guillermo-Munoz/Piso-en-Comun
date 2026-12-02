@@ -104,7 +104,7 @@ class MemberOrb extends StatelessWidget {
             BoxShadow(
               color: color.withValues(alpha: 0.5),
               offset: Offset(0, size * 0.1),
-              blurRadius: size * 0.45,
+              blurRadius: size * 0.22,
             ),
           ],
         ),
@@ -157,7 +157,7 @@ class GlowTile extends StatelessWidget {
           BoxShadow(
             color: color.withValues(alpha: (dark ? 0.16 : 0.14) + 0.3 * lift),
             offset: Offset(0, 10 + 8 * lift),
-            blurRadius: 28 + 16 * lift,
+            blurRadius: 14 + 8 * lift,
           ),
         ],
       ),
@@ -447,12 +447,12 @@ class _GlowOrbState extends State<GlowOrb> with SingleTickerProviderStateMixin {
                   boxShadow: [
                     BoxShadow(
                       color: accent[1].withValues(alpha: 0.55),
-                      blurRadius: size * 0.5,
+                      blurRadius: size * 0.25,
                       offset: Offset(0, size * 0.08),
                     ),
                     BoxShadow(
                       color: accent.last.withValues(alpha: 0.3),
-                      blurRadius: size * 0.9,
+                      blurRadius: size * 0.45,
                     ),
                   ],
                 ),
@@ -626,7 +626,7 @@ class GlowButton extends StatelessWidget {
               BoxShadow(
                 color: accent[1].withValues(alpha: 0.5),
                 offset: const Offset(0, 10),
-                blurRadius: 28,
+                blurRadius: 14,
               ),
             ],
           ),
@@ -688,7 +688,7 @@ class GradientCard extends StatelessWidget {
           BoxShadow(
             color: accent[1].withValues(alpha: 0.42 + 0.25 * lift),
             offset: Offset(0, 18 + 6 * lift),
-            blurRadius: 44 + 20 * lift,
+            blurRadius: 22 + 10 * lift,
           ),
         ],
       ),
