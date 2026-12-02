@@ -57,11 +57,19 @@ void main() {
   Future<void> signIn(WidgetTester tester, String email, {String? capture}) async {
     await Supabase.instance.client.auth.signOut();
     await settle(tester, 2);
+    // Signed out, the app lands on /welcome; the form lives on /login.
+    router(tester).go('/login');
+    await settle(tester, 2);
     await tester.enterText(find.byKey(const Key('email')), email);
     await tester.enterText(find.byKey(const Key('password')), _password);
     FocusManager.instance.primaryFocus?.unfocus();
     if (capture != null) await shot(tester, capture);
-    await tester.tap(find.byKey(const Key('submit')));
+    // The submit button can sit below the fold on a phone, so sign in through
+    // the client; the app follows the session change like after a tap.
+    await Supabase.instance.client.auth.signInWithPassword(
+      email: email,
+      password: _password,
+    );
     await settle(tester, 5);
   }
 
@@ -118,6 +126,8 @@ void main() {
     await go(tester, '/flats/$lavapies/documents', '16_ajena_documentos');
 
     // Closing of a period: only shown when the account has an archived flat.
+    // Ana owns the demo flat that gets archived ("Verano en Cádiz").
+    await signIn(tester, 'ana.demo@example.com');
     final archived = await client
         .from('flats')
         .select('id')
