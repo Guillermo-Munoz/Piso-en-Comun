@@ -12,6 +12,9 @@ import '../features/expenses/presentation/closing_screen.dart';
 import '../features/expenses/presentation/expense_detail_screen.dart';
 import '../features/expenses/presentation/expense_form_screen.dart';
 import '../features/expenses/presentation/expenses_screen.dart';
+import '../features/expenses/presentation/generate_month_screen.dart';
+import '../features/expenses/presentation/recurring_expenses_screen.dart';
+import '../features/expenses/presentation/template_form_screen.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -140,6 +143,34 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => ExpenseFormScreen(
                       flatId: state.pathParameters['flatId']!,
                     ),
+                  ),
+                  // Before ':expenseId', which would otherwise capture it.
+                  GoRoute(
+                    path: 'recurring',
+                    builder: (context, state) => RecurringExpensesScreen(
+                      flatId: state.pathParameters['flatId']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => TemplateFormScreen(
+                          flatId: state.pathParameters['flatId']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'generate',
+                        builder: (context, state) => GenerateMonthScreen(
+                          flatId: state.pathParameters['flatId']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: ':templateId/edit',
+                        builder: (context, state) => TemplateFormScreen(
+                          flatId: state.pathParameters['flatId']!,
+                          templateId: state.pathParameters['templateId'],
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: ':expenseId',

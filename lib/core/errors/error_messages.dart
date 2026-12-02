@@ -77,6 +77,12 @@ const _messagesByKey = {
   'not_expense_author': 'Solo puedes cambiar los gastos que registraste.',
   'not_allowed': 'No tienes permiso para hacer este cambio.',
   'expense_not_found': 'Este gasto ya no existe.',
+  'expense_id_taken':
+      'Ese gasto ya existe. Vuelve a cargar la pantalla y revisa la lista.',
+  'invalid_day_of_month': 'Elige un día del mes entre el 1 y el 28.',
+  'invalid_month': 'El mes elegido no es válido.',
+  'items_empty': 'Marca al menos un gasto para generar.',
+  'template_not_found': 'Esta plantilla ya no existe.',
   'document_file_missing':
       'El archivo no llegó a subirse entero. Vuelve a intentarlo.',
   'document_not_found': 'Este documento ya no existe.',

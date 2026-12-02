@@ -28,6 +28,15 @@ class ExpensesScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Gastos'),
+          actions: [
+            if (permissions?.canManageRecurring ?? false)
+              IconButton(
+                icon: const Icon(Icons.event_repeat),
+                tooltip: 'Gastos recurrentes',
+                onPressed: () =>
+                    context.push('/flats/$flatId/expenses/recurring'),
+              ),
+          ],
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Gastos'),

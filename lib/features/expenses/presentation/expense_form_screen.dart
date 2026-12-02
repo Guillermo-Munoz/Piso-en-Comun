@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/date_field.dart';
@@ -15,6 +14,7 @@ import '../domain/expense.dart';
 import '../domain/split_editor.dart';
 import 'expense_labels.dart';
 import 'expenses_providers.dart';
+import 'split_remaining_text.dart';
 
 /// Creates an expense, or edits it when [expenseId] is given.
 class ExpenseFormScreen extends ConsumerWidget {
@@ -346,7 +346,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                 ),
               ),
             if (_split.remainingCents case final remaining?)
-              _RemainingText(remainingCents: remaining),
+              SplitRemainingText(remainingCents: remaining),
           ],
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
@@ -357,32 +357,6 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _RemainingText extends StatelessWidget {
-  const _RemainingText({required this.remainingCents});
-
-  final int remainingCents;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final (text, color) = switch (remainingCents) {
-      0 => ('El reparto cuadra con el total.', GlowColors.of(context).credit),
-      > 0 => (
-        'Faltan ${formatCents(remainingCents)} por repartir.',
-        colors.error,
-      ),
-      _ => (
-        'Sobran ${formatCents(-remainingCents)}: el reparto supera el total.',
-        colors.error,
-      ),
-    };
-    return Semantics(
-      liveRegion: true,
-      child: Text(text, style: TextStyle(color: color)),
     );
   }
 }

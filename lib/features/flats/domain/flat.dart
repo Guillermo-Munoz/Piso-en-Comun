@@ -119,6 +119,9 @@ class FlatPermissions {
   bool get canChangeRoles => _isOwner && !archived;
   bool get canArchive => _isOwner;
 
+  /// Monthly expense templates and their generation: owner, active flat.
+  bool get canManageRecurring => _isOwner && !archived;
+
   bool get canCreateContent => role != FlatRole.reader && !archived;
 
   /// Activities, expenses and documents: the owner edits any of them, an
