@@ -24,13 +24,14 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 ## Funcionalidades
 
 - **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior. Desde el perfil se puede eliminar la cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)).
-- **Mis pisos:** pisos o periodos ordenados por fecha de inicio, los archivados en una sección propia, y tarjetas con nombre, dirección, fechas y rol.
+- **Mis pisos:** pisos o periodos ordenados por fecha de inicio, los archivados en una sección propia, y tarjetas con la foto de portada, nombre, dirección, fechas y rol.
 - **Pisos:** creación, edición, archivado y reactivación, que solo puede hacer el propietario.
 - **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles.
 - **Agenda:** actividades agrupadas por día y hora, con filtro por categoría y día. Se actualiza en vivo entre dispositivos y se vuelve a leer al reconectar o al volver a la app.
 - **Gastos:** reparto a partes iguales (los céntimos sobrantes van en orden de selección) o por importes, filtros por categoría y por pagador, y resumen con «Debe recibir», «Debe aportar» y «Al día».
 - **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €.
 - **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
+- **Portada y averías:** el propietario pone una foto de portada a cada piso, y los miembros avisan de averías con una foto opcional, las marcan como arregladas y programan la visita del técnico (ver [Fotos](#fotos-portada-del-piso-y-averías)).
 
 ## Puesta en marcha
 
@@ -97,8 +98,8 @@ El correo integrado de Supabase está pensado para pruebas y envía muy pocos me
 ## Pruebas
 
 ```bash
-flutter test                                # 196 pruebas de Dart y de widgets
-npx supabase test db --remote               # 141 comprobaciones pgTAP contra el proyecto vinculado
+flutter test                                # 280 pruebas de Dart y de widgets
+npx supabase test db --remote               # 253 comprobaciones pgTAP contra el proyecto vinculado
 dart run tool/check_concurrent_accept.dart  # criterio 3 contra la nube (requiere los datos de demostración)
 ```
 
@@ -264,6 +265,7 @@ La versión release incluye el permiso `INTERNET` en el manifest principal (las 
    El archivo queda en `build/app/outputs/bundle/release/app-release.aab`.
 5. En Play Console, activar Play App Signing al crear la app y subir el `.aab`. El icono de la ficha (512×512, PNG de 32 bits) está en `store/play_icon_512.png`; la fuente en alta resolución es `icono.png` (1024×1024).
 6. Publicar `docs/legal/` en una web pública y dar en Play Console sus dos direcciones: `privacidad.html` (política de privacidad) y `eliminar-cuenta.html` (solicitud de eliminación de la cuenta).
+7. Las imágenes de la ficha están en `store/`: el gráfico destacado (`feature_graphic.png`, 1024×500) y ocho capturas de teléfono en 9:16 (`store/screenshots/`, con los pasos para regenerarlas y los créditos de las fotos).
 
 ## Decisiones y limitaciones conocidas
 
