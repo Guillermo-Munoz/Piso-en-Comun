@@ -29,6 +29,7 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 - **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles.
 - **Agenda:** actividades agrupadas por día y hora, con filtro por categoría y día. Se actualiza en vivo entre dispositivos y se vuelve a leer al reconectar o al volver a la app.
 - **Gastos:** reparto a partes iguales (los céntimos sobrantes van en orden de selección) o por importes, filtros por categoría y por pagador, y resumen con «Debe recibir», «Debe aportar» y «Al día».
+- **Gastos recurrentes (ampliación):** el propietario guarda plantillas mensuales (alquiler, internet, etc.) con importe, pagador, reparto y día del mes. En «Generar gastos del mes» revisa cada gasto antes de crearlo, puede desmarcar plantillas y ajustar el importe de ese mes sin cambiar la plantilla. Con reparto personalizado, al ajustar el importe se edita también la parte de cada persona, y solo deja generar cuando la suma coincide. Si dos peticiones generan el mismo mes a la vez, se crea un solo gasto por plantilla. Los gastos generados son gastos normales: aparecen en la lista, en el resumen y en el cierre del periodo.
 - **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €.
 - **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
 - **Portada y averías:** el propietario pone una foto de portada a cada piso, y los miembros avisan de averías con una foto opcional, las marcan como arregladas y programan la visita del técnico (ver [Fotos](#fotos-portada-del-piso-y-averías)).
@@ -98,10 +99,13 @@ El correo integrado de Supabase está pensado para pruebas y envía muy pocos me
 ## Pruebas
 
 ```bash
-flutter test                                # 280 pruebas de Dart y de widgets
-npx supabase test db --remote               # 253 comprobaciones pgTAP contra el proyecto vinculado
-dart run tool/check_concurrent_accept.dart  # criterio 3 contra la nube (requiere los datos de demostración)
+flutter test                                  # 306 pruebas de Dart y de widgets
+npx supabase test db --remote                 # 289 comprobaciones pgTAP contra el proyecto vinculado
+dart run tool/check_concurrent_accept.dart    # criterio 3 contra la nube (requiere los datos de demostración)
+dart run tool/check_concurrent_generate.dart  # gastos recurrentes: dos generaciones simultáneas del mismo mes
 ```
+
+Los dos scripts de `tool/` leen la URL y la clave publicable de `env/dev.json`, o de las variables de entorno `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` si están definidas. `check_concurrent_generate.dart` crea una plantilla temporal en el piso de demostración, genera un mes lejano (2030-01) desde dos sesiones a la vez y lo borra todo al terminar.
 
 Las pruebas pgTAP se ejecutan dentro de una transacción que se deshace al terminar, así que no dejan datos. Con la CLI, `test db --remote` pide confirmación.
 
@@ -118,6 +122,8 @@ Las pruebas pgTAP se ejecutan dentro de una transacción que se deshace al termi
 | 10. Una cuenta ajena no descarga un archivo aunque conozca la ruta | `060_documents_test.sql` |
 | 11. Piso archivado con un formulario abierto → mensaje y agenda intacta | `040_activities_test.sql` y `activity_form_screen_test.dart` |
 | Ampliación: cierre del periodo, con transferencias que dejan los saldos a cero al céntimo | `test/features/expenses/domain/settlement_test.dart` y `closing_screen_test.dart` |
+| Ampliación: dos solicitudes simultáneas para generar el mismo mes producen un solo gasto por plantilla | `055_recurring_expenses_test.sql` (repetición) y `tool/check_concurrent_generate.dart` (concurrencia real) |
+| Ampliación: ajustar la factura de diciembre conserva el importe configurado para enero | `055_recurring_expenses_test.sql`, `month_plan_test.dart` y `recurring_screens_test.dart` |
 
 `test/app/responsive_forms_test.dart` abre los formularios principales en un móvil de 320×568 con el teclado abierto y en una tablet.
 
@@ -155,6 +161,10 @@ erDiagram
   expenses ||--|{ expense_splits : "se reparte en"
   flat_members ||--o{ expenses : "paga (flat_id, paid_by)"
   flat_members ||--o{ expense_splits : "participa (flat_id, user_id)"
+  flats ||--o{ expense_templates : tiene
+  expense_templates ||--|{ expense_template_splits : "se reparte en"
+  expense_templates ||--o{ expense_template_runs : "se generó en"
+  expense_template_runs |o--|| expenses : "creó"
 
   profiles { uuid id PK "= auth.users.id" text display_name timestamptz deleted_at }
   flats { uuid id PK text title text address date start_date date end_date timestamptz archived_at text cover_path }
@@ -165,6 +175,9 @@ erDiagram
   expense_splits { uuid expense_id PK uuid user_id PK uuid flat_id integer amount_cents smallint position }
   flat_documents { uuid id PK uuid flat_id uuid created_by text title text storage_path text mime_type bigint size_bytes }
   flat_issues { uuid id PK uuid flat_id uuid created_by text title text description text photo_path text status timestamptz fixed_at uuid fixed_by }
+  expense_templates { uuid id PK uuid flat_id uuid paid_by text title integer amount_cents expense_category category split_mode split_mode smallint day_of_month }
+  expense_template_splits { uuid template_id PK uuid user_id PK uuid flat_id integer amount_cents smallint position }
+  expense_template_runs { uuid template_id PK date month PK uuid flat_id uuid expense_id }
 ```
 
 Restricciones principales:
@@ -175,6 +188,7 @@ Restricciones principales:
 - **Agenda:** una actividad es de un solo día y su hora de fin es posterior a la de inicio. Un trigger la mantiene dentro del periodo del piso, y otro rechaza cambiar las fechas del piso si quedan actividades fuera.
 - **Invitaciones:** solo se guarda el hash SHA-256 del código. Hay una sola invitación abierta por correo y piso: una nueva sustituye a la anterior.
 - **Documentos:** la ruta del archivo es siempre `<flat_id>/<id>`, y el tipo y el tamaño se toman de Storage.
+- **Gastos recurrentes:** una plantilla cumple las mismas reglas que un gasto (pagador y participantes miembros, sin repetidos, suma exacta comprobada también por un trigger diferido) y un día del mes entre 1 y 28, que existe en todos los meses. `expense_template_runs` tiene como clave `(template_id, month)`: una plantilla genera como mucho un gasto por mes. Borrar el gasto generado borra su fila y libera ese mes.
 
 ### Eliminar la cuenta
 
@@ -197,6 +211,7 @@ El perfil se conserva sin datos personales porque los gastos, los repartos, las 
 | Crear actividades, gastos y documentos | Sí | Sí | |
 | Editar o eliminar actividades, gastos y documentos | Cualquiera | Los suyos | |
 | Editar los datos del piso, invitar, cambiar roles y archivar | Sí | | |
+| Gestionar plantillas de gastos recurrentes y generar los gastos del mes | Sí | | |
 
 Las reglas viven en la base de datos y Flutter solo las refleja:
 
@@ -216,6 +231,8 @@ Cada operación que toca varios registros es una función de PostgreSQL y, por t
 | `accept_invitation` | Registra la membresía y el uso de la invitación a la vez. Bloquea la invitación (`FOR UPDATE`) para que dos dispositivos simultáneos produzcan una sola membresía, y repetirla devuelve la existente. Antes de mirar el estado de la invitación comprueba la cuenta, así que una cuenta ajena no averigua nada. Exige el correo confirmado. |
 | `save_expense` | El gasto y su reparto se guardan juntos. Valida el importe, la pertenencia del pagador y los participantes, que nadie esté repetido y que la suma sea exacta; si algo falla, no queda nada. Un trigger diferido vuelve a comprobar la suma al confirmar la transacción. |
 | `register_document` | La entrada solo se crea si el archivo ya está en Storage. |
+| `save_expense_template` | La plantilla y su reparto se guardan juntos, con las mismas validaciones que `save_expense`. Solo el propietario de un piso activo. |
+| `generate_month_expenses` | Crea los gastos del mes revisado (importe y reparto de ese mes; la plantilla no cambia). Toma un bloqueo consultivo por piso y mes, así que dos peticiones simultáneas se ejecutan una detrás de otra: la segunda ve el mes ya generado y devuelve el gasto existente con `created = false`. Todo o nada: si un gasto no es válido, no se crea ninguno. |
 
 El reparto a partes iguales lo calcula Dart, en la vista previa del formulario, y el servidor no reparte: solo valida. Los saldos también se calculan en Dart (`lib/features/expenses/domain/balance.dart`), con enteros, y siempre suman cero.
 
