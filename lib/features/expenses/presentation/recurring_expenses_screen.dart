@@ -121,37 +121,42 @@ class _RecurringExpensesScreenState
                           label: const Text('Generar gastos del mes'),
                         ),
                       ),
-                    for (final template in list)
-                      Card(
-                        child: ListTile(
-                          leading: Icon(
-                            expenseCategoryIcon(template.category),
-                            semanticLabel: expenseCategoryLabel(
-                              template.category,
+                    for (final (index, template) in list.indexed)
+                      Entrance(
+                        key: ValueKey(template.id),
+                        index: index,
+                        child: Card(
+                          child: ListTile(
+                            leading: Icon(
+                              expenseCategoryIcon(template.category),
+                              semanticLabel: expenseCategoryLabel(
+                                template.category,
+                              ),
                             ),
+                            title: Text(template.title),
+                            subtitle: Text(
+                              'Día ${template.dayOfMonth} de cada mes · Paga '
+                              '${names[template.paidBy] ?? '…'}',
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(formatCents(template.amountCents)),
+                                if (canManage)
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline),
+                                    tooltip: 'Eliminar plantilla',
+                                    onPressed: _deleting
+                                        ? null
+                                        : () => _delete(template),
+                                  ),
+                              ],
+                            ),
+                            onTap: canManage
+                                ? () =>
+                                      context.push('$_base/${template.id}/edit')
+                                : null,
                           ),
-                          title: Text(template.title),
-                          subtitle: Text(
-                            'Día ${template.dayOfMonth} de cada mes · Paga '
-                            '${names[template.paidBy] ?? '…'}',
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(formatCents(template.amountCents)),
-                              if (canManage)
-                                IconButton(
-                                  icon: const Icon(Icons.delete_outline),
-                                  tooltip: 'Eliminar plantilla',
-                                  onPressed: _deleting
-                                      ? null
-                                      : () => _delete(template),
-                                ),
-                            ],
-                          ),
-                          onTap: canManage
-                              ? () => context.push('$_base/${template.id}/edit')
-                              : null,
                         ),
                       ),
                   ],

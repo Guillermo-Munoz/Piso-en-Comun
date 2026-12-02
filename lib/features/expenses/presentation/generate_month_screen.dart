@@ -6,6 +6,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/submit_button.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/expense.dart';
@@ -174,13 +175,18 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
           const Text('Aún no hay gastos recurrentes.')
         else
           for (final (index, item) in items.indexed)
-            _ItemCard(
+            // Keyed by month: another month's cards start from the templates
+            // again and come in like a new list.
+            Entrance(
               key: ValueKey('${toDbDate(_month)}-${item.template.id}'),
-              item: item,
-              month: _month,
-              names: names,
-              enabled: !_generating,
-              onChanged: (updated) => _update(index, updated),
+              index: index,
+              child: _ItemCard(
+                item: item,
+                month: _month,
+                names: names,
+                enabled: !_generating,
+                onChanged: (updated) => _update(index, updated),
+              ),
             ),
         if (_error != null) FormErrorText(_error!),
         SubmitButton(
@@ -195,7 +201,6 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
 
 class _ItemCard extends StatelessWidget {
   const _ItemCard({
-    super.key,
     required this.item,
     required this.month,
     required this.names,

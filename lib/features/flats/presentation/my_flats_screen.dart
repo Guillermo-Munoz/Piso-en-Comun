@@ -166,9 +166,10 @@ class _FlatCardState extends ConsumerState<FlatCard> {
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                 child: Stack(
                   children: [
-                    Opacity(
+                    FlatCoverImage(
+                      flat: flat.flat,
+                      hero: true,
                       opacity: archived ? 0.45 : 1,
-                      child: FlatCoverImage(flat: flat.flat),
                     ),
                     if (canChangePhoto)
                       Positioned(top: 8, right: 8, child: photoButton),

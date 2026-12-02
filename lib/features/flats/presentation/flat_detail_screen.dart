@@ -231,7 +231,7 @@ class _FlatHeader extends StatelessWidget {
         // The flat's photo, stuck on the door above its name.
         if (flat.coverPath != null) ...[
           const SizedBox(height: 8),
-          FlatCoverImage(flat: flat),
+          FlatCoverImage(flat: flat, hero: true),
           const SizedBox(height: 16),
         ],
         Text(flat.title, style: textTheme.displaySmall),
