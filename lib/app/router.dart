@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -78,112 +78,152 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/welcome',
-        builder: (context, state) => const WelcomeScreen(),
+        pageBuilder: (context, state) => _page(state, const WelcomeScreen()),
       ),
       GoRoute(
         path: '/login',
-        builder: (context, state) => LoginScreen(
-          sessionExpired: state.uri.queryParameters['expired'] == '1',
+        pageBuilder: (context, state) => _page(
+          state,
+          LoginScreen(
+            sessionExpired: state.uri.queryParameters['expired'] == '1',
+          ),
         ),
       ),
       GoRoute(
         path: '/register',
-        builder: (context, state) => const RegisterScreen(),
+        pageBuilder: (context, state) => _page(state, const RegisterScreen()),
       ),
       GoRoute(
         path: '/forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
+        pageBuilder: (context, state) =>
+            _page(state, const ForgotPasswordScreen()),
       ),
       GoRoute(
         path: '/flats',
-        builder: (context, state) => const MyFlatsScreen(),
+        pageBuilder: (context, state) => _page(state, const MyFlatsScreen()),
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) => const FlatFormScreen(),
+            pageBuilder: (context, state) =>
+                _page(state, const FlatFormScreen()),
           ),
           GoRoute(
             path: ':flatId',
-            builder: (context, state) =>
-                FlatDetailScreen(flatId: state.pathParameters['flatId']!),
+            pageBuilder: (context, state) => _page(
+              state,
+              FlatDetailScreen(flatId: state.pathParameters['flatId']!),
+            ),
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) =>
-                    FlatFormScreen(flatId: state.pathParameters['flatId']),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  FlatFormScreen(flatId: state.pathParameters['flatId']),
+                ),
               ),
               GoRoute(
                 path: 'agenda',
-                builder: (context, state) =>
-                    AgendaScreen(flatId: state.pathParameters['flatId']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  AgendaScreen(flatId: state.pathParameters['flatId']!),
+                ),
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) => newActivityScreen(
-                      state.pathParameters['flatId']!,
-                      state.uri.queryParameters,
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      newActivityScreen(
+                        state.pathParameters['flatId']!,
+                        state.uri.queryParameters,
+                      ),
                     ),
                   ),
                   GoRoute(
                     path: ':activityId/edit',
-                    builder: (context, state) => ActivityFormScreen(
-                      flatId: state.pathParameters['flatId']!,
-                      activityId: state.pathParameters['activityId'],
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      ActivityFormScreen(
+                        flatId: state.pathParameters['flatId']!,
+                        activityId: state.pathParameters['activityId'],
+                      ),
                     ),
                   ),
                 ],
               ),
               GoRoute(
                 path: 'expenses',
-                builder: (context, state) =>
-                    ExpensesScreen(flatId: state.pathParameters['flatId']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  ExpensesScreen(flatId: state.pathParameters['flatId']!),
+                ),
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) => ExpenseFormScreen(
-                      flatId: state.pathParameters['flatId']!,
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      ExpenseFormScreen(
+                        flatId: state.pathParameters['flatId']!,
+                      ),
                     ),
                   ),
                   // Before ':expenseId', which would otherwise capture it.
                   GoRoute(
                     path: 'recurring',
-                    builder: (context, state) => RecurringExpensesScreen(
-                      flatId: state.pathParameters['flatId']!,
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      RecurringExpensesScreen(
+                        flatId: state.pathParameters['flatId']!,
+                      ),
                     ),
                     routes: [
                       GoRoute(
                         path: 'new',
-                        builder: (context, state) => TemplateFormScreen(
-                          flatId: state.pathParameters['flatId']!,
+                        pageBuilder: (context, state) => _page(
+                          state,
+                          TemplateFormScreen(
+                            flatId: state.pathParameters['flatId']!,
+                          ),
                         ),
                       ),
                       GoRoute(
                         path: 'generate',
-                        builder: (context, state) => GenerateMonthScreen(
-                          flatId: state.pathParameters['flatId']!,
+                        pageBuilder: (context, state) => _page(
+                          state,
+                          GenerateMonthScreen(
+                            flatId: state.pathParameters['flatId']!,
+                          ),
                         ),
                       ),
                       GoRoute(
                         path: ':templateId/edit',
-                        builder: (context, state) => TemplateFormScreen(
-                          flatId: state.pathParameters['flatId']!,
-                          templateId: state.pathParameters['templateId'],
+                        pageBuilder: (context, state) => _page(
+                          state,
+                          TemplateFormScreen(
+                            flatId: state.pathParameters['flatId']!,
+                            templateId: state.pathParameters['templateId'],
+                          ),
                         ),
                       ),
                     ],
                   ),
                   GoRoute(
                     path: ':expenseId',
-                    builder: (context, state) => ExpenseDetailScreen(
-                      flatId: state.pathParameters['flatId']!,
-                      expenseId: state.pathParameters['expenseId']!,
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      ExpenseDetailScreen(
+                        flatId: state.pathParameters['flatId']!,
+                        expenseId: state.pathParameters['expenseId']!,
+                      ),
                     ),
                     routes: [
                       GoRoute(
                         path: 'edit',
-                        builder: (context, state) => ExpenseFormScreen(
-                          flatId: state.pathParameters['flatId']!,
-                          expenseId: state.pathParameters['expenseId'],
+                        pageBuilder: (context, state) => _page(
+                          state,
+                          ExpenseFormScreen(
+                            flatId: state.pathParameters['flatId']!,
+                            expenseId: state.pathParameters['expenseId'],
+                          ),
                         ),
                       ),
                     ],
@@ -192,51 +232,68 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: 'documents',
-                builder: (context, state) =>
-                    DocumentsScreen(flatId: state.pathParameters['flatId']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  DocumentsScreen(flatId: state.pathParameters['flatId']!),
+                ),
                 routes: [
                   GoRoute(
                     path: 'upload',
-                    builder: (context, state) => UploadDocumentScreen(
-                      flatId: state.pathParameters['flatId']!,
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      UploadDocumentScreen(
+                        flatId: state.pathParameters['flatId']!,
+                      ),
                     ),
                   ),
                 ],
               ),
               GoRoute(
                 path: 'issues',
-                builder: (context, state) =>
-                    IssuesScreen(flatId: state.pathParameters['flatId']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  IssuesScreen(flatId: state.pathParameters['flatId']!),
+                ),
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) => IssueFormScreen(
-                      flatId: state.pathParameters['flatId']!,
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      IssueFormScreen(flatId: state.pathParameters['flatId']!),
                     ),
                   ),
                   GoRoute(
                     path: ':issueId',
-                    builder: (context, state) => IssueDetailScreen(
-                      flatId: state.pathParameters['flatId']!,
-                      issueId: state.pathParameters['issueId']!,
+                    pageBuilder: (context, state) => _page(
+                      state,
+                      IssueDetailScreen(
+                        flatId: state.pathParameters['flatId']!,
+                        issueId: state.pathParameters['issueId']!,
+                      ),
                     ),
                   ),
                 ],
               ),
               GoRoute(
                 path: 'closing',
-                builder: (context, state) =>
-                    ClosingScreen(flatId: state.pathParameters['flatId']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  ClosingScreen(flatId: state.pathParameters['flatId']!),
+                ),
               ),
               GoRoute(
                 path: 'invite',
-                builder: (context, state) =>
-                    InviteScreen(flatId: state.pathParameters['flatId']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  InviteScreen(flatId: state.pathParameters['flatId']!),
+                ),
               ),
               GoRoute(
                 path: 'members',
-                builder: (context, state) =>
-                    MembersScreen(flatId: state.pathParameters['flatId']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  MembersScreen(flatId: state.pathParameters['flatId']!),
+                ),
               ),
             ],
           ),
@@ -244,11 +301,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/join',
-        builder: (context, state) => const JoinFlatScreen(),
+        pageBuilder: (context, state) => _page(state, const JoinFlatScreen()),
       ),
       GoRoute(
         path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+        pageBuilder: (context, state) => _page(state, const ProfileScreen()),
       ),
     ],
   );
@@ -259,3 +316,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Every screen is a MaterialPage, so the theme's page transitions run and
+/// Hero widgets (the flat's cover photo) fly between screens. Left to itself,
+/// go_router does not detect this MaterialApp and builds pages with no
+/// transition at all.
+Page<void> _page(GoRouterState state, Widget child) =>
+    MaterialPage<void>(key: state.pageKey, child: child);
