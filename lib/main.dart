@@ -6,10 +6,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'app/appearance.dart';
+import 'app/splash.dart';
 import 'core/config/env.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Decoded while the native splash is still up, so the launch splash draws
+  // the same icon from its first frame.
+  final splashIcon = precacheSplashIcon();
 
   final env = Env.fromEnvironment();
   await initializeDateFormatting('es_ES');
@@ -19,11 +23,12 @@ Future<void> main() async {
   );
 
   final prefs = await SharedPreferences.getInstance();
+  await splashIcon;
 
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: const PisoEnComunApp(),
+      child: const PisoEnComunApp(showSplash: true),
     ),
   );
 }

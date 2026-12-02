@@ -5,10 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/widgets/glow.dart';
 import 'appearance.dart';
 import 'router.dart';
+import 'splash.dart';
 import 'theme.dart';
 
 class PisoEnComunApp extends ConsumerWidget {
-  const PisoEnComunApp({super.key});
+  const PisoEnComunApp({super.key, this.showSplash = false});
+
+  /// Plays the launch splash over the app as it opens. Only `main` sets it,
+  /// so only a cold start shows it.
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +26,11 @@ class PisoEnComunApp extends ConsumerWidget {
       locale: const Locale('es', 'ES'),
       supportedLocales: const [Locale('es', 'ES')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: glowAppBuilder,
+      // The splash plays above everything while the app opens underneath.
+      builder: (context, child) => LaunchSplash(
+        enabled: showSplash,
+        child: glowAppBuilder(context, child),
+      ),
       routerConfig: ref.watch(routerProvider),
     );
   }
