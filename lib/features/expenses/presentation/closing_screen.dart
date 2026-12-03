@@ -12,6 +12,7 @@ import '../../profile/presentation/member_avatar.dart';
 import '../../subscription/presentation/extras_gate.dart';
 import '../domain/balance.dart';
 import '../domain/settlement.dart';
+import 'closing_report.dart';
 import 'expense_labels.dart';
 import 'expenses_providers.dart';
 
@@ -103,6 +104,17 @@ class _Closing extends ConsumerWidget {
                   style: textTheme.bodyMedium,
                 ),
               ),
+            const SizedBox(height: 16),
+            Center(
+              child: _SharePdfButton(
+                report: () => ClosingReport.from(
+                  flat: flat,
+                  summary: summary,
+                  names: names,
+                  expenseCount: expenseCount ?? 0,
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
             Text('Saldos finales', style: textTheme.titleLarge),
             const SizedBox(height: 8),
@@ -164,4 +176,51 @@ class _Closing extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Builds the closing's PDF and hands it to the share sheet. The report is
+/// built on tap, so it always matches what the screen shows.
+class _SharePdfButton extends ConsumerStatefulWidget {
+  const _SharePdfButton({required this.report});
+
+  final ClosingReport Function() report;
+
+  @override
+  ConsumerState<_SharePdfButton> createState() => _SharePdfButtonState();
+}
+
+class _SharePdfButtonState extends ConsumerState<_SharePdfButton> {
+  bool _sharing = false;
+
+  Future<void> _share() async {
+    setState(() => _sharing = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final sharer = ref.read(closingPdfSharerProvider);
+    try {
+      final report = widget.report();
+      await sharer.share(await buildClosingPdf(report), report.fileName);
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se ha podido compartir el PDF. Vuelve a intentarlo.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FilledButton.tonalIcon(
+    onPressed: _sharing ? null : _share,
+    icon: _sharing
+        ? const SizedBox.square(
+            dimension: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Icon(Icons.picture_as_pdf_outlined),
+    label: const Text('Compartir en PDF'),
+  );
 }

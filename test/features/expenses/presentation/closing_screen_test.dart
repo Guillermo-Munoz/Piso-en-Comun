@@ -8,6 +8,7 @@ import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/documents/presentation/documents_providers.dart';
 import 'package:piso_en_comun/features/expenses/domain/expense.dart';
 import 'package:piso_en_comun/features/expenses/domain/split.dart';
+import 'package:piso_en_comun/features/expenses/presentation/closing_report.dart';
 import 'package:piso_en_comun/features/expenses/presentation/closing_screen.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expenses_providers.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
@@ -65,6 +66,7 @@ Future<void> _pump(
   List<Expense>? expenses,
   FakeSubscriptionRepository? subscriptions,
   RecordingUrlOpener? opener,
+  ClosingPdfSharer? sharer,
 }) async {
   // Tall enough for the whole summary, so the lazy list builds every row.
   tester.view.physicalSize = const Size(800, 2400);
@@ -93,11 +95,28 @@ Future<void> _pump(
           subscriptions ?? FakeSubscriptionRepository(trialing),
         ),
         urlOpenerProvider.overrideWithValue(opener ?? RecordingUrlOpener()),
+        closingPdfSharerProvider.overrideWithValue(
+          sharer ?? RecordingPdfSharer(),
+        ),
       ],
       child: const MaterialApp(home: ClosingScreen(flatId: 'flat-1')),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Records the PDFs the app asks to share, or fails with [error].
+class RecordingPdfSharer implements ClosingPdfSharer {
+  RecordingPdfSharer({this.error});
+
+  final Object? error;
+  final shared = <(String fileName, List<int> bytes)>[];
+
+  @override
+  Future<void> share(List<int> bytes, String fileName) async {
+    if (error case final error?) throw error;
+    shared.add((fileName, bytes));
+  }
 }
 
 void main() {
@@ -124,6 +143,58 @@ void main() {
       find.text('Los saldos suman 0,00$_eur: el balance cuadra al céntimo.'),
       findsOneWidget,
     );
+  });
+
+  group('share as PDF', () {
+    testWidgets('the closing is shared as a PDF named after the flat', (
+      tester,
+    ) async {
+      final sharer = RecordingPdfSharer();
+      await _pump(tester, archived: true, sharer: sharer);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Compartir en PDF'));
+        // Building the PDF reads the fonts: real async work.
+        for (var i = 0; i < 50 && sharer.shared.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+      });
+      await tester.pumpAndSettle();
+
+      expect(sharer.shared, hasLength(1));
+      final (fileName, bytes) = sharer.shared.single;
+      expect(fileName, 'cierre-piso-lavapies.pdf');
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    });
+
+    testWidgets('a failed share tells the user', (tester) async {
+      await _pump(
+        tester,
+        archived: true,
+        sharer: RecordingPdfSharer(error: StateError('no app to share')),
+      );
+
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Compartir en PDF'));
+        await Future<void>.delayed(const Duration(seconds: 2));
+      });
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No se ha podido compartir el PDF. Vuelve a intentarlo.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a locked closing offers no PDF', (tester) async {
+      await _pump(
+        tester,
+        archived: true,
+        subscriptions: FakeSubscriptionRepository(),
+      );
+
+      expect(find.text('Compartir en PDF'), findsNothing);
+    });
   });
 
   testWidgets('a flat with everyone settled needs no transfers', (
