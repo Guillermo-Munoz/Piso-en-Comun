@@ -127,17 +127,34 @@ class ExpenseStatsView extends ConsumerWidget {
 
 /// Monthly totals as vertical bars of one hue; the amount shows on touch
 /// and in the semantics label, so it is never colour or shape alone.
-class _MonthChart extends StatelessWidget {
+class _MonthChart extends StatefulWidget {
   const _MonthChart({required this.months});
 
   final List<MonthTotal> months;
 
   @override
+  State<_MonthChart> createState() => _MonthChartState();
+}
+
+class _MonthChartState extends State<_MonthChart> {
+  /// The bar whose amount is showing. A tap keeps it until the next tap,
+  /// instead of hiding it as soon as the finger lifts.
+  int? _selected;
+
+  void _onTouch(FlTouchEvent event, BarTouchResponse? response) {
+    if (event is! FlTapUpEvent) return;
+    final index = response?.spot?.touchedBarGroupIndex;
+    setState(() => _selected = index == _selected ? null : index);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final months = widget.months;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final largest = months.fold<int>(0, (m, e) => e.cents > m ? e.cents : m);
-    final top = largest / 100 * 1.15;
+    // Headroom above the tallest bar, so its amount fits inside the chart.
+    final top = largest / 100 * 1.35;
     // Fewer, wider bars for a short period; thin ones for a whole year.
     final barWidth = months.length <= 4 ? 28.0 : 14.0;
 
@@ -196,7 +213,10 @@ class _MonthChart extends StatelessWidget {
                 ),
               ),
               barTouchData: BarTouchData(
+                handleBuiltInTouches: false,
+                touchCallback: _onTouch,
                 touchTooltipData: BarTouchTooltipData(
+                  fitInsideVertically: true,
                   getTooltipColor: (_) => colors.inverseSurface,
                   getTooltipItem: (group, _, rod, _) => BarTooltipItem(
                     formatCents(months[group.x].cents),
@@ -208,6 +228,9 @@ class _MonthChart extends StatelessWidget {
                 for (final (index, month) in months.indexed)
                   BarChartGroupData(
                     x: index,
+                    showingTooltipIndicators: index == _selected
+                        ? const [0]
+                        : const [],
                     barRods: [
                       BarChartRodData(
                         toY: month.cents / 100,

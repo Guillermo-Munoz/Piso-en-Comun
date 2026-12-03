@@ -40,11 +40,15 @@ class ExpensesScreen extends ConsumerWidget {
                     context.push('/flats/$flatId/expenses/recurring'),
               ),
           ],
-          bottom: const TabBar(
+          // Three tabs share the width: with a large system font the
+          // labels shrink a little instead of being cut off.
+          bottom: TabBar(
+            labelPadding: const EdgeInsets.symmetric(horizontal: 8),
             tabs: [
-              Tab(text: 'Gastos'),
-              Tab(text: 'Resumen'),
-              Tab(text: 'Estadísticas'),
+              for (final label in const ['Gastos', 'Resumen', 'Estadísticas'])
+                Tab(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+                ),
             ],
           ),
         ),
