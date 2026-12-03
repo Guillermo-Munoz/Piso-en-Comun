@@ -6,6 +6,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/presentation/flats_providers.dart';
@@ -78,7 +79,7 @@ class DocumentsScreen extends ConsumerWidget {
     final memberColors = GlowColors.of(context).memberColorsFor(members);
     final userId = ref.watch(currentUserProvider)?.id ?? '';
 
-    return Scaffold(
+    final screen = Scaffold(
       appBar: AppBar(title: const Text('Documentos')),
       floatingActionButton: permissions?.canCreateContent ?? false
           ? GlowButton(
@@ -153,6 +154,12 @@ class DocumentsScreen extends ConsumerWidget {
                 ),
         ),
       ),
+    );
+    return ConnectionRecovery(
+      provider: documentsProvider(flatId),
+      onReload: () => _reload(ref),
+      recoveredMessage: 'Conexión recuperada: documentos actualizados.',
+      child: screen,
     );
   }
 }

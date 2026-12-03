@@ -6,6 +6,7 @@ import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
@@ -23,7 +24,7 @@ class ExpensesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final permissions = ref.watch(flatProvider(flatId)).value?.permissions;
-    return DefaultTabController(
+    final screen = DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
@@ -58,6 +59,14 @@ class ExpensesScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+    // One recovery for the whole screen: the balance tab is computed from
+    // the same expenses, so it reloads and recovers with them.
+    return ConnectionRecovery(
+      provider: expensesProvider(flatId),
+      onReload: () => refreshExpenses(ref, flatId),
+      recoveredMessage: 'Conexión recuperada: gastos actualizados.',
+      child: screen,
     );
   }
 }

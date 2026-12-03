@@ -7,6 +7,7 @@ import '../../../app/appearance_sheet.dart';
 import '../../../app/theme.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
 import '../domain/flat.dart';
 import 'flat_cover.dart';
@@ -41,12 +42,17 @@ class MyFlatsScreen extends ConsumerWidget {
         icon: Icons.add_home_outlined,
         label: 'Nuevo piso',
       ),
-      body: AsyncContent(
-        value: flats,
-        onRetry: () => ref.invalidate(myFlatsProvider),
-        builder: (value) => RefreshIndicator(
-          onRefresh: () => ref.refresh(myFlatsProvider.future),
-          child: _FlatList(flats: value),
+      body: ConnectionRecovery(
+        provider: myFlatsProvider,
+        onReload: () => ref.invalidate(myFlatsProvider),
+        recoveredMessage: 'Conexión recuperada: pisos actualizados.',
+        child: AsyncContent(
+          value: flats,
+          onRetry: () => ref.invalidate(myFlatsProvider),
+          builder: (value) => RefreshIndicator(
+            onRefresh: () => ref.refresh(myFlatsProvider.future),
+            child: _FlatList(flats: value),
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
 import '../../agenda/domain/activity.dart';
 import '../../agenda/presentation/agenda_labels.dart';
@@ -30,7 +31,7 @@ class FlatDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flat = ref.watch(flatProvider(flatId));
-    return switch (flat) {
+    final screen = switch (flat) {
       AsyncValue(value: final MyFlat value) => _FlatDetail(
         myFlat: value,
         refreshError: staleError(flat),
@@ -48,6 +49,12 @@ class FlatDetailScreen extends ConsumerWidget {
         body: const Center(child: CircularProgressIndicator()),
       ),
     };
+    return ConnectionRecovery(
+      provider: flatProvider(flatId),
+      onReload: () => ref.invalidate(flatProvider(flatId)),
+      recoveredMessage: 'Conexión recuperada: piso actualizado.',
+      child: screen,
+    );
   }
 }
 

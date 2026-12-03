@@ -145,7 +145,7 @@ tool/                  comprobación de concurrencia contra la nube
 ```
 
 - **Estado:** Riverpod. Cada provider con datos de una cuenta depende del usuario actual, así que al cambiar de cuenta o cerrar sesión se reconstruye y no queda nada de la anterior.
-- **Pantallas:** todas las que cargan datos distinguen carga, vacío, error (con «Reintentar» o «Volver a iniciar sesión») y datos que no se pudieron actualizar, que siguen visibles con un aviso.
+- **Pantallas:** todas las que cargan datos distinguen carga, vacío, error (con «Reintentar» o «Volver a iniciar sesión») y datos que no se pudieron actualizar, que siguen visibles con un aviso. Además de la agenda, Mis pisos, la portada del piso, los gastos y los documentos reintentan solos tras un error de conexión y avisan con «Conexión recuperada» cuando los datos vuelven a cargar; también se recargan al volver a la app.
 - **Doble envío:** los botones se desactivan mientras envían, y la app genera el identificador de pisos, actividades, gastos y documentos antes de enviarlos. Un reintento repite el mismo identificador y no crea un duplicado.
 
 ## Modelo de datos
