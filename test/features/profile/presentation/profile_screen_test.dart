@@ -180,13 +180,24 @@ void main() {
   });
 
   group('extras', () {
-    testWidgets('without a subscription the extras row has nothing to '
-        'manage', (tester) async {
-      await _pump(tester);
+    testWidgets('without a subscription the extras row starts the trial', (
+      tester,
+    ) async {
+      final subscriptions = FakeSubscriptionRepository();
+      final opener = RecordingUrlOpener();
+      await _pump(tester, subscriptions: subscriptions, opener: opener);
 
       expect(find.text('Extras'), findsOneWidget);
       expect(find.text('Sin suscripción'), findsOneWidget);
       expect(find.text('Gestionar'), findsNothing);
+
+      await tester.ensureVisible(find.text('Probar gratis'));
+      await tester.tap(find.text('Probar gratis'));
+      await tester.pumpAndSettle();
+
+      expect(subscriptions.checkoutCalls, 1);
+      expect(subscriptions.portalCalls, 0);
+      expect(opener.opened, [FakeSubscriptionRepository.checkout]);
     });
 
     testWidgets('a subscriber sees the trial end and opens the portal', (

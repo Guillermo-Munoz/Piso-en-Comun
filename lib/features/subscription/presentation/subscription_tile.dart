@@ -34,13 +34,29 @@ class _SubscriptionTileState extends ConsumerState<SubscriptionTile> {
     super.dispose();
   }
 
-  Future<void> _manage() async {
+  bool _opening = false;
+
+  /// Opens Stripe: the portal for a live subscription, otherwise the same
+  /// Checkout the extras' paywall opens (the trial for a first-time user).
+  Future<void> _open(PaywallAction action) async {
+    if (_opening) return;
+    setState(() => _opening = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final url = await ref.read(subscriptionRepositoryProvider).portalUrl();
+      final repository = ref.read(subscriptionRepositoryProvider);
+      final url = action == PaywallAction.manage
+          ? await repository.portalUrl()
+          : await repository.checkoutUrl();
       await ref.read(urlOpenerProvider).open(url);
+    } on AlreadySubscribed {
+      ref.invalidate(mySubscriptionProvider);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Ya tienes una suscripción.')),
+      );
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
+    } finally {
+      if (mounted) setState(() => _opening = false);
     }
   }
 
@@ -49,14 +65,26 @@ class _SubscriptionTileState extends ConsumerState<SubscriptionTile> {
     final state = ref.watch(mySubscriptionProvider);
     if (state is! AsyncData<Subscription?>) return const SizedBox.shrink();
     final subscription = state.value;
+    // With access the user manages the subscription; without it, the row
+    // offers what the extras' paywall would (start the trial, subscribe
+    // again or fix the card), so the extras can be unlocked from here.
+    final action = subscription != null && subscription.hasAccess
+        ? PaywallAction.manage
+        : paywallFor(subscription).action;
+    final label = switch (action) {
+      PaywallAction.startTrial => 'Probar gratis',
+      PaywallAction.subscribe => 'Suscribirme',
+      PaywallAction.manage => 'Gestionar',
+    };
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.workspace_premium_outlined),
       title: const Text('Extras'),
       subtitle: Text(subscriptionSummary(subscription)),
-      trailing: subscription == null
-          ? null
-          : TextButton(onPressed: _manage, child: const Text('Gestionar')),
+      trailing: TextButton(
+        onPressed: _opening ? null : () => _open(action),
+        child: Text(label),
+      ),
     );
   }
 }
