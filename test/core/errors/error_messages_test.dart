@@ -21,6 +21,15 @@ void main() {
     );
   });
 
+  test('explains a profile photo that did not upload properly', () {
+    expect(
+      userMessageFor(
+        const PostgrestException(message: 'invalid_photo_path', code: '22023'),
+      ),
+      'La foto no se ha subido bien. Vuelve a intentarlo.',
+    );
+  });
+
   test('explains a permission error, from a function or from RLS', () {
     const expected = 'No tienes permiso para hacer este cambio.';
     expect(

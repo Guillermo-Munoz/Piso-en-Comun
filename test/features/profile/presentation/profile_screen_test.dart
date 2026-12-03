@@ -1,24 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:piso_en_comun/core/photos/photo_picker.dart';
+import 'package:piso_en_comun/core/photos/remote_photo.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_failure.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
+import 'package:piso_en_comun/features/profile/domain/profile.dart';
+import 'package:piso_en_comun/features/profile/presentation/member_avatar.dart';
 import 'package:piso_en_comun/features/profile/presentation/profile_providers.dart';
 import 'package:piso_en_comun/features/profile/presentation/profile_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../../../core/fake_photo_picker.dart';
 import '../../auth/fake_auth_repository.dart';
 import '../fake_profile_repository.dart';
 
 const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
 
-Future<FakeAuthRepository> _pump(WidgetTester tester) async {
+Future<FakeAuthRepository> _pump(
+  WidgetTester tester, {
+  FakeProfileRepository? profiles,
+  FakePhotoPicker? picker,
+}) async {
   final auth = FakeAuthRepository(_paula);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
-        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+        profileRepositoryProvider.overrideWithValue(
+          profiles ?? FakeProfileRepository(),
+        ),
+        avatarPhotoPickerProvider.overrideWithValue(
+          picker ?? FakePhotoPicker(),
+        ),
       ],
       child: const MaterialApp(home: ProfileScreen()),
     ),
@@ -27,7 +42,99 @@ Future<FakeAuthRepository> _pump(WidgetTester tester) async {
   return auth;
 }
 
+Future<void> _chooseFromGallery(WidgetTester tester) async {
+  await tester.tap(find.text('Cambiar foto'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Elegir de la galería'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  group('profile photo', () {
+    testWidgets('without a photo the disc shows the initial and only the '
+        'change action', (tester) async {
+      await _pump(tester);
+
+      expect(find.byType(MemberAvatar), findsOneWidget);
+      expect(find.text('P'), findsOneWidget);
+      expect(find.text('Cambiar foto'), findsOneWidget);
+      expect(find.text('Quitar foto'), findsNothing);
+    });
+
+    testWidgets('a photo from the gallery is uploaded '
+        'and shown', (tester) async {
+      final profiles = FakeProfileRepository();
+      final picker = FakePhotoPicker(testPhoto());
+      await _pump(tester, profiles: profiles, picker: picker);
+
+      await _chooseFromGallery(tester);
+
+      expect(picker.sources, [PhotoSource.gallery]);
+      expect(profiles.uploaded, hasLength(1));
+      expect(find.text('Foto cambiada.'), findsOneWidget);
+      expect(find.byType(RemotePhoto), findsOneWidget);
+      expect(find.text('Quitar foto'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('cancelling the picker uploads nothing', (tester) async {
+      final profiles = FakeProfileRepository();
+      await _pump(tester, profiles: profiles, picker: FakePhotoPicker());
+
+      await _chooseFromGallery(tester);
+
+      expect(profiles.uploaded, isEmpty);
+      expect(find.text('Foto cambiada.'), findsNothing);
+    });
+
+    testWidgets('a failed upload explains it and keeps the initial', (
+      tester,
+    ) async {
+      final profiles = FakeProfileRepository()
+        ..setPhotoError = const PostgrestException(
+          message: 'invalid_photo_path',
+          code: '22023',
+        );
+      await _pump(
+        tester,
+        profiles: profiles,
+        picker: FakePhotoPicker(testPhoto()),
+      );
+
+      await _chooseFromGallery(tester);
+
+      expect(
+        find.text('La foto no se ha subido bien. Vuelve a intentarlo.'),
+        findsOneWidget,
+      );
+      expect(find.text('P'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('Quitar foto'), findsNothing);
+    });
+
+    testWidgets('removing the photo brings the initial back', (tester) async {
+      final profiles = FakeProfileRepository();
+      profiles.profiles['paula'] = const Profile(
+        id: 'paula',
+        displayName: 'Paula',
+        avatarPath: 'paula/photo-1',
+      );
+      await _pump(tester, profiles: profiles);
+      expect(find.byType(RemotePhoto), findsOneWidget);
+
+      await tester.tap(find.text('Quitar foto'));
+      await tester.pumpAndSettle();
+
+      expect(profiles.removePhotoCalls, 1);
+      expect(find.text('Foto quitada.'), findsOneWidget);
+      expect(find.text('P'), findsOneWidget);
+      expect(find.text('Quitar foto'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
   testWidgets('saving the name keeps the form on screen', (tester) async {
     await _pump(tester);
 

@@ -63,6 +63,7 @@ class SupabaseFlatsRepository implements FlatsRepository {
       role: FlatRole.parse(row['role'] as String),
       joinedAt: DateTime.parse(row['joined_at'] as String).toLocal(),
       isDeleted: profile['deleted_at'] != null,
+      avatarPath: profile['avatar_path'] as String?,
     );
   }
 
@@ -70,7 +71,10 @@ class SupabaseFlatsRepository implements FlatsRepository {
   Future<List<FlatMember>> fetchMembers(String flatId) async {
     final rows = await _client
         .from('flat_members')
-        .select('user_id, role, joined_at, profiles(display_name, deleted_at)')
+        .select(
+          'user_id, role, joined_at, '
+          'profiles(display_name, deleted_at, avatar_path)',
+        )
         .eq('flat_id', flatId)
         .order('joined_at');
     return rows.map(_memberFromRow).toList();

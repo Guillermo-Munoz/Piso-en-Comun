@@ -19,6 +19,7 @@ import '../../expenses/presentation/expenses_providers.dart';
 import '../../expenses/presentation/expenses_screen.dart';
 import '../domain/flat.dart';
 import '../../issues/presentation/issues_providers.dart';
+import '../../profile/presentation/member_avatar.dart';
 import 'flat_cover.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
@@ -304,9 +305,10 @@ class _MemberOrbs extends ConsumerWidget {
                     width: 60,
                     child: Column(
                       children: [
-                        MemberOrb(
+                        MemberAvatar(
                           color: memberColors[member.userId]!,
                           name: member.displayName,
+                          avatarPath: member.avatarPath,
                           size: 48,
                         ),
                         const SizedBox(height: 6),

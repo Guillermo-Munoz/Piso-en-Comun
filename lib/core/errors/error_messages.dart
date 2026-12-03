@@ -87,6 +87,7 @@ const _messagesByKey = {
       'El archivo no llegó a subirse entero. Vuelve a intentarlo.',
   'document_not_found': 'Este documento ya no existe.',
   'cover_not_found': 'La foto no se ha subido bien. Vuelve a intentarlo.',
+  'invalid_photo_path': 'La foto no se ha subido bien. Vuelve a intentarlo.',
   'not_document_author': 'Solo puedes eliminar los documentos que subiste.',
   'issue_photo_not_found':
       'La foto no llegó a subirse entera. Vuelve a intentarlo.',

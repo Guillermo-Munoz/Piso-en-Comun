@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:piso_en_comun/core/photos/photo_picker.dart';
 import 'package:piso_en_comun/core/photos/photo_source_sheet.dart';
@@ -15,6 +16,19 @@ void main() {
       expect(photoMimeType('image/heic', 'foto.heic'), 'image/jpeg');
       expect(photoMimeType(null, 'scaled_123.jpg'), 'image/jpeg');
     });
+  });
+
+  test('profile photos are scaled smaller than covers', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    final covers =
+        container.read(photoPickerProvider) as ImagePickerPhotoPicker;
+    final avatars =
+        container.read(avatarPhotoPickerProvider) as ImagePickerPhotoPicker;
+
+    expect(covers.maxSide, 1600);
+    expect(avatars.maxSide, 512);
   });
 
   testWidgets('the source sheet returns the option tapped', (tester) async {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,6 +9,8 @@ import '../../documents/data/supabase_documents_repository.dart'
 import '../../flats/data/supabase_flats_repository.dart' show flatCoversBucket;
 import '../../issues/data/supabase_issues_repository.dart'
     show issuePhotosBucket;
+import '../../profile/data/supabase_profile_repository.dart'
+    show profilePhotosBucket;
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_status.dart';
@@ -126,12 +129,35 @@ class SupabaseAuthRepository implements AuthRepository {
         }
       }
     }
+    await _removeProfilePhoto();
     await _client.rpc('delete_my_account');
     // The server already revoked every session with the user; only the
     // local one is left to clear.
     await _client.removeAllChannels();
     await _auth.signOut(scope: SignOutScope.local);
   });
+
+  /// Clears the profile photo and removes its file, right before the account
+  /// goes: afterwards nobody could reach the user's folder. A failure here
+  /// does not stop the deletion; the database also clears the photo of a
+  /// deleted profile, so flatmates stop seeing it either way.
+  Future<void> _removeProfilePhoto() async {
+    try {
+      final previous = await _client.rpc<String?>(
+        'set_profile_photo',
+        params: {'p_path': null},
+      );
+      if (previous != null) {
+        await _client.storage.from(profilePhotosBucket).remove([previous]);
+      }
+    } catch (error) {
+      developer.log(
+        'Profile photo not removed before account deletion',
+        name: 'auth',
+        error: error,
+      );
+    }
+  }
 
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {

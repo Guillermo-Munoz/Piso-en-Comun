@@ -10,6 +10,7 @@ import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../profile/presentation/member_avatar.dart';
 import '../domain/balance.dart';
 import '../domain/expense.dart';
 import 'expense_labels.dart';
@@ -71,6 +72,11 @@ class ExpensesScreen extends ConsumerWidget {
   }
 }
 
+/// Profile photo paths by member id; null for members without one.
+Map<String, String?> _avatarPathsById(List<FlatMember> members) => {
+  for (final member in members) member.userId: member.avatarPath,
+};
+
 Map<String, String> _namesById(List<FlatMember> members) => {
   for (final member in members) member.userId: member.displayName,
 };
@@ -96,6 +102,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
     final members =
         ref.watch(flatMembersProvider(widget.flatId)).value ?? const [];
     final names = _namesById(members);
+    final avatars = _avatarPathsById(members);
     final memberColors = GlowColors.of(context).memberColorsFor(members);
 
     return Column(
@@ -171,6 +178,14 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                                     memberColors[expense.paidBy] ??
                                     Theme.of(context).colorScheme.outline,
                                 author: names[expense.paidBy] ?? '',
+                                orb: MemberAvatar(
+                                  color:
+                                      memberColors[expense.paidBy] ??
+                                      Theme.of(context).colorScheme.outline,
+                                  name: names[expense.paidBy] ?? '',
+                                  avatarPath: avatars[expense.paidBy],
+                                  size: 30,
+                                ),
                                 child: ListTile(
                                   contentPadding: const EdgeInsets.only(
                                     left: 8,
@@ -227,6 +242,7 @@ class _BalanceSummary extends ConsumerWidget {
     final balance = ref.watch(balanceProvider(flatId));
     final members = ref.watch(flatMembersProvider(flatId)).value ?? const [];
     final names = _namesById(members);
+    final avatars = _avatarPathsById(members);
     final memberColors = GlowColors.of(context).memberColorsFor(members);
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
@@ -265,11 +281,12 @@ class _BalanceSummary extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            MemberOrb(
+                            MemberAvatar(
                               color:
                                   memberColors[member.memberId] ??
                                   colors.primary,
                               name: names[member.memberId] ?? '',
+                              avatarPath: avatars[member.memberId],
                               size: 36,
                             ),
                             const SizedBox(width: 12),

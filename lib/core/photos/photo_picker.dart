@@ -24,13 +24,19 @@ abstract interface class PhotoPicker {
 /// Picks with the system camera or gallery and scales the photo down on the
 /// phone, so a 12 MP picture uploads in a few hundred KB.
 class ImagePickerPhotoPicker implements PhotoPicker {
-  ImagePickerPhotoPicker([ImagePicker? picker])
+  ImagePickerPhotoPicker({ImagePicker? picker, this.maxSide = defaultMaxSide})
     : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
 
+  /// Longest side kept for flat covers and breakdown photos, in pixels.
+  static const defaultMaxSide = 1600.0;
+
+  /// Longest side kept for profile photos, which only show in small discs.
+  static const avatarMaxSide = 512.0;
+
   /// Longest side kept, in pixels.
-  static const maxSide = 1600.0;
+  final double maxSide;
 
   @override
   Future<PickedPhoto?> pick(PhotoSource source) async {
@@ -63,6 +69,13 @@ String photoMimeType(String? reported, String name) {
   return 'image/jpeg';
 }
 
+/// Picker for flat covers and breakdown photos.
 final photoPickerProvider = Provider<PhotoPicker>(
   (ref) => ImagePickerPhotoPicker(),
+);
+
+/// Picker for profile photos: smaller, since they only show in discs.
+final avatarPhotoPickerProvider = Provider<PhotoPicker>(
+  (ref) =>
+      ImagePickerPhotoPicker(maxSide: ImagePickerPhotoPicker.avatarMaxSide),
 );

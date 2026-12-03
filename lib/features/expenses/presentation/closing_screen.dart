@@ -8,6 +8,7 @@ import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../profile/presentation/member_avatar.dart';
 import '../domain/balance.dart';
 import '../domain/settlement.dart';
 import 'expense_labels.dart';
@@ -53,6 +54,9 @@ class _Closing extends ConsumerWidget {
     final members = ref.watch(flatMembersProvider(flat.id)).value ?? const [];
     final names = {
       for (final member in members) member.userId: member.displayName,
+    };
+    final avatars = {
+      for (final member in members) member.userId: member.avatarPath,
     };
     final memberColors = GlowColors.of(context).memberColorsFor(members);
     final textTheme = Theme.of(context).textTheme;
@@ -103,9 +107,10 @@ class _Closing extends ConsumerWidget {
             for (final member in summary.members)
               Card(
                 child: ListTile(
-                  leading: MemberOrb(
+                  leading: MemberAvatar(
                     color: memberColors[member.memberId] ?? colors.primary,
                     name: name(member.memberId),
+                    avatarPath: avatars[member.memberId],
                     size: 36,
                   ),
                   title: Text(name(member.memberId)),

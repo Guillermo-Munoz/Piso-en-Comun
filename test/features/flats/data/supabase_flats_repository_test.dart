@@ -82,6 +82,26 @@ class _FakeServer {
           ? http.Response('{"statusCode":"500","message":"boom"}', 500)
           : http.Response('[]', 200);
     }
+    if (request.method == 'GET' &&
+        path.endsWith('/rest/v1/flat_members') &&
+        request.url.queryParameters['select']!.contains('avatar_path')) {
+      return http.Response(
+        jsonEncode([
+          {
+            'user_id': 'paula',
+            'role': 'owner',
+            'joined_at': '2026-09-01T10:00:00Z',
+            'profiles': {
+              'display_name': 'Paula',
+              'deleted_at': null,
+              'avatar_path': 'paula/photo-1',
+            },
+          },
+        ]),
+        200,
+        headers: json,
+      );
+    }
     if (request.method == 'GET' && path.endsWith('/rest/v1/flat_members')) {
       return http.Response(
         jsonEncode([
@@ -120,6 +140,12 @@ void main() {
     final flats = await server.repository().fetchMyFlats('paula');
 
     expect(flats.single.flat.coverPath, 'flat-1/cover-1');
+  });
+
+  test('members are read with their profile photo path', () async {
+    final members = await _FakeServer().repository().fetchMembers('flat-1');
+
+    expect(members.single.avatarPath, 'paula/photo-1');
   });
 
   test(

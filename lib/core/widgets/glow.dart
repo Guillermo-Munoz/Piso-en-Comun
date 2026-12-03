@@ -62,7 +62,8 @@ class GlowBackdrop extends StatelessWidget {
   }
 }
 
-/// A flatmate's colour as a small glowing sphere carrying their initial.
+/// A flatmate's colour as a small glowing sphere carrying their initial, or
+/// their [photo] framed by a ring of that colour.
 class MemberOrb extends StatelessWidget {
   const MemberOrb({
     super.key,
@@ -70,6 +71,7 @@ class MemberOrb extends StatelessWidget {
     required this.name,
     this.size = 44,
     this.showInitial = true,
+    this.photo,
   });
 
   final Color color;
@@ -78,6 +80,9 @@ class MemberOrb extends StatelessWidget {
 
   /// False for a plain orb with no one behind it.
   final bool showInitial;
+
+  /// Shown inside the orb, clipped to a circle, in place of the initial.
+  final Widget? photo;
 
   static String initialOf(String name) {
     final trimmed = name.trim();
@@ -108,7 +113,13 @@ class MemberOrb extends StatelessWidget {
             ),
           ],
         ),
-        child: !showInitial
+        child: photo != null
+            ? Padding(
+                // The member's colour stays as a ring around the photo.
+                padding: EdgeInsets.all(size * 0.07),
+                child: ClipOval(child: SizedBox.expand(child: photo)),
+              )
+            : !showInitial
             ? null
             : Text(
                 initialOf(name),
@@ -559,6 +570,7 @@ class AuthorRow extends StatelessWidget {
     required this.author,
     required this.child,
     this.onTap,
+    this.orb,
   });
 
   final Color memberColor;
@@ -567,6 +579,9 @@ class AuthorRow extends StatelessWidget {
   final String author;
   final Widget child;
   final VoidCallback? onTap;
+
+  /// Replaces the author's plain orb, for one that shows their photo.
+  final Widget? orb;
 
   @override
   Widget build(BuildContext context) {
@@ -579,7 +594,7 @@ class AuthorRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
           child: Row(
             children: [
-              MemberOrb(color: memberColor, name: author, size: 30),
+              orb ?? MemberOrb(color: memberColor, name: author, size: 30),
               Expanded(child: child),
             ],
           ),

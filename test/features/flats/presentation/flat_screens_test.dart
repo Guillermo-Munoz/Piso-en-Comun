@@ -14,10 +14,13 @@ import 'package:piso_en_comun/features/flats/presentation/my_flats_screen.dart';
 import 'package:piso_en_comun/features/invitations/presentation/invitations_providers.dart';
 import 'package:piso_en_comun/features/issues/domain/issue.dart';
 import 'package:piso_en_comun/features/issues/presentation/issues_providers.dart';
+import 'package:piso_en_comun/core/photos/remote_photo.dart';
+import 'package:piso_en_comun/features/profile/presentation/profile_providers.dart';
 
 import '../../auth/fake_auth_repository.dart';
 import '../../issues/fakes.dart';
 import '../../invitations/fake_invitations_repository.dart';
+import '../../profile/fake_profile_repository.dart';
 import '../fake_flats_repository.dart';
 
 const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
@@ -35,6 +38,7 @@ Future<ProviderContainer> _pump(
       overrides: [
         authRepositoryProvider.overrideWithValue(FakeAuthRepository(_paula)),
         flatsRepositoryProvider.overrideWithValue(flats),
+        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
         invitationsRepositoryProvider.overrideWithValue(
           FakeInvitationsRepository(),
         ),
@@ -189,6 +193,42 @@ void main() {
     expect(find.text('Lector'), findsOneWidget);
     expect(find.text('?'), findsOneWidget);
     expect(find.text('No hay invitaciones.'), findsOneWidget);
+  });
+
+  testWidgets('members with a profile photo show it in their disc', (
+    tester,
+  ) async {
+    final repo = FakeFlatsRepository(
+      myFlat: MyFlat(flat: testFlat(), role: FlatRole.owner),
+      members: [
+        FlatMember(
+          userId: 'paula',
+          displayName: 'Paula',
+          role: FlatRole.owner,
+          joinedAt: DateTime(2026, 9, 1),
+          avatarPath: 'paula/photo-1',
+        ),
+        FlatMember(
+          userId: 'ana',
+          displayName: 'Ana',
+          role: FlatRole.reader,
+          joinedAt: DateTime(2026, 9, 2),
+        ),
+      ],
+    );
+
+    for (final screen in const [
+      MembersScreen(flatId: 'flat-1'),
+      FlatDetailScreen(flatId: 'flat-1'),
+    ]) {
+      await _pump(tester, repo, screen);
+      final photo = tester.widget<RemotePhoto>(find.byType(RemotePhoto));
+      expect(photo.url, Uri.parse('https://storage.test/paula/photo-1'));
+      // Ana has no photo: her initial stays.
+      expect(find.text('A'), findsOneWidget);
+    }
+
+    await tester.pumpWidget(const SizedBox());
   });
 }
 

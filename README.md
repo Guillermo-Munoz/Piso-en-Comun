@@ -16,14 +16,14 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 8. [Integridad y operaciones atómicas](#integridad-y-operaciones-atómicas)
 9. [Sincronización de la agenda](#sincronización-de-la-agenda)
 10. [Documentos privados](#documentos-privados)
-11. [Fotos: portada del piso y averías](#fotos-portada-del-piso-y-averías)
+11. [Fotos: portada del piso, averías y perfil](#fotos-portada-del-piso-averías-y-perfil)
 12. [Publicar en Google Play](#publicar-en-google-play)
 13. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
 14. [Guion de la demostración](#guion-de-la-demostración)
 
 ## Funcionalidades
 
-- **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior. Desde el perfil se puede eliminar la cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)).
+- **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible y foto. La foto se reduce en el móvil, se guarda en un bucket privado y solo la ven los compañeros de piso, dentro del círculo de color de cada miembro. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior. Desde el perfil se puede eliminar la cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)).
 - **Mis pisos:** pisos o periodos ordenados por fecha de inicio, los archivados en una sección propia, y tarjetas con la foto de portada, nombre, dirección, fechas y rol.
 - **Pisos:** creación, edición, archivado y reactivación, que solo puede hacer el propietario.
 - **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles.
@@ -32,7 +32,7 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 - **Gastos recurrentes (ampliación):** el propietario guarda plantillas mensuales (alquiler, internet, etc.) con importe, pagador, reparto y día del mes. En «Generar gastos del mes» revisa cada gasto antes de crearlo, puede desmarcar plantillas y ajustar el importe de ese mes sin cambiar la plantilla. Con reparto personalizado, al ajustar el importe se edita también la parte de cada persona, y solo deja generar cuando la suma coincide. Si dos peticiones generan el mismo mes a la vez, se crea un solo gasto por plantilla. Los gastos generados son gastos normales: aparecen en la lista, en el resumen y en el cierre del periodo.
 - **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €.
 - **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
-- **Portada y averías:** el propietario pone una foto de portada a cada piso, y los miembros avisan de averías con una foto opcional, las marcan como arregladas y programan la visita del técnico (ver [Fotos](#fotos-portada-del-piso-y-averías)).
+- **Portada y averías:** el propietario pone una foto de portada a cada piso, y los miembros avisan de averías con una foto opcional, las marcan como arregladas y programan la visita del técnico (ver [Fotos](#fotos-portada-del-piso-averías-y-perfil)).
 - **Splash y animaciones:** al abrir la app en frío, la pantalla de carga nativa de Android da paso a una animación de unos 1,3 s mientras la app se carga debajo: el icono se encoge mientras aparece el brillo de la paleta, las cuatro bolas P·E·C·€ llegan desde los bordes y se juntan en el centro (el € aterriza el último con un pequeño rebote), aparece «Piso en Común» y todo se funde con la app. Solo se reproduce en un arranque en frío, usa la paleta y el tema que eligió cada usuario, y un toque la salta. Con «Quitar animaciones» activado en el sistema se reduce a un fundido corto. En el resto de la app, las listas entran escalonadas, los importes cuentan hasta su nuevo valor y el balance y las actividades de la agenda «saltan» cuando cambian, también cuando el cambio lo hace otro miembro. Cada pantalla entra con una transición, y la foto del piso viaja de su tarjeta en «Mis pisos» a la ficha del piso. Con «Quitar animaciones», todo aparece directamente.
 
 ## Puesta en marcha
@@ -213,6 +213,7 @@ El perfil se conserva sin datos personales porque los gastos, los repartos, las 
 | Editar o eliminar actividades, gastos y documentos | Cualquiera | Los suyos | |
 | Editar los datos del piso, invitar, cambiar roles y archivar | Sí | | |
 | Gestionar plantillas de gastos recurrentes y generar los gastos del mes | Sí | | |
+| Cambiar o quitar la propia foto de perfil (bucket `profile-photos`) | Sí | Sí | Sí |
 
 Las reglas viven en la base de datos y Flutter solo las refleja:
 
@@ -253,11 +254,12 @@ El reparto a partes iguales lo calcula Dart, en la vista previa del formulario, 
 
 Para descargar, la app pide un enlace firmado de 60 segundos. Storage lo niega a quien no sea miembro del piso, aunque conozca la ruta.
 
-## Fotos: portada del piso y averías
+## Fotos: portada del piso, averías y perfil
 
 Las fotos se hacen con la cámara o se eligen de la galería y se reducen en el móvil (lado mayor de 1600 px; en JPEG salvo que la original sea PNG) antes de subirlas, con la misma subida en trozos y barra de progreso que los documentos. Se guardan en buckets privados de 5 MB que admiten JPEG, PNG y WebP, con la ruta `<flat_id>/<id>`, y se muestran con enlaces firmados de una hora que la app reutiliza mientras son válidos.
 
 - **Portada (`flat-covers`):** solo el propietario, con el piso activo, la añade, la cambia o la quita desde «Editar piso». `set_flat_cover` comprueba que el archivo exista y que lo haya subido él, guarda `flats.cover_path` y devuelve la ruta anterior para borrar el archivo viejo. La columna no está en el permiso de actualización de `flats`: solo se cambia con esa función. Todos los miembros ven la foto en «Mis pisos» y en la cabecera del piso.
+- **Perfil (`profile-photos`):** cada usuario cambia o quita su foto desde el perfil. Se reduce a 512 px y se guarda en `<user_id>/<id>`: solo el dueño sube o borra en su carpeta, y la ven él y quienes comparten piso con él. `set_profile_photo` comprueba que el archivo exista en su carpeta y que lo haya subido él, guarda `profiles.avatar_path` (que no se puede editar directamente) y devuelve la ruta anterior para borrar el archivo viejo. Antes de `delete_my_account` la app quita la foto; si falla, la cuenta se elimina igual y un disparador vacía `avatar_path` al marcar el perfil como eliminado.
 - **Averías (`flat_issues`, `flat-issue-photos`):** propietarios y editores avisan con un título obligatorio y, si quieren, una descripción y una foto (`report_issue`, idempotente con el mismo identificador), y las marcan como arregladas o pendientes (`set_issue_status`). Las borra quien la avisó o el propietario (`delete_issue`, que devuelve la ruta de la foto para borrarla). Los lectores solo consultan y un piso archivado no admite cambios. Desde una avería, «Programar visita del técnico» abre el formulario de la agenda con la categoría Técnico y el título ya puestos. La pantalla del piso muestra cuántas averías hay pendientes.
 
 Al eliminar una cuenta, la app vacía también las carpetas de portada y de averías de los pisos que se borran enteros.

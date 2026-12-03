@@ -3,24 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/profile/domain/profile.dart';
-import 'package:piso_en_comun/features/profile/domain/profile_repository.dart';
 import 'package:piso_en_comun/features/profile/presentation/profile_providers.dart';
 
 import '../../auth/fake_auth_repository.dart';
-
-class _FakeProfileRepository implements ProfileRepository {
-  final profiles = {
-    'paula': const Profile(id: 'paula', displayName: 'Paula'),
-    'ana': const Profile(id: 'ana', displayName: 'Ana'),
-  };
-
-  @override
-  Future<Profile> fetch(String userId) async => profiles[userId]!;
-
-  @override
-  Future<Profile> updateDisplayName(String userId, String displayName) async =>
-      profiles[userId] = Profile(id: userId, displayName: displayName);
-}
+import '../fake_profile_repository.dart';
 
 const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
 const _ana = SignedIn(AppUser(id: 'ana', email: 'ana@test.local'));
@@ -34,7 +20,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
-        profileRepositoryProvider.overrideWithValue(_FakeProfileRepository()),
+        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
       ],
     );
     addTearDown(container.dispose);

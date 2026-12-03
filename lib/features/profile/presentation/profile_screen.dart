@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
+import '../../../core/photos/photo_picker.dart';
+import '../../../core/photos/photo_source_sheet.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
 import '../../auth/domain/auth_failure.dart';
 import '../../auth/presentation/auth_messages.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/validators.dart';
+import '../../flats/presentation/flats_providers.dart';
 import '../domain/profile.dart';
+import 'member_avatar.dart';
 import 'profile_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -128,6 +133,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       child: FormPage(
         title: 'Perfil',
         children: [
+          _ProfilePhoto(profile: widget.profile),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.alternate_email),
@@ -177,6 +183,121 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   }
 }
 
+/// The user's disc, with their photo when they have one, and the actions to
+/// change or remove it.
+class _ProfilePhoto extends ConsumerStatefulWidget {
+  const _ProfilePhoto({required this.profile});
+
+  final Profile profile;
+
+  @override
+  ConsumerState<_ProfilePhoto> createState() => _ProfilePhotoState();
+}
+
+class _ProfilePhotoState extends ConsumerState<_ProfilePhoto> {
+  /// Upload progress while a new photo goes up; null when idle.
+  double? _progress;
+  bool _removing = false;
+
+  bool get _busy => _progress != null || _removing;
+
+  /// Shows the change everywhere: this screen and the member lists.
+  void _refresh() {
+    ref.invalidate(currentProfileProvider);
+    ref.invalidate(flatMembersProvider);
+  }
+
+  Future<void> _change() async {
+    if (_busy) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final source = await showPhotoSourceSheet(context);
+      if (source == null || !mounted) return;
+      final photo = await ref.read(avatarPhotoPickerProvider).pick(source);
+      if (photo == null || !mounted) return;
+      setState(() => _progress = 0);
+      await ref
+          .read(profileRepositoryProvider)
+          .setPhoto(
+            widget.profile.id,
+            photo,
+            onProgress: (value) {
+              if (mounted) setState(() => _progress = value);
+            },
+          );
+      _refresh();
+      messenger.showSnackBar(const SnackBar(content: Text('Foto cambiada.')));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
+  }
+
+  Future<void> _remove() async {
+    if (_busy) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _removing = true);
+    try {
+      await ref.read(profileRepositoryProvider).removePhoto();
+      _refresh();
+      messenger.showSnackBar(const SnackBar(content: Text('Foto quitada.')));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
+    } finally {
+      if (mounted) setState(() => _removing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = widget.profile;
+    final hasPhoto = profile.avatarPath != null;
+    return Column(
+      children: [
+        MemberAvatar(
+          color: GlowColors.of(context).memberColors.first,
+          name: profile.displayName,
+          avatarPath: profile.avatarPath,
+          size: 96,
+        ),
+        const SizedBox(height: 8),
+        if (_progress case final progress?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 48),
+            child: LinearProgressIndicator(value: progress),
+          ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: _busy ? null : _change,
+              icon: const Icon(Icons.add_a_photo_outlined),
+              label: const Text('Cambiar foto'),
+            ),
+            if (hasPhoto)
+              TextButton.icon(
+                onPressed: _busy ? null : _remove,
+                icon: _removing
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.no_photography_outlined),
+                label: const Text('Quitar foto'),
+              ),
+          ],
+        ),
+        Text(
+          'Solo la ven tus compañeros de piso.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
 class _DeleteAccountDialog extends StatelessWidget {
   const _DeleteAccountDialog();
 
@@ -187,7 +308,7 @@ class _DeleteAccountDialog extends StatelessWidget {
       title: const Text('¿Eliminar tu cuenta?'),
       content: const SingleChildScrollView(
         child: Text(
-          'Se borrarán tu correo, tu contraseña y tu nombre.\n\n'
+          'Se borrarán tu correo, tu contraseña, tu nombre y tu foto.\n\n'
           'Los pisos en los que estás solo se eliminarán con todo su '
           'contenido.\n\n'
           'En los pisos compartidos, tus gastos, actividades y documentos se '

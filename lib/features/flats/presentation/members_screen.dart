@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
@@ -10,6 +11,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../invitations/domain/invitation.dart';
 import '../../invitations/presentation/invitation_labels.dart';
 import '../../invitations/presentation/invitations_providers.dart';
+import '../../profile/presentation/member_avatar.dart';
 import '../domain/flat.dart';
 import 'flat_labels.dart';
 import 'flats_providers.dart';
@@ -42,26 +44,30 @@ class MembersScreen extends ConsumerWidget {
       body: AsyncContent(
         value: members,
         onRetry: () => _reload(ref),
-        builder: (value) => RefreshIndicator(
-          // Keep the spinner until the members are reloaded.
-          onRefresh: () {
-            _reload(ref);
-            return ref.read(flatMembersProvider(flatId).future);
-          },
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 96),
-            children: [
-              for (final member in value)
-                _MemberTile(
-                  flatId: flatId,
-                  member: member,
-                  canChangeRole: permissions?.canChangeRoles ?? false,
-                ),
-              if (permissions?.canManageInvitations ?? false)
-                _InvitationsSection(flatId: flatId),
-            ],
-          ),
-        ),
+        builder: (value) {
+          final memberColors = GlowColors.of(context).memberColorsFor(value);
+          return RefreshIndicator(
+            // Keep the spinner until the members are reloaded.
+            onRefresh: () {
+              _reload(ref);
+              return ref.read(flatMembersProvider(flatId).future);
+            },
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 96),
+              children: [
+                for (final member in value)
+                  _MemberTile(
+                    flatId: flatId,
+                    member: member,
+                    canChangeRole: permissions?.canChangeRoles ?? false,
+                    color: memberColors[member.userId]!,
+                  ),
+                if (permissions?.canManageInvitations ?? false)
+                  _InvitationsSection(flatId: flatId),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -72,11 +78,15 @@ class _MemberTile extends ConsumerStatefulWidget {
     required this.flatId,
     required this.member,
     required this.canChangeRole,
+    required this.color,
   });
 
   final String flatId;
   final FlatMember member;
   final bool canChangeRole;
+
+  /// The member's colour in this flat, ringing their photo or initial.
+  final Color color;
 
   @override
   ConsumerState<_MemberTile> createState() => _MemberTileState();
@@ -124,12 +134,11 @@ class _MemberTileState extends ConsumerState<_MemberTile> {
         widget.canChangeRole && member.role != FlatRole.owner && !isMe;
 
     return ListTile(
-      leading: CircleAvatar(
-        child: Text(
-          member.displayName.isEmpty
-              ? '?'
-              : member.displayName.characters.first.toUpperCase(),
-        ),
+      leading: MemberAvatar(
+        color: widget.color,
+        name: member.displayName,
+        avatarPath: member.avatarPath,
+        size: 40,
       ),
       title: Text(isMe ? '${member.displayName} (tú)' : member.displayName),
       subtitle: Text(roleLabel(member.role)),
