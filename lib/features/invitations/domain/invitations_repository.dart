@@ -11,6 +11,13 @@ abstract interface class InvitationsRepository {
     required FlatRole role,
   });
 
+  /// Emails [code] to the invitation's address. Only works right after
+  /// [create], the only moment the code is known; throws when sending fails.
+  Future<void> sendInvitationEmail({
+    required String invitationId,
+    required String code,
+  });
+
   Future<void> revoke(String invitationId);
 
   Future<JoinResult> accept(String code);

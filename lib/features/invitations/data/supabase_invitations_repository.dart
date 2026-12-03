@@ -49,6 +49,15 @@ class SupabaseInvitationsRepository implements InvitationsRepository {
   }
 
   @override
+  Future<void> sendInvitationEmail({
+    required String invitationId,
+    required String code,
+  }) => _client.functions.invoke(
+    'send-invitation-email',
+    body: {'invitation_id': invitationId, 'code': code},
+  );
+
+  @override
   Future<void> revoke(String invitationId) => _client.rpc(
     'revoke_invitation',
     params: {'p_invitation_id': invitationId},

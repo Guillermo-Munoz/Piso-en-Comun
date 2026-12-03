@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +31,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   CreatedInvitation? _created;
   String? _invitedEmail;
 
+  /// Null while the email is being sent.
+  bool? _emailSent;
+
   @override
   void dispose() {
     _email.dispose();
@@ -50,7 +55,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
       setState(() {
         _created = created;
         _invitedEmail = _email.text.trim().toLowerCase();
+        _emailSent = null;
       });
+      unawaited(_sendEmail(created));
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     } finally {
@@ -58,8 +65,30 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     }
   }
 
+  /// Best effort: the invitation already exists and its code is on screen,
+  /// so a failed email only asks the owner to share the code by hand.
+  Future<void> _sendEmail(CreatedInvitation created) async {
+    bool sent;
+    try {
+      await ref
+          .read(invitationsRepositoryProvider)
+          .sendInvitationEmail(
+            invitationId: created.invitationId,
+            code: created.code,
+          );
+      sent = true;
+    } catch (_) {
+      sent = false;
+    }
+    // Ignore the result if the owner already moved on to another invitation.
+    if (mounted && identical(_created, created)) {
+      setState(() => _emailSent = sent);
+    }
+  }
+
   void _inviteAnother() => setState(() {
     _created = null;
+    _emailSent = null;
     _email.clear();
   });
 
@@ -69,6 +98,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
       return _CreatedInvitationView(
         created: created,
         email: _invitedEmail!,
+        emailSent: _emailSent,
         onInviteAnother: _inviteAnother,
       );
     }
@@ -125,11 +155,13 @@ class _CreatedInvitationView extends StatelessWidget {
   const _CreatedInvitationView({
     required this.created,
     required this.email,
+    required this.emailSent,
     required this.onInviteAnother,
   });
 
   final CreatedInvitation created;
   final String email;
+  final bool? emailSent;
   final VoidCallback onInviteAnother;
 
   String get _shareText =>
@@ -160,6 +192,11 @@ class _CreatedInvitationView extends StatelessWidget {
           'si se pierde, crea otra invitación.',
           style: textTheme.bodySmall,
         ),
+        Text(switch (emailSent) {
+          null => 'Enviando el código por correo…',
+          true => 'Te hemos enviado el código a $email.',
+          false => 'No se pudo enviar el correo: comparte el código a mano.',
+        }),
         FilledButton.icon(
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: _shareText));

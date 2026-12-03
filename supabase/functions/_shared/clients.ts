@@ -4,7 +4,11 @@ import Stripe from 'npm:stripe@17.7.0';
 import { createClient, type User } from 'npm:@supabase/supabase-js@2';
 import type { StoredSubscription } from './subscription_rules.ts';
 
-export const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
+// The SDK refuses an empty key at construction, which would crash every
+// function importing this module (the invitation email included) while the
+// Stripe secret is not set. A placeholder lets them boot; Stripe calls then
+// fail with an authentication error and are reported as such.
+export const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || 'sk_not_configured', {
   httpClient: Stripe.createFetchHttpClient(),
 });
 

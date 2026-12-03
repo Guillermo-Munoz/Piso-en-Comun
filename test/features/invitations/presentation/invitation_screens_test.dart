@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,6 +151,62 @@ void main() {
     expect(repo.createCalls, 1);
     expect(find.text('ABCDE-23456'), findsOneWidget);
     expect(find.textContaining('ana@test.local'), findsWidgets);
+  });
+
+  testWidgets('the code is also emailed to the invited address', (
+    tester,
+  ) async {
+    final repo = FakeInvitationsRepository();
+    await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+    await tester.enterText(find.byType(TextFormField), ' Ana@Test.local ');
+    await tester.tap(find.text('Crear invitación'));
+    await tester.pumpAndSettle();
+
+    expect(repo.sentEmails, [('i1', 'ABCDE-23456')]);
+    expect(
+      find.text('Te hemos enviado el código a ana@test.local.'),
+      findsOneWidget,
+    );
+    expect(find.text('ABCDE-23456'), findsOneWidget);
+  });
+
+  testWidgets('a failed email keeps the invitation and its code', (
+    tester,
+  ) async {
+    final repo = FakeInvitationsRepository()
+      ..sendEmailError = Exception('email_not_configured');
+    await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+    await tester.enterText(find.byType(TextFormField), 'ana@test.local');
+    await tester.tap(find.text('Crear invitación'));
+    await tester.pumpAndSettle();
+
+    expect(repo.createCalls, 1);
+    expect(
+      find.text('No se pudo enviar el correo: comparte el código a mano.'),
+      findsOneWidget,
+    );
+    expect(find.text('ABCDE-23456'), findsOneWidget);
+    expect(find.text('Invitación creada'), findsOneWidget);
+  });
+
+  testWidgets('a second tap while creating makes a single invitation', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final repo = FakeInvitationsRepository()..createGate = gate;
+    await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+    await tester.enterText(find.byType(TextFormField), 'ana@test.local');
+    // Both taps land before the creation finishes.
+    await tester.tap(find.text('Crear invitación'));
+    await tester.tap(find.text('Crear invitación'), warnIfMissed: false);
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(repo.createCalls, 1);
+    expect(repo.sentEmails, hasLength(1));
   });
 
   group('Miembros', () {

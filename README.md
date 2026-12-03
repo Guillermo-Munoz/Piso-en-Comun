@@ -27,7 +27,7 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 - **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible y foto. La foto se reduce en el móvil, se guarda en un bucket privado y solo la ven los compañeros de piso, dentro del círculo de color de cada miembro. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior. Desde el perfil se puede eliminar la cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)).
 - **Mis pisos:** pisos o periodos ordenados por fecha de inicio, los archivados en una sección propia, y tarjetas con la foto de portada, nombre, dirección, fechas y rol.
 - **Pisos:** creación, edición, archivado y reactivación, que solo puede hacer el propietario.
-- **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles.
+- **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles. Al crearla, el código también se envía por correo a la dirección invitada (con Resend, desde el dominio del autor del proyecto); si el envío falla, el código sigue en pantalla para compartirlo a mano.
 - **Agenda:** actividades agrupadas por día y hora, con filtro por categoría y día. Se actualiza en vivo entre dispositivos y se vuelve a leer al reconectar o al volver a la app.
 - **Gastos:** reparto a partes iguales (los céntimos sobrantes van en orden de selección) o por importes, filtros por categoría y por pagador, y resumen con «Debe recibir», «Debe aportar» y «Al día».
 - **Gastos recurrentes (ampliación):** el propietario guarda plantillas mensuales (alquiler, internet, etc.) con importe, pagador, reparto y día del mes. En «Generar gastos del mes» revisa cada gasto antes de crearlo, puede desmarcar plantillas y ajustar el importe de ese mes sin cambiar la plantilla. Con reparto personalizado, al ajustar el importe se edita también la parte de cada persona, y solo deja generar cuando la suma coincide. Si dos peticiones generan el mismo mes a la vez, se crea un solo gasto por plantilla. Los gastos generados son gastos normales: aparecen en la lista, en el resumen y en el cierre del periodo.
@@ -102,9 +102,9 @@ El correo integrado de Supabase está pensado para pruebas y envía muy pocos me
 ## Pruebas
 
 ```bash
-flutter test                                  # 370 pruebas de Dart y de widgets
+flutter test                                  # 375 pruebas de Dart y de widgets
 npx supabase test db --remote                 # 325 comprobaciones pgTAP contra el proyecto vinculado
-npx deno test --node-modules-dir=none supabase/functions/_shared/  # reglas de las Edge Functions de Stripe
+npx deno test --node-modules-dir=none supabase/functions/_shared/  # reglas de las Edge Functions (Stripe y correo)
 dart run tool/check_concurrent_accept.dart    # criterio 3 contra la nube (requiere los datos de demostración)
 dart run tool/check_concurrent_generate.dart  # gastos recurrentes: dos generaciones simultáneas del mismo mes
 ```
@@ -144,7 +144,7 @@ lib/
 supabase/
   migrations/          esquema, restricciones, funciones y políticas, versionados
   tests/database/      pruebas pgTAP
-  functions/           Edge Functions de Stripe (Deno)
+  functions/           Edge Functions de Stripe y del correo de invitaciones (Deno)
 tool/                  comprobación de concurrencia contra la nube
 ```
 
@@ -300,6 +300,7 @@ Los extras (hoy, el cierre del periodo) cuestan 1 € al mes, con 30 días de pr
    npx supabase functions deploy create-portal-session
    npx supabase functions deploy stripe-webhook --no-verify-jwt
    npx supabase functions deploy checkout-return --no-verify-jwt
+   npx supabase functions deploy send-invitation-email   # correo de invitaciones, no depende de Stripe
    ```
 
 5. En Stripe, *Desarrolladores › Webhooks › Añadir endpoint*, con la URL `https://<project-ref>.supabase.co/functions/v1/stripe-webhook` y los eventos `customer.subscription.created`, `.updated`, `.deleted`, `.paused`, `.resumed` y `.trial_will_end`. Copiar el secreto de firma (`whsec_…`) que muestra Stripe.
@@ -307,6 +308,8 @@ Los extras (hoy, el cierre del periodo) cuestan 1 € al mes, con 30 días de pr
    - `STRIPE_SECRET_KEY`: la clave secreta o restringida de prueba (`sk_test_…` o `rk_test_…`).
    - `STRIPE_PRICE_ID`: el `price_…` del paso 1.
    - `STRIPE_WEBHOOK_SECRET`: el `whsec_…` del paso 5.
+   - `RESEND_API_KEY`: para el correo de invitaciones (`send-invitation-email`), una clave de Resend creada en *API Keys* con permiso *Sending access* para un dominio verificado en Resend. Sin ella la función responde 503 y la app pide compartir el código a mano.
+   - `INVITE_EMAIL_FROM` (opcional): remitente del correo; por defecto `Piso en Común <invitaciones@mudev.es>`, y debe ser del dominio verificado.
 
    `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las pone Supabase en todas las funciones. Ninguna clave va en la app ni en el repositorio.
 7. Probar: en un piso archivado, «Ver el cierre del periodo» › «Empezar la prueba gratis», con la tarjeta de prueba `4242 4242 4242 4242`, una fecha futura y cualquier CVC.

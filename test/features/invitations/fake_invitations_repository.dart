@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
 import 'package:piso_en_comun/features/invitations/domain/invitation.dart';
 import 'package:piso_en_comun/features/invitations/domain/invitations_repository.dart';
 
-/// In-memory [InvitationsRepository]. [acceptError] and [createError] make
-/// the next call fail with that error.
+/// In-memory [InvitationsRepository]. [acceptError], [createError] and
+/// [sendEmailError] make the next call fail with that error.
 class FakeInvitationsRepository implements InvitationsRepository {
   final invitations = <Invitation>[];
   final roleChanges = <(String, FlatRole)>[];
+
+  /// (invitationId, code) of every email requested.
+  final sentEmails = <(String, String)>[];
   Object? acceptError;
   Object? createError;
+  Object? sendEmailError;
+
+  /// When set, [create] waits for it, so a test can tap again meanwhile.
+  Completer<void>? createGate;
   int createCalls = 0;
   JoinResult joinResult = const JoinResult(
     flatId: 'flat-1',
@@ -26,12 +35,22 @@ class FakeInvitationsRepository implements InvitationsRepository {
     required FlatRole role,
   }) async {
     createCalls++;
+    await createGate?.future;
     if (createError case final error?) throw error;
     return CreatedInvitation(
       invitationId: 'i$createCalls',
       code: 'ABCDE-23456',
       expiresAt: DateTime(2026, 11, 30),
     );
+  }
+
+  @override
+  Future<void> sendInvitationEmail({
+    required String invitationId,
+    required String code,
+  }) async {
+    sentEmails.add((invitationId, code));
+    if (sendEmailError case final error?) throw error;
   }
 
   @override
