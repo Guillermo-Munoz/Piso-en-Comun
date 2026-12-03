@@ -10,6 +10,9 @@ import {
   userFrom,
 } from '../_shared/clients.ts';
 import { checkoutDecision } from '../_shared/subscription_rules.ts';
+import { syncSubscription } from '../_shared/subscription_sync.ts';
+
+const FINISHED = new Set(['canceled', 'incomplete_expired']);
 
 /**
  * One Stripe customer per user, found by the user id kept in its metadata.
@@ -40,7 +43,20 @@ Deno.serve(async (req) => {
       limit: 100,
     });
     const decision = checkoutDecision(subscriptions.data.map((s) => s.status));
-    if (!decision.allowed) return json({ error: 'already_subscribed' }, 409);
+    if (!decision.allowed) {
+      // The user already has a live subscription in Stripe. If the webhook
+      // missed it, store it now, so tapping the button again repairs the
+      // app's state instead of only refusing a second subscription.
+      const live = subscriptions.data.find((s) => !FINISHED.has(s.status));
+      if (live) {
+        try {
+          console.log('checkout repair', await syncSubscription(live.id));
+        } catch (error) {
+          console.error('checkout repair failed', error);
+        }
+      }
+      return json({ error: 'already_subscribed' }, 409);
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
