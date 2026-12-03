@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/core/money/money.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/expenses/domain/expense.dart';
 import 'package:piso_en_comun/features/expenses/domain/split.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expense_form_screen.dart';
+import 'package:piso_en_comun/features/expenses/presentation/expense_stats_view.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expenses_providers.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expenses_screen.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
@@ -272,5 +274,58 @@ void main() {
 
     expect(find.text('Marcos'), findsWidgets);
     expect(find.text('Cuenta eliminada'), findsNothing);
+  });
+
+  group('statistics', () {
+    Future<void> openStats(WidgetTester tester) async {
+      await tester.tap(find.text('Estadísticas'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('show the total, the months, the categories and who paid', (
+      tester,
+    ) async {
+      // Tall enough to build the whole tab without scrolling.
+      tester.view
+        ..physicalSize = const Size(800, 1800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        FakeExpensesRepository([
+          _equal('e1', 'Factura', 9000, ['paula', 'ana', 'marcos']),
+          _equal('e2', 'Compra', 2400, ['paula', 'ana']),
+        ]),
+        location: '/expenses',
+      );
+
+      await openStats(tester);
+      final stats = find.byType(ExpenseStatsView);
+      Finder inStats(String text) =>
+          find.descendant(of: stats, matching: find.text(text));
+
+      expect(inStats('Total gastado'), findsOneWidget);
+      expect(inStats('2 gastos en 1 mes'), findsOneWidget);
+      expect(inStats('Gasto por mes'), findsOneWidget);
+      expect(inStats('oct'), findsOneWidget);
+      expect(inStats('Por categoría'), findsOneWidget);
+      expect(inStats('Facturas'), findsOneWidget);
+      expect(inStats('Quién ha pagado'), findsOneWidget);
+      expect(inStats('Paula'), findsOneWidget);
+      expect(inStats('Ana'), findsOneWidget);
+      expect(inStats('Marcos'), findsOneWidget);
+      // Hero total, the bills category and Paula, who paid everything.
+      expect(inStats(formatCents(11400)), findsNWidgets(3));
+      expect(inStats(formatCents(0)), findsNWidgets(2));
+    });
+
+    testWidgets('without expenses there is nothing to chart', (tester) async {
+      await _pump(tester, FakeExpensesRepository(), location: '/expenses');
+
+      await openStats(tester);
+
+      expect(find.text('Aún no hay gastos que analizar.'), findsOneWidget);
+      expect(find.text('Gasto por mes'), findsNothing);
+    });
   });
 }

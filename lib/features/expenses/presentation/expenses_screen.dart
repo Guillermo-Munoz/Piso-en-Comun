@@ -14,6 +14,7 @@ import '../../profile/presentation/member_avatar.dart';
 import '../domain/balance.dart';
 import '../domain/expense.dart';
 import 'expense_labels.dart';
+import 'expense_stats_view.dart';
 import 'expenses_providers.dart';
 
 /// Expenses of a flat: the list with filters and the balance summary.
@@ -26,7 +27,7 @@ class ExpensesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final permissions = ref.watch(flatProvider(flatId)).value?.permissions;
     final screen = DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Gastos'),
@@ -43,6 +44,7 @@ class ExpensesScreen extends ConsumerWidget {
             tabs: [
               Tab(text: 'Gastos'),
               Tab(text: 'Resumen'),
+              Tab(text: 'Estadísticas'),
             ],
           ),
         ),
@@ -57,6 +59,7 @@ class ExpensesScreen extends ConsumerWidget {
           children: [
             _ExpenseList(flatId: flatId),
             _BalanceSummary(flatId: flatId),
+            ExpenseStatsView(flatId: flatId),
           ],
         ),
       ),
