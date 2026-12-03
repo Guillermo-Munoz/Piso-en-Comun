@@ -9,6 +9,7 @@ import '../../../core/widgets/glow.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../../profile/presentation/member_avatar.dart';
+import '../../subscription/presentation/extras_gate.dart';
 import '../domain/balance.dart';
 import '../domain/settlement.dart';
 import 'expense_labels.dart';
@@ -16,7 +17,8 @@ import 'expenses_providers.dart';
 
 /// The closing of a period: the final total, balances and the transfers
 /// that settle them. Only for archived flats, which are read-only, so the
-/// summary computed here cannot change.
+/// summary computed here cannot change. It is an extra: it needs the trial
+/// or the premium subscription.
 class ClosingScreen extends ConsumerWidget {
   const ClosingScreen({super.key, required this.flatId});
 
@@ -31,7 +33,7 @@ class ClosingScreen extends ConsumerWidget {
         value: flat,
         onRetry: () => ref.invalidate(flatProvider(flatId)),
         builder: (myFlat) => myFlat.flat.isArchived
-            ? _Closing(flat: myFlat.flat)
+            ? ExtrasGate(child: _Closing(flat: myFlat.flat))
             : const EmptyState(
                 icon: Icons.lock_clock_outlined,
                 message:

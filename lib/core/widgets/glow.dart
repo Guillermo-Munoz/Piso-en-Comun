@@ -657,13 +657,16 @@ class GlowButton extends StatelessWidget {
                   children: [
                     Icon(icon, color: Colors.white),
                     const SizedBox(width: 10),
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontFamily: appFont,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                        color: Colors.white,
+                    // A long label wraps instead of overflowing narrow screens.
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: const TextStyle(
+                          fontFamily: appFont,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],

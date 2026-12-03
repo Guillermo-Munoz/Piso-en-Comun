@@ -5,15 +5,19 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:piso_en_comun/core/formatting/dates.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
+import 'package:piso_en_comun/features/documents/presentation/documents_providers.dart';
 import 'package:piso_en_comun/features/expenses/domain/expense.dart';
 import 'package:piso_en_comun/features/expenses/domain/split.dart';
 import 'package:piso_en_comun/features/expenses/presentation/closing_screen.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expenses_providers.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
 import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
+import 'package:piso_en_comun/features/subscription/domain/subscription.dart';
+import 'package:piso_en_comun/features/subscription/presentation/subscription_providers.dart';
 
 import '../../auth/fake_auth_repository.dart';
 import '../../flats/fake_flats_repository.dart';
+import '../../subscription/fake_subscription_repository.dart';
 import '../fake_expenses_repository.dart';
 
 /// formatCents puts a non-breaking space before the euro sign.
@@ -59,6 +63,8 @@ Future<void> _pump(
   WidgetTester tester, {
   required bool archived,
   List<Expense>? expenses,
+  FakeSubscriptionRepository? subscriptions,
+  RecordingUrlOpener? opener,
 }) async {
   // Tall enough for the whole summary, so the lazy list builds every row.
   tester.view.physicalSize = const Size(800, 2400);
@@ -82,6 +88,11 @@ Future<void> _pump(
         expensesRepositoryProvider.overrideWithValue(
           FakeExpensesRepository(expenses ?? _reference),
         ),
+        // The closing is an extra: by default the user is in the trial.
+        subscriptionRepositoryProvider.overrideWithValue(
+          subscriptions ?? FakeSubscriptionRepository(trialing),
+        ),
+        urlOpenerProvider.overrideWithValue(opener ?? RecordingUrlOpener()),
       ],
       child: const MaterialApp(home: ClosingScreen(flatId: 'flat-1')),
     ),
@@ -134,5 +145,112 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining(' paga '), findsNothing);
+  });
+
+  group('extras gate', () {
+    testWidgets('an account that never subscribed is offered the trial', (
+      tester,
+    ) async {
+      final subscriptions = FakeSubscriptionRepository();
+      final opener = RecordingUrlOpener();
+      await _pump(
+        tester,
+        archived: true,
+        subscriptions: subscriptions,
+        opener: opener,
+      );
+
+      expect(find.text('Prueba los extras gratis'), findsOneWidget);
+      expect(find.text('114,00$_eur'), findsNothing);
+
+      await tester.tap(find.text('Empezar la prueba gratis'));
+      await tester.pumpAndSettle();
+
+      expect(subscriptions.checkoutCalls, 1);
+      expect(opener.opened, [FakeSubscriptionRepository.checkout]);
+    });
+
+    testWidgets('a trial that ended without paying offers to subscribe', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        archived: true,
+        subscriptions: FakeSubscriptionRepository(
+          Subscription(
+            hasAccess: false,
+            status: SubscriptionStatus.canceled,
+            trialEnd: DateTime(2026, 12, 26),
+            currentPeriodEnd: DateTime(2026, 12, 26),
+          ),
+        ),
+      );
+
+      expect(find.text('Tu prueba ha terminado'), findsOneWidget);
+      expect(find.text('Suscribirme por 1 € al mes'), findsOneWidget);
+      expect(find.textContaining(' paga '), findsNothing);
+    });
+
+    testWidgets('a failed payment opens the portal to update the card', (
+      tester,
+    ) async {
+      final subscriptions = FakeSubscriptionRepository(
+        const Subscription(
+          hasAccess: false,
+          status: SubscriptionStatus.pastDue,
+        ),
+      );
+      final opener = RecordingUrlOpener();
+      await _pump(
+        tester,
+        archived: true,
+        subscriptions: subscriptions,
+        opener: opener,
+      );
+
+      await tester.tap(find.text('Actualizar la tarjeta'));
+      await tester.pumpAndSettle();
+
+      expect(subscriptions.portalCalls, 1);
+      expect(subscriptions.checkoutCalls, 0);
+      expect(opener.opened, [FakeSubscriptionRepository.portal]);
+    });
+
+    testWidgets('an active flat explains the closing without any paywall', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        archived: false,
+        subscriptions: FakeSubscriptionRepository(),
+      );
+
+      expect(
+        find.text('El cierre estará disponible cuando se archive el piso.'),
+        findsOneWidget,
+      );
+      expect(find.text('Prueba los extras gratis'), findsNothing);
+    });
+
+    testWidgets(
+      'an existing subscription is reported instead of a new checkout',
+      (tester) async {
+        final subscriptions = FakeSubscriptionRepository()
+          ..checkoutError = const AlreadySubscribed();
+        final opener = RecordingUrlOpener();
+        await _pump(
+          tester,
+          archived: true,
+          subscriptions: subscriptions,
+          opener: opener,
+        );
+
+        await tester.tap(find.text('Empezar la prueba gratis'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Ya tienes una suscripción.'), findsOneWidget);
+        expect(opener.opened, isEmpty);
+      },
+    );
   });
 }

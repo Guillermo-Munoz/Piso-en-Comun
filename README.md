@@ -17,9 +17,10 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 9. [Sincronización de la agenda](#sincronización-de-la-agenda)
 10. [Documentos privados](#documentos-privados)
 11. [Fotos: portada del piso, averías y perfil](#fotos-portada-del-piso-averías-y-perfil)
-12. [Publicar en Google Play](#publicar-en-google-play)
-13. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
-14. [Guion de la demostración](#guion-de-la-demostración)
+12. [Extras de pago con Stripe](#extras-de-pago-con-stripe)
+13. [Publicar en Google Play](#publicar-en-google-play)
+14. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
+15. [Guion de la demostración](#guion-de-la-demostración)
 
 ## Funcionalidades
 
@@ -30,7 +31,8 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 - **Agenda:** actividades agrupadas por día y hora, con filtro por categoría y día. Se actualiza en vivo entre dispositivos y se vuelve a leer al reconectar o al volver a la app.
 - **Gastos:** reparto a partes iguales (los céntimos sobrantes van en orden de selección) o por importes, filtros por categoría y por pagador, y resumen con «Debe recibir», «Debe aportar» y «Al día».
 - **Gastos recurrentes (ampliación):** el propietario guarda plantillas mensuales (alquiler, internet, etc.) con importe, pagador, reparto y día del mes. En «Generar gastos del mes» revisa cada gasto antes de crearlo, puede desmarcar plantillas y ajustar el importe de ese mes sin cambiar la plantilla. Con reparto personalizado, al ajustar el importe se edita también la parte de cada persona, y solo deja generar cuando la suma coincide. Si dos peticiones generan el mismo mes a la vez, se crea un solo gasto por plantilla. Los gastos generados son gastos normales: aparecen en la lista, en el resumen y en el cierre del periodo.
-- **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €.
+- **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €. Es un extra de pago.
+- **Extras de pago:** 30 días de prueba gratis y después 1 € al mes con Stripe, en modo de prueba. Solo desbloquea los extras (hoy, el cierre del periodo); todo lo que pide el enunciado, y también los gastos recurrentes, las fotos, las averías y las animaciones, sigue siendo gratis. Ver [Extras de pago con Stripe](#extras-de-pago-con-stripe).
 - **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
 - **Portada y averías:** el propietario pone una foto de portada a cada piso, y los miembros avisan de averías con una foto opcional, las marcan como arregladas y programan la visita del técnico (ver [Fotos](#fotos-portada-del-piso-averías-y-perfil)).
 - **Splash y animaciones:** al abrir la app en frío, la pantalla de carga nativa de Android da paso a una animación de unos 1,3 s mientras la app se carga debajo: el icono se encoge mientras aparece el brillo de la paleta, las cuatro bolas P·E·C·€ llegan desde los bordes y se juntan en el centro (el € aterriza el último con un pequeño rebote), aparece «Piso en Común» y todo se funde con la app. Solo se reproduce en un arranque en frío, usa la paleta y el tema que eligió cada usuario, y un toque la salta. Con «Quitar animaciones» activado en el sistema se reduce a un fundido corto. En el resto de la app, las listas entran escalonadas, los importes cuentan hasta su nuevo valor y el balance y las actividades de la agenda «saltan» cuando cambian, también cuando el cambio lo hace otro miembro. Cada pantalla entra con una transición, y la foto del piso viaja de su tarjeta en «Mis pisos» a la ficha del piso. Con «Quitar animaciones», todo aparece directamente.
@@ -100,8 +102,9 @@ El correo integrado de Supabase está pensado para pruebas y envía muy pocos me
 ## Pruebas
 
 ```bash
-flutter test                                  # 306 pruebas de Dart y de widgets
-npx supabase test db --remote                 # 289 comprobaciones pgTAP contra el proyecto vinculado
+flutter test                                  # 370 pruebas de Dart y de widgets
+npx supabase test db --remote                 # 325 comprobaciones pgTAP contra el proyecto vinculado
+npx deno test --node-modules-dir=none supabase/functions/_shared/  # reglas de las Edge Functions de Stripe
 dart run tool/check_concurrent_accept.dart    # criterio 3 contra la nube (requiere los datos de demostración)
 dart run tool/check_concurrent_generate.dart  # gastos recurrentes: dos generaciones simultáneas del mismo mes
 ```
@@ -141,6 +144,7 @@ lib/
 supabase/
   migrations/          esquema, restricciones, funciones y políticas, versionados
   tests/database/      pruebas pgTAP
+  functions/           Edge Functions de Stripe (Deno)
 tool/                  comprobación de concurrencia contra la nube
 ```
 
@@ -263,6 +267,49 @@ Las fotos se hacen con la cámara o se eligen de la galería y se reducen en el 
 - **Averías (`flat_issues`, `flat-issue-photos`):** propietarios y editores avisan con un título obligatorio y, si quieren, una descripción y una foto (`report_issue`, idempotente con el mismo identificador), y las marcan como arregladas o pendientes (`set_issue_status`). Las borra quien la avisó o el propietario (`delete_issue`, que devuelve la ruta de la foto para borrarla). Los lectores solo consultan y un piso archivado no admite cambios. Desde una avería, «Programar visita del técnico» abre el formulario de la agenda con la categoría Técnico y el título ya puestos. La pantalla del piso muestra cuántas averías hay pendientes.
 
 Al eliminar una cuenta, la app vacía también las carpetas de portada y de averías de los pisos que se borran enteros.
+
+## Extras de pago con Stripe
+
+Los extras (hoy, el cierre del periodo) cuestan 1 € al mes, con 30 días de prueba gratis la primera vez. Las funciones del enunciado nunca pasan por este pago, y tampoco los gastos recurrentes, las fotos, las averías ni las animaciones. Todo funciona en **modo de prueba**: no se cobra dinero real.
+
+**Cómo funciona**
+
+- `create-subscription-checkout` (Edge Function) abre Stripe Checkout en modo suscripción con el precio `STRIPE_PRICE_ID`. Usa un único cliente de Stripe por usuario, buscado por su id en Stripe, y decide con las suscripciones que Stripe tiene de ese cliente (no con la tabla, que se actualiza con el webhook): si hay una activa, en prueba, pendiente de pago o en pausa, responde 409 y no crea otra, así nadie paga dos veces. Añade `trial_period_days: 30` solo si el cliente nunca tuvo suscripción, así que la prueba se da una vez por cuenta.
+- `stripe-webhook` recibe los eventos `customer.subscription.*`, comprueba la firma de Stripe, vuelve a leer la suscripción en Stripe (los eventos pueden llegar tarde o desordenados) y guarda el estado en `subscriptions`. Un evento tardío de una suscripción antigua no puede cerrar una más nueva. Si la cuenta ya se eliminó, cancela la suscripción en Stripe en lugar de guardarla.
+- `create-portal-session` abre el portal de clientes de Stripe para cancelar o cambiar la tarjeta. Está en el perfil, en «Extras › Gestionar».
+- `checkout-return` es la página a la que vuelve Stripe. La app vuelve a leer la suscripción al volver a primer plano.
+- `public.my_subscription()` es la única regla de acceso: estado `trialing` o `active` **y** una fecha de fin de periodo que todavía no ha llegado. Sin fecha no hay acceso, así un webhook perdido nunca deja los extras abiertos.
+- Si una llamada a Stripe falla, la función responde 502 con el tipo y el código del error de Stripe (nunca el mensaje ni la clave), para diagnosticar una clave o un precio mal configurados sin abrir los registros.
+
+**Seguridad**
+
+- Solo el webhook escribe en `subscriptions`, con la clave de servicio. Cada usuario puede leer únicamente su fila; insertar, modificar o borrar está prohibido (`070_subscriptions_test.sql`).
+- Las claves de Stripe están solo en los secretos de Supabase, nunca en la app ni en el repositorio.
+- El cierre del periodo se calcula en la app con datos que el miembro ya puede leer, así que su bloqueo es de interfaz. Lo que garantiza el servidor es que nadie puede darse de alta como suscriptor.
+- Al eliminar la cuenta, su fila de `subscriptions` se borra con ella (`on delete cascade`).
+
+**Configuración** (en una cuenta de Stripe en modo de prueba)
+
+1. Crear un producto con un precio **recurrente** de 1,00 EUR al mes y copiar su `price_…`. Los 30 días de prueba no se configuran en el producto.
+2. Activar el portal de clientes en *Configuración › Facturación › Portal de clientes*.
+3. Aplicar la migración `supabase/migrations/20261203110000_subscriptions.sql` en el proyecto de Supabase (en el SQL Editor o con `npx supabase db push`).
+4. Desplegar las cuatro Edge Functions en el proyecto de Supabase: `create-subscription-checkout`, `create-portal-session`, `stripe-webhook` y `checkout-return`. Las dos últimas no exigen el JWT de Supabase (`supabase/config.toml`): Stripe no lo envía, y el webhook se autentica con la firma. Con la CLI:
+
+   ```bash
+   npx supabase functions deploy create-subscription-checkout
+   npx supabase functions deploy create-portal-session
+   npx supabase functions deploy stripe-webhook --no-verify-jwt
+   npx supabase functions deploy checkout-return --no-verify-jwt
+   ```
+
+5. En Stripe, *Desarrolladores › Webhooks › Añadir endpoint*, con la URL `https://<project-ref>.supabase.co/functions/v1/stripe-webhook` y los eventos `customer.subscription.created`, `.updated`, `.deleted`, `.paused`, `.resumed` y `.trial_will_end`. Copiar el secreto de firma (`whsec_…`) que muestra Stripe.
+6. Guardar los secretos en el panel de Supabase, en *Edge Functions › Secrets* (mejor con una clave restringida con permisos de escritura en Checkout Sessions, Customers, Customer portal y Subscriptions, y de lectura en Prices):
+   - `STRIPE_SECRET_KEY`: la clave secreta o restringida de prueba (`sk_test_…` o `rk_test_…`).
+   - `STRIPE_PRICE_ID`: el `price_…` del paso 1.
+   - `STRIPE_WEBHOOK_SECRET`: el `whsec_…` del paso 5.
+
+   `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las pone Supabase en todas las funciones. Ninguna clave va en la app ni en el repositorio.
+7. Probar: en un piso archivado, «Ver el cierre del periodo» › «Empezar la prueba gratis», con la tarjeta de prueba `4242 4242 4242 4242`, una fecha futura y cualquier CVC.
 
 ## Publicar en Google Play
 

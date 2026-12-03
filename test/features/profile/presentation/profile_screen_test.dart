@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:piso_en_comun/core/photos/photo_picker.dart';
 import 'package:piso_en_comun/core/photos/remote_photo.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_failure.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
+import 'package:piso_en_comun/features/documents/presentation/documents_providers.dart';
 import 'package:piso_en_comun/features/profile/domain/profile.dart';
 import 'package:piso_en_comun/features/profile/presentation/member_avatar.dart';
 import 'package:piso_en_comun/features/profile/presentation/profile_providers.dart';
 import 'package:piso_en_comun/features/profile/presentation/profile_screen.dart';
+import 'package:piso_en_comun/features/subscription/domain/subscription.dart';
+import 'package:piso_en_comun/features/subscription/presentation/subscription_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../../core/fake_photo_picker.dart';
 import '../../auth/fake_auth_repository.dart';
+import '../../subscription/fake_subscription_repository.dart';
 import '../fake_profile_repository.dart';
 
 const _paula = SignedIn(AppUser(id: 'paula', email: 'paula@test.local'));
@@ -22,6 +27,8 @@ Future<FakeAuthRepository> _pump(
   WidgetTester tester, {
   FakeProfileRepository? profiles,
   FakePhotoPicker? picker,
+  FakeSubscriptionRepository? subscriptions,
+  RecordingUrlOpener? opener,
 }) async {
   final auth = FakeAuthRepository(_paula);
   await tester.pumpWidget(
@@ -34,6 +41,10 @@ Future<FakeAuthRepository> _pump(
         avatarPhotoPickerProvider.overrideWithValue(
           picker ?? FakePhotoPicker(),
         ),
+        subscriptionRepositoryProvider.overrideWithValue(
+          subscriptions ?? FakeSubscriptionRepository(),
+        ),
+        urlOpenerProvider.overrideWithValue(opener ?? RecordingUrlOpener()),
       ],
       child: const MaterialApp(home: ProfileScreen()),
     ),
@@ -50,6 +61,8 @@ Future<void> _chooseFromGallery(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('es_ES'));
+
   group('profile photo', () {
     testWidgets('without a photo the disc shows the initial and only the '
         'change action', (tester) async {
@@ -164,6 +177,54 @@ void main() {
       find.text('No hay conexión. Comprueba tu red y vuelve a intentarlo.'),
       findsOneWidget,
     );
+  });
+
+  group('extras', () {
+    testWidgets('without a subscription the extras row has nothing to '
+        'manage', (tester) async {
+      await _pump(tester);
+
+      expect(find.text('Extras'), findsOneWidget);
+      expect(find.text('Sin suscripción'), findsOneWidget);
+      expect(find.text('Gestionar'), findsNothing);
+    });
+
+    testWidgets('a subscriber sees the trial end and opens the portal', (
+      tester,
+    ) async {
+      final subscriptions = FakeSubscriptionRepository(
+        Subscription(
+          hasAccess: true,
+          status: SubscriptionStatus.trialing,
+          trialEnd: DateTime(2026, 12, 26),
+        ),
+      );
+      final opener = RecordingUrlOpener();
+      await _pump(tester, subscriptions: subscriptions, opener: opener);
+
+      expect(find.text('Prueba gratis hasta el 26 dic 2026'), findsOneWidget);
+      await tester.ensureVisible(find.text('Gestionar'));
+      await tester.tap(find.text('Gestionar'));
+      await tester.pumpAndSettle();
+
+      expect(subscriptions.portalCalls, 1);
+      expect(opener.opened, [FakeSubscriptionRepository.portal]);
+    });
+
+    testWidgets('the profile works when the subscription cannot be read', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        subscriptions: FakeSubscriptionRepository()
+          ..fetchError = StateError('offline'),
+      );
+
+      expect(find.text('Extras'), findsNothing);
+      expect(find.text('Cambiar foto'), findsOneWidget);
+      expect(find.text('Guardar nombre'), findsOneWidget);
+      expect(find.text('Cerrar sesión'), findsOneWidget);
+    });
   });
 
   group('delete account', () {
