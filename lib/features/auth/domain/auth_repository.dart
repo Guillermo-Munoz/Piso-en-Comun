@@ -11,6 +11,10 @@ abstract interface class AuthRepository {
 
   Future<void> signIn({required String email, required String password});
 
+  /// Signs in, or creates the account the first time, with a Google
+  /// account. Returns false when the user closes Google's account picker.
+  Future<bool> signInWithGoogle();
+
   Future<SignUpResult> signUp({
     required String email,
     required String password,

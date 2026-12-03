@@ -19,5 +19,6 @@ String authFailureMessage(AuthFailure failure) => switch (failure) {
     'Tu sesión ha caducado. Vuelve a iniciar sesión.',
   AuthFailure.network =>
     'No hay conexión. Comprueba tu red y vuelve a intentarlo.',
+  AuthFailure.googleFailed => 'No se ha podido entrar con Google. Vuelve a intentarlo o entra con tu correo.',
   AuthFailure.unknown => 'Algo ha fallado. Inténtalo de nuevo.',
 };

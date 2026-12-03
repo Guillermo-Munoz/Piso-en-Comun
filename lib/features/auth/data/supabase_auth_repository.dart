@@ -15,15 +15,20 @@ import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_status.dart';
 import 'auth_error_mapping.dart';
+import 'google_id_token_source.dart';
 
 /// Buckets whose files live under `<flat_id>/`: emptied for the flats an
 /// account deletion removes entirely.
 const _flatBuckets = [documentsBucket, flatCoversBucket, issuePhotosBucket];
 
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._client);
+  SupabaseAuthRepository(this._client, {GoogleIdTokenSource? google})
+    : _google = google;
 
   final SupabaseClient _client;
+
+  /// Null in builds without Google sign in.
+  final GoogleIdTokenSource? _google;
 
   GoTrueClient get _auth => _client.auth;
 
@@ -54,6 +59,42 @@ class SupabaseAuthRepository implements AuthRepository {
       _guard(
         () => _auth.signInWithPassword(email: email.trim(), password: password),
       );
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    final google = _google;
+    if (google == null) {
+      throw const AuthFailureException(AuthFailure.googleFailed);
+    }
+    final String? idToken;
+    try {
+      idToken = await google.obtainIdToken();
+    } on GoogleSignInFailure catch (error) {
+      developer.log('Google sign in failed', name: 'auth', error: error);
+      throw const AuthFailureException(AuthFailure.googleFailed);
+    }
+    if (idToken == null) return false;
+
+    return _guard(() async {
+      try {
+        // The first time, this also creates the account: no password and
+        // no confirmation email, Google has already verified the address.
+        await _auth.signInWithIdToken(
+          provider: OAuthProvider.google,
+          idToken: idToken!,
+        );
+      } on AuthException catch (error) {
+        developer.log('Google token refused', name: 'auth', error: error);
+        final failure = authFailureFromException(error);
+        // A refused token is almost always a setup problem, not something
+        // the generic message would help with.
+        throw AuthFailureException(
+          failure == AuthFailure.unknown ? AuthFailure.googleFailed : failure,
+        );
+      }
+      return true;
+    });
+  }
 
   @override
   Future<SignUpResult> signUp({

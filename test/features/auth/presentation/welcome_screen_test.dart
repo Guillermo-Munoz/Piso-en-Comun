@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:piso_en_comun/features/auth/domain/auth_failure.dart';
+import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
+import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/auth/presentation/welcome_screen.dart';
 
-Future<void> _pump(WidgetTester tester, {Brightness? brightness}) async {
+import '../fake_auth_repository.dart';
+
+Future<void> _pump(
+  WidgetTester tester, {
+  Brightness? brightness,
+  bool google = false,
+  FakeAuthRepository? auth,
+}) async {
   final router = GoRouter(
     initialLocation: '/welcome',
     routes: [
@@ -15,9 +26,15 @@ Future<void> _pump(WidgetTester tester, {Brightness? brightness}) async {
     ],
   );
   await tester.pumpWidget(
-    MaterialApp.router(
-      theme: ThemeData(brightness: brightness ?? Brightness.light),
-      routerConfig: router,
+    ProviderScope(
+      overrides: [
+        googleSignInAvailableProvider.overrideWithValue(google),
+        authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
+      ],
+      child: MaterialApp.router(
+        theme: ThemeData(brightness: brightness ?? Brightness.light),
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -61,5 +78,59 @@ void main() {
     await tester.tap(find.text('Inicio'));
     await tester.pumpAndSettle();
     expect(find.text('Pantalla de login'), findsOneWidget);
+  });
+
+  group('Continuar con Google', () {
+    const google = 'Continuar con Google';
+
+    testWidgets('is hidden in builds without a Google client', (tester) async {
+      await _pump(tester);
+
+      expect(find.text(google), findsNothing);
+      expect(find.text('Inicio'), findsOneWidget);
+    });
+
+    testWidgets('signs in with the chosen Google account', (tester) async {
+      final auth = FakeAuthRepository();
+      await _pump(tester, google: true, auth: auth);
+
+      await tester.tap(find.text(google));
+      await tester.pumpAndSettle();
+
+      expect(auth.googleCalls, 1);
+      expect(auth.currentStatus, isA<SignedIn>());
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('closing the account picker says nothing', (tester) async {
+      final auth = FakeAuthRepository()..googleResult = false;
+      await _pump(tester, google: true, auth: auth);
+
+      await tester.tap(find.text(google));
+      await tester.pumpAndSettle();
+
+      expect(auth.googleCalls, 1);
+      expect(auth.currentStatus, isA<SignedOut>());
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text(google), findsOneWidget);
+    });
+
+    testWidgets('a failure explains it and offers the email', (tester) async {
+      final auth = FakeAuthRepository()
+        ..googleFailures.add(AuthFailure.googleFailed);
+      await _pump(tester, google: true, auth: auth);
+
+      await tester.tap(find.text(google));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'No se ha podido entrar con Google. '
+          'Vuelve a intentarlo o entra con tu correo.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Inicio'), findsOneWidget);
+    });
   });
 }

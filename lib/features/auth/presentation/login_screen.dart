@@ -11,6 +11,7 @@ import '../../../core/widgets/submit_button.dart';
 import '../domain/auth_failure.dart';
 import 'auth_messages.dart';
 import 'brand_header.dart';
+import 'google_sign_in_button.dart';
 import 'auth_providers.dart';
 import 'remembered_email.dart';
 import 'validators.dart';
@@ -122,6 +123,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               submitting: _submitting,
               onPressed: _submit,
             ),
+            const GoogleSignInButton(),
             TextButton(
               onPressed: () => context.push('/forgot-password'),
               child: const Text('¿Has olvidado la contraseña?'),

@@ -24,7 +24,7 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 
 ## Funcionalidades
 
-- **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible y foto. La foto se reduce en el móvil, se guarda en un bucket privado y solo la ven los compañeros de piso, dentro del círculo de color de cada miembro. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior. Desde el perfil se puede eliminar la cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)).
+- **Cuenta:** registro con confirmación de correo, inicio y cierre de sesión, recuperación de contraseña con un código enviado por correo y perfil con nombre visible y foto. La foto se reduce en el móvil, se guarda en un bucket privado y solo la ven los compañeros de piso, dentro del círculo de color de cada miembro. Si la sesión caduca, la app lo explica y lleva al inicio de sesión. Al cerrar sesión no queda ningún dato de la cuenta anterior. Desde el perfil se puede eliminar la cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)). Con «Continuar con Google», en la bienvenida y en el inicio de sesión, se entra o se crea la cuenta en dos toques, sin contraseña ni correo de confirmación, y el perfil toma el nombre de la cuenta de Google (ver [Entrar con Google](#entrar-con-google)).
 - **Mis pisos:** pisos o periodos ordenados por fecha de inicio, los archivados en una sección propia, y tarjetas con la foto de portada, nombre, dirección, fechas y rol.
 - **Pisos:** creación, edición, archivado y reactivación, que solo puede hacer el propietario.
 - **Invitaciones:** código de un solo uso válido 7 días y ligado al correo invitado. El propietario ve el estado de cada invitación, revoca las pendientes y cambia roles. Al crearla, el código también se envía por correo a la dirección invitada (con Resend, desde el dominio del autor del proyecto); si el envío falla, el código sigue en pantalla para compartirlo a mano.
@@ -68,7 +68,7 @@ Requisitos: Flutter 3.47 o superior (Dart 3.13); Node.js 20 o superior, solo par
    - Mantener activada la confirmación de correo (*Sign In / Providers › Email › Confirm email*). Las invitaciones se validan contra un correo verificado.
    - En *Emails › Reset Password*, incluir el código en la plantilla, por ejemplo `<p>Tu código: {{ .Token }}</p>`. La app recupera la contraseña con ese código, sin enlaces profundos.
 
-5. **Configuración de la app.** Copiar `env/dev.example.json` a `env/dev.json` y completar la URL del proyecto y su **clave publicable** (*Project Settings › API Keys*). `env/dev.json` está en `.gitignore`. Las claves secretas nunca van en la app ni en el repositorio.
+5. **Configuración de la app.** Copiar `env/dev.example.json` a `env/dev.json` y completar la URL del proyecto y su **clave publicable** (*Project Settings › API Keys*). `env/dev.json` está en `.gitignore`. Las claves secretas nunca van en la app ni en el repositorio. `GOOGLE_WEB_CLIENT_ID` es opcional: vacío, la app no muestra «Continuar con Google».
 
 6. **Datos de demostración:** ver la sección siguiente.
 
@@ -131,6 +131,8 @@ Las pruebas pgTAP se ejecutan dentro de una transacción que se deshace al termi
 | Ampliación: ajustar la factura de diciembre conserva el importe configurado para enero | `055_recurring_expenses_test.sql`, `month_plan_test.dart` y `recurring_screens_test.dart` |
 | Ampliación: estadísticas por mes (con los meses vacíos a cero), por categoría y por pagador | `test/features/expenses/domain/expense_stats_test.dart` y `expense_screens_test.dart` |
 | Ampliación: el PDF del cierre lleva el mismo resumen que la pantalla y se comparte con un nombre de archivo limpio | `closing_report_test.dart` y `closing_screen_test.dart` |
+| Ampliación: entrar con Google envía el ID token a Supabase; cerrar el selector no es un error; sin cliente de Google no hay botón | `supabase_auth_repository_google_test.dart`, `welcome_screen_test.dart` y `login_screen_test.dart` |
+| Ampliación: una cuenta de Google recibe su nombre en el perfil, no la parte del correo | `011_profile_names_from_google_test.sql` |
 
 `test/app/responsive_forms_test.dart` abre los formularios principales en un móvil de 320×568 con el teclado abierto y en una tablet.
 
@@ -270,6 +272,18 @@ Las fotos se hacen con la cámara o se eligen de la galería y se reducen en el 
 - **Averías (`flat_issues`, `flat-issue-photos`):** propietarios y editores avisan con un título obligatorio y, si quieren, una descripción y una foto (`report_issue`, idempotente con el mismo identificador), y las marcan como arregladas o pendientes (`set_issue_status`). Las borra quien la avisó o el propietario (`delete_issue`, que devuelve la ruta de la foto para borrarla). Los lectores solo consultan y un piso archivado no admite cambios. Desde una avería, «Programar visita del técnico» abre el formulario de la agenda con la categoría Técnico y el título ya puestos. La pantalla del piso muestra cuántas averías hay pendientes.
 
 Al eliminar una cuenta, la app vacía también las carpetas de portada y de averías de los pisos que se borran enteros.
+
+## Entrar con Google
+
+«Continuar con Google» usa el selector de cuentas nativo de Android (paquete `google_sign_in`) y entrega el ID token a Supabase con `signInWithIdToken`; no abre el navegador. La primera vez crea la cuenta: Google ya ha verificado el correo, así que no hay contraseña ni correo de confirmación. Si ya existía una cuenta con ese correo verificado, Supabase entra en ella. El perfil toma `full_name` (o `name`) de Google; el nombre que se escribe en el registro de la app sigue teniendo prioridad.
+
+Configuración, una sola vez:
+
+1. En [Google Cloud Console](https://console.cloud.google.com/), *APIs y servicios*: configurar la pantalla de consentimiento (externa, con el nombre de la app y un correo de soporte) y crear dos clientes OAuth en el mismo proyecto:
+   - **Aplicación web**: su *ID de cliente* es `GOOGLE_WEB_CLIENT_ID` y, con su secreto, se configura en Supabase.
+   - **Android**: paquete `com.pisoencomun.piso_en_comun` y la huella SHA-1 del certificado que firma el APK (`apksigner verify --print-certs <apk>`).
+2. En Supabase, *Authentication › Sign In / Providers › Google*: activarlo y pegar el ID y el secreto del cliente web. No hace falta *Skip nonce checks*: la app no envía nonce y Supabase solo lo comprueba si el token lo lleva.
+3. Añadir `"GOOGLE_WEB_CLIENT_ID": "<id>.apps.googleusercontent.com"` al archivo de `env/`. El ID de cliente no es secreto; el secreto del cliente web solo está en Supabase.
 
 ## Extras de pago con Stripe
 

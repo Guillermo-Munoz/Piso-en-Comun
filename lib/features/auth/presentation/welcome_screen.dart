@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/glow.dart';
+import 'google_sign_in_button.dart';
 
 const welcomeLightImage = 'assets/images/welcome_light.png';
 const welcomeDarkImage = 'assets/images/welcome_dark.png';
@@ -61,6 +62,7 @@ class WelcomeScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 28),
+                    const GoogleSignInButton(gapBelow: 12),
                     SizedBox(
                       width: double.infinity,
                       child: GlowButton(

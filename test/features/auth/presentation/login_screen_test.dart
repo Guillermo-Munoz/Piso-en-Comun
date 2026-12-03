@@ -11,10 +11,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake_auth_repository.dart';
 
-Future<void> _pumpLogin(WidgetTester tester, FakeAuthRepository repo) {
+Future<void> _pumpLogin(
+  WidgetTester tester,
+  FakeAuthRepository repo, {
+  bool google = false,
+}) {
   return tester.pumpWidget(
     ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
+        googleSignInAvailableProvider.overrideWithValue(google),
+      ],
       child: const MaterialApp(home: LoginScreen()),
     ),
   );
@@ -165,5 +172,25 @@ void main() {
     await _pumpLogin(tester, FakeAuthRepository());
 
     expect(find.byTooltip('Mostrar contraseña'), findsOneWidget);
+  });
+
+  testWidgets('the login also offers Google, which signs in', (tester) async {
+    final repo = FakeAuthRepository();
+    await _pumpLogin(tester, repo, google: true);
+
+    await tester.ensureVisible(find.text('Continuar con Google'));
+    await tester.tap(find.text('Continuar con Google'));
+    await tester.pumpAndSettle();
+
+    expect(repo.googleCalls, 1);
+    expect(repo.signInCalls, 0);
+  });
+
+  testWidgets('without a Google client the login has no Google button', (
+    tester,
+  ) async {
+    await _pumpLogin(tester, FakeAuthRepository());
+
+    expect(find.text('Continuar con Google'), findsNothing);
   });
 }

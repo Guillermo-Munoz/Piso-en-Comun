@@ -1,12 +1,29 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../data/google_id_token_source.dart';
 import '../data/supabase_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_status.dart';
 
+/// "Continuar con Google" shows only in builds given a Google client ID and
+/// on the phones the plugin supports.
+final googleSignInAvailableProvider = Provider<bool>(
+  (ref) =>
+      googleWebClientId.isNotEmpty &&
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS),
+);
+
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => SupabaseAuthRepository(Supabase.instance.client),
+  (ref) => SupabaseAuthRepository(
+    Supabase.instance.client,
+    google: ref.watch(googleSignInAvailableProvider)
+        ? PluginGoogleIdTokenSource(googleWebClientId)
+        : null,
+  ),
 );
 
 class AuthStatusNotifier extends Notifier<AuthStatus> {

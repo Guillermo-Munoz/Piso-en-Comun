@@ -10,6 +10,7 @@ enum AuthFailure {
   rateLimited,
   sessionExpired,
   network,
+  googleFailed,
   unknown,
 }
 

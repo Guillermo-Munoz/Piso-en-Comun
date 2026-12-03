@@ -40,6 +40,23 @@ class FakeAuthRepository implements AuthRepository {
     await signInCompleter?.future;
   }
 
+  /// What the next Google sign in does: true signs in as
+  /// [googleAccount], false is the user closing the picker.
+  bool googleResult = true;
+  AppUser googleAccount = const AppUser(id: 'google', email: 'g@gmail.test');
+  final googleFailures = <AuthFailure>[];
+  int googleCalls = 0;
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    googleCalls++;
+    if (googleFailures.isNotEmpty) {
+      throw AuthFailureException(googleFailures.removeAt(0));
+    }
+    if (googleResult) emit(SignedIn(googleAccount));
+    return googleResult;
+  }
+
   @override
   Future<SignUpResult> signUp({
     required String email,
