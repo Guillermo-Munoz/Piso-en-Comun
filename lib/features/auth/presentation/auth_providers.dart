@@ -7,14 +7,14 @@ import '../data/supabase_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_status.dart';
 
-/// "Continuar con Google" shows only in builds given a Google client ID and
-/// on the phones the plugin supports.
+/// "Continuar con Google" shows only in builds given a Google client ID, and
+/// only on Android: it is the only platform with a Google OAuth client set
+/// up (iOS would also need its own client ID and URL scheme).
 final googleSignInAvailableProvider = Provider<bool>(
   (ref) =>
       googleWebClientId.isNotEmpty &&
       !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS),
+      defaultTargetPlatform == TargetPlatform.android,
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(
