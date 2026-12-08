@@ -4,12 +4,15 @@
 // database keeps its SHA-256), so the app sends it here. The function only
 // sends when the caller owns the invitation's flat, the invitation is still
 // open and the code hashes to its token_hash, and only to the stored email:
-// it cannot be used to mail arbitrary text or addresses.
+// it cannot be used to mail arbitrary text or addresses. Each invitation is
+// emailed at most once and each account has a daily limit
+// (claim_invitation_email), so repeated calls cannot spend the Resend quota.
 //
 // Request:  POST { "invitation_id": uuid, "code": string } with the user JWT.
 // Responses: 200 { sent: true } · 400 invalid_request · 401 unauthorized ·
 // 403 not_flat_owner · 404 invitation_not_found · 409 invitation_not_open ·
-// 422 code_mismatch · 502 email_failed · 503 email_not_configured.
+// 409 already_sent · 422 code_mismatch · 429 daily_limit · 502 email_failed ·
+// 503 email_not_configured.
 import { admin, corsHeaders, json, userFrom } from '../_shared/clients.ts';
 import { buildEmail, formatCode, hashCode } from '../_shared/invitation_email.ts';
 
@@ -91,16 +94,29 @@ Deno.serve(async (req) => {
       code: formatCode(code),
     });
 
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(email),
+    const { data: claim, error: claimError } = await admin.rpc('claim_invitation_email', {
+      p_invitation_id: invitationId,
+      p_user_id: user.id,
     });
-    if (!response.ok) {
+    if (claimError) throw claimError;
+    if (claim === 'already_sent') return json({ error: 'already_sent' }, 409);
+    if (claim === 'daily_limit') return json({ error: 'daily_limit' }, 429);
+
+    let sent = false;
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(email),
+      });
       // Status only: the body may echo request details, never log the key.
-      console.error('resend_failed', response.status);
-      return json({ error: 'email_failed' }, 502);
+      if (!response.ok) console.error('resend_failed', response.status);
+      sent = response.ok;
+    } finally {
+      // Nothing was sent: give the claim back so the owner can retry.
+      if (!sent) await admin.rpc('release_invitation_email', { p_invitation_id: invitationId });
     }
+    if (!sent) return json({ error: 'email_failed' }, 502);
     return json({ sent: true });
   } catch (error) {
     const e = error as { code?: string };
