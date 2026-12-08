@@ -20,6 +20,11 @@ Future<void> main() async {
   await Supabase.initialize(
     url: env.supabaseUrl,
     publishableKey: env.supabasePublishableKey,
+    // No flow signs in through a redirect (Google uses a native ID token and
+    // password recovery an emailed code). Left on, any app could hand
+    // MainActivity a link carrying another account's tokens and replace the
+    // session.
+    authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
   );
 
   final prefs = await SharedPreferences.getInstance();
