@@ -213,6 +213,8 @@ Google Play exige poder borrar la cuenta desde la app. En el perfil, «Eliminar 
 
 El perfil se conserva sin datos personales porque los gastos, los repartos, las actividades y los documentos de los pisos compartidos apuntan a él: así los balances de los demás no cambian. Por eso `profiles.id` ya no tiene clave foránea a `auth.users`. Una cuenta eliminada no aparece como pagador ni participante en los gastos nuevos, pero sigue en los que ya la incluían.
 
+Un token de acceso emitido antes del borrado sigue siendo válido hasta que caduca, así que el acceso no depende solo de él: `private.caller_is_active()` exige que el perfil de quien llama no esté eliminado. Lo usan `flat_role` (y con ella todos los permisos de piso y la escucha de la agenda), `shares_flat_with`, la política de edición del perfil y `create_flat`. Desde el momento del borrado, ese token ya no lee los pisos, no renombra el perfil ni crea pisos.
+
 ## Permisos
 
 | Acción | Propietario | Editor | Lector |
