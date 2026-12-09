@@ -64,7 +64,9 @@ enum _FlatAction { edit, archive, reactivate }
 
 /// The flat's home on a laptop: a summary column and a sections column.
 const _twoColumnWidth = 1120.0;
-const _sectionsColumnWidth = 360.0;
+
+/// The left column on a laptop: photo, balance and next activity.
+const _sideColumnWidth = 400.0;
 
 class _FlatDetail extends ConsumerStatefulWidget {
   const _FlatDetail({
@@ -196,23 +198,23 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
               maxWidth: twoColumns ? _twoColumnWidth : readableContentWidth,
               minSide: 20,
             );
-            final header = Entrance(
-              child: _FlatHeader(
-                myFlat: widget.myFlat,
-                besidePhoto: twoColumns,
-              ),
+            final members = Entrance(
+              index: 1,
+              child: _MemberOrbs(flatId: flatId),
             );
-            final summary = [
-              Entrance(index: 1, child: _MemberOrbs(flatId: flatId)),
-              const SizedBox(height: 14),
-              Entrance(index: 2, child: _BalanceHero(flatId: flatId)),
-              const SizedBox(height: 22),
-              Entrance(index: 3, child: _NextActivity(flatId: flatId)),
-            ];
+            final balance = Entrance(
+              index: 2,
+              child: _BalanceHero(flatId: flatId),
+            );
+            final nextActivity = Entrance(
+              index: 3,
+              child: _NextActivity(flatId: flatId),
+            );
             final sections = Entrance(
               index: 4,
               child: _Sections(flatId: flatId),
             );
+            final hasPhoto = _flat.coverPath != null;
             return ListView(
               padding: EdgeInsets.fromLTRB(side, 0, side, 112),
               children: [
@@ -241,25 +243,64 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                       ],
                     ),
                   ),
-                header,
-                // On a laptop the flat sits on top, across both columns.
-                SizedBox(height: twoColumns ? 28 : 16),
                 if (twoColumns)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: summary,
+                  // On a laptop the photo, balance and notes stand on the
+                  // left; the flat's data, members and sections on the
+                  // right, as three separate blocks.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: _sideColumnWidth,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (hasPhoto) ...[
+                                Entrance(
+                                  child: _FlatHeader(
+                                    myFlat: widget.myFlat,
+                                    part: _HeaderPart.photo,
+                                  ),
+                                ),
+                                const SizedBox(height: 22),
+                              ],
+                              balance,
+                              const SizedBox(height: 22),
+                              nextActivity,
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 40),
-                      SizedBox(width: _sectionsColumnWidth, child: sections),
-                    ],
+                        const SizedBox(width: 40),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Entrance(
+                                child: _FlatHeader(
+                                  myFlat: widget.myFlat,
+                                  part: _HeaderPart.details,
+                                ),
+                              ),
+                              const SizedBox(height: 28),
+                              members,
+                              const SizedBox(height: 28),
+                              sections,
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   )
                 else ...[
-                  ...summary,
+                  Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
+                  const SizedBox(height: 16),
+                  members,
+                  const SizedBox(height: 14),
+                  balance,
+                  const SizedBox(height: 22),
+                  nextActivity,
                   const SizedBox(height: 22),
                   sections,
                 ],
@@ -272,36 +313,28 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
   }
 }
 
+/// Which part of the flat's header to show: a laptop splits the photo and
+/// the data into separate columns; a phone shows both, stacked.
+enum _HeaderPart { both, photo, details }
+
 class _FlatHeader extends StatelessWidget {
-  const _FlatHeader({required this.myFlat, this.besidePhoto = false});
+  const _FlatHeader({required this.myFlat, this.part = _HeaderPart.both});
 
   final MyFlat myFlat;
-
-  /// On a laptop the flat's data sits beside its photo; on a phone, below.
-  final bool besidePhoto;
-
-  /// The photo's width when the data sits beside it.
-  static const sidePhotoWidth = 320.0;
+  final _HeaderPart part;
 
   @override
   Widget build(BuildContext context) {
     final flat = myFlat.flat;
-    final details = _details(context);
-    if (flat.coverPath == null) return details;
-    final photo = FlatCoverImage(flat: flat, hero: true);
-    if (besidePhoto) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: sidePhotoWidth, child: photo),
-            const SizedBox(width: 24),
-            Expanded(child: details),
-          ],
-        ),
-      );
+    if (part == _HeaderPart.details) return _details(context);
+    if (flat.coverPath == null) {
+      return part == _HeaderPart.photo
+          ? const SizedBox.shrink()
+          : _details(context);
     }
+    final photo = FlatCoverImage(flat: flat, hero: true);
+    if (part == _HeaderPart.photo) return photo;
+    final details = _details(context);
     // The flat's photo, stuck on the door above its name.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

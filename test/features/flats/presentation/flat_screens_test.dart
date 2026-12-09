@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/features/agenda/presentation/agenda_providers.dart';
 import 'package:piso_en_comun/app/theme.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
@@ -17,6 +18,7 @@ import 'package:piso_en_comun/features/issues/presentation/issues_providers.dart
 import 'package:piso_en_comun/core/photos/remote_photo.dart';
 import 'package:piso_en_comun/features/profile/presentation/profile_providers.dart';
 
+import '../../agenda/fake_agenda_repository.dart';
 import '../../auth/fake_auth_repository.dart';
 import '../../issues/fakes.dart';
 import '../../invitations/fake_invitations_repository.dart';
@@ -39,6 +41,7 @@ Future<ProviderContainer> _pump(
         authRepositoryProvider.overrideWithValue(FakeAuthRepository(_paula)),
         flatsRepositoryProvider.overrideWithValue(flats),
         profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+        agendaRepositoryProvider.overrideWithValue(FakeAgendaRepository()),
         invitationsRepositoryProvider.overrideWithValue(
           FakeInvitationsRepository(),
         ),
@@ -145,9 +148,7 @@ void main() {
       expect(address.left, greaterThan(photo.right));
     });
 
-    testWidgets('a phone keeps the flat data under the photo', (
-      tester,
-    ) async {
+    testWidgets('a phone keeps the flat data under the photo', (tester) async {
       await pumpAt(tester, const Size(400, 900), coverPath: 'flat-1/c');
 
       final photo = tester.getRect(find.byType(FlatCoverImage));
@@ -155,26 +156,27 @@ void main() {
       expect(title.top, greaterThan(photo.bottom));
     });
 
-    testWidgets('a laptop window shows the flat on top, then two columns', (
-      tester,
-    ) async {
+    testWidgets('a laptop window keeps photo and notes left, flat, members and '
+        'sections right', (tester) async {
       await pumpAt(tester, const Size(1600, 900), coverPath: 'flat-1/c');
 
       final photo = tester.getRect(find.byType(FlatCoverImage));
+      final notes = tester.getRect(find.text('Nada pendiente en la agenda.'));
+      final title = tester.getRect(find.text('Piso Lavapiés'));
       final members = tester.getRect(find.text('Miembros'));
       final agenda = tester.getRect(find.text('Agenda'));
-      // The photo and the flat's data sit above both columns.
-      expect(members.top, greaterThan(photo.bottom));
-      expect(agenda.top, greaterThan(photo.bottom));
-      // Below them, the sections stand beside the members, balance and
-      // next activity.
-      expect(agenda.left, greaterThan(members.right));
-      expect((agenda.top - members.top).abs(), lessThan(40));
+      // Left column: the photo, then the notes under it.
+      expect(notes.top, greaterThan(photo.bottom));
+      expect(notes.right, lessThanOrEqualTo(photo.right + 1));
+      // Right column: the flat's data, its members, then the sections.
+      for (final block in [title, members, agenda]) {
+        expect(block.left, greaterThan(photo.right));
+      }
+      expect(members.top, greaterThan(title.bottom));
+      expect(agenda.top, greaterThan(members.bottom));
     });
 
-    testWidgets('a phone keeps the sections under the summary', (
-      tester,
-    ) async {
+    testWidgets('a phone keeps the sections under the summary', (tester) async {
       await pumpAt(tester, const Size(400, 900));
       await tester.scrollUntilVisible(find.text('Agenda'), 200);
 
@@ -207,9 +209,7 @@ void main() {
         ),
     ];
 
-    testWidgets('a laptop window shows the flats side by side', (
-      tester,
-    ) async {
+    testWidgets('a laptop window shows the flats side by side', (tester) async {
       tester.view
         ..physicalSize = const Size(1600, 900)
         ..devicePixelRatio = 1;
