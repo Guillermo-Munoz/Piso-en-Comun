@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
@@ -113,7 +114,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: centeredPadding(
+              context,
+              top: 8,
+              bottom: 8,
+              side: 12,
+              maxWidth: _agendaMaxWidth,
+            ),
             child: Row(
               children: [
                 if (_day case final day?)
@@ -159,7 +166,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                         )
                       : LayoutBuilder(
                           builder: (context, constraints) => ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
+                            padding: centeredPadding(
+                              context,
+                              bottom: 112,
+                              maxWidth: _agendaMaxWidth,
+                            ),
                             children: [
                               for (final day in days) ...[
                                 Padding(
@@ -177,7 +188,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                                   ),
                                 ),
                                 _NoteGrid(
-                                  width: constraints.maxWidth - 32,
+                                  width:
+                                      constraints.maxWidth -
+                                      2 *
+                                          centeredInset(
+                                            constraints.maxWidth,
+                                            maxWidth: _agendaMaxWidth,
+                                          ),
                                   children: [
                                     for (final (i, activity)
                                         in day.activities.indexed)
@@ -211,18 +228,22 @@ const _tilts = [-1.6, 1.2, -0.7, 1.7, -1.1];
 
 /// Notes in as many columns as fit, each at least [minNoteWidth] wide: one
 /// full-width note per row on a phone, two on a tablet, up to four.
+/// Room for four notes side by side: the agenda uses a wide window for more
+/// columns instead of wider notes.
+const _agendaMaxWidth = 4 * _NoteGrid.minNoteWidth + 3 * _NoteGrid.gap;
+
 class _NoteGrid extends StatelessWidget {
   const _NoteGrid({required this.width, required this.children});
 
   /// Wide enough for a long title and the time range on one or two lines.
   static const minNoteWidth = 280.0;
+  static const gap = 14.0;
 
   final double width;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    const gap = 14.0;
     final columns = ((width + gap) / (minNoteWidth + gap)).floor().clamp(1, 4);
     final noteWidth = (width - gap * (columns - 1)) / columns;
     return Wrap(
@@ -300,10 +321,7 @@ class _ActivityNote extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(
-                timeRangeLabel(activity),
-                style: textTheme.titleLarge,
-              ),
+              Text(timeRangeLabel(activity), style: textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(
                 activity.title,
@@ -312,10 +330,7 @@ class _ActivityNote extends ConsumerWidget {
                 ),
               ),
               if (activity.area case final area? when area.isNotEmpty)
-                Text(
-                  area,
-                  style: textTheme.bodyMedium,
-                ),
+                Text(area, style: textTheme.bodyMedium),
             ],
           ),
         ),

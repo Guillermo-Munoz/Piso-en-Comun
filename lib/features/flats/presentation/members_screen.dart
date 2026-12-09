@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
@@ -53,7 +54,7 @@ class MembersScreen extends ConsumerWidget {
               return ref.read(flatMembersProvider(flatId).future);
             },
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: centeredPadding(context, side: 0, bottom: 96),
               children: [
                 for (final member in value)
                   _MemberTile(

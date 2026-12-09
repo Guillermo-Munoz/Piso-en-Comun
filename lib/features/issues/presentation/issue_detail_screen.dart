@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
@@ -137,7 +138,7 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
         false;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: centeredPadding(context, top: 8, bottom: 32),
       children: [
         if (issue.photoPath != null) ...[
           // The whole photo, letterboxed, at a height that leaves the

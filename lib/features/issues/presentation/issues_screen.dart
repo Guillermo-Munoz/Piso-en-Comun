@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
@@ -57,7 +58,7 @@ class IssuesScreen extends ConsumerWidget {
                   onAction: canReport ? report : null,
                 )
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                  padding: centeredPadding(context, top: 8, bottom: 112),
                   children: [
                     for (final (index, issue) in list.indexed)
                       Entrance(

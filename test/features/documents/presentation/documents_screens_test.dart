@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/core/layout/adaptive_layout.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/documents/domain/document.dart';
@@ -109,6 +110,29 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(opener.opened.single.toString(), 'https://example.test/signed/d1');
+    });
+
+    testWidgets('on a laptop window the list is a centred column', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1600, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        location: '/documents',
+        repo: FakeDocumentsRepository([_contract]),
+        opener: FakeUrlOpener(),
+      );
+
+      final side = (1600 - readableContentWidth) / 2;
+      final row = find.ancestor(
+        of: find.text('Contrato'),
+        matching: find.byType(ListTile),
+      );
+      expect(tester.getTopLeft(row).dx, greaterThanOrEqualTo(side));
+      expect(tester.getTopRight(row).dx, lessThanOrEqualTo(1600 - side));
     });
 
     testWidgets('a file the account cannot access is explained', (

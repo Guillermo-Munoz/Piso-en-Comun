@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
@@ -74,7 +75,7 @@ class _Closing extends ConsumerWidget {
         String name(String id) => names[id] ?? '…';
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+          padding: centeredPadding(context, top: 20, bottom: 40),
           children: [
             Text(flat.title, style: textTheme.headlineSmall),
             Text(

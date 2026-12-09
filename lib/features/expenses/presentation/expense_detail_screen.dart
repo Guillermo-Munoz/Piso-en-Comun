@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
@@ -104,7 +105,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
               false;
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: centeredPadding(context, top: 16, bottom: 16),
             children: [
               Text(expense.title, style: textTheme.headlineSmall),
               Text(

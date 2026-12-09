@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../app/theme.dart';
@@ -116,7 +117,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          padding: centeredPadding(context, top: 8, side: 12),
           child: Row(
             children: [
               DropdownButton<String?>(
@@ -173,7 +174,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                             : 'No hay gastos con estos filtros.',
                       )
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                        padding: centeredPadding(context, top: 8, bottom: 112),
                         children: [
                           for (final (index, expense) in visible.indexed)
                             Entrance(
@@ -263,7 +264,7 @@ class _BalanceSummary extends ConsumerWidget {
           (max, m) => m.balanceCents.abs() > max ? m.balanceCents.abs() : max,
         );
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
+          padding: centeredPadding(context, top: 20, bottom: 112),
           children: [
             Entrance(
               child: Column(

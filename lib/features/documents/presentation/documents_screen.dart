@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../app/theme.dart';
@@ -102,7 +103,7 @@ class DocumentsScreen extends ConsumerWidget {
                   message: 'Todavía no hay documentos.',
                 )
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                  padding: centeredPadding(context, top: 8, bottom: 112),
                   children: [
                     for (final (index, document) in list.indexed)
                       Entrance(
