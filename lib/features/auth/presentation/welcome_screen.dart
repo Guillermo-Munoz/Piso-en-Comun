@@ -13,10 +13,6 @@ const welcomeDarkImage = 'assets/images/welcome_dark.png';
 const _lightGround = Color(0xFFEDE4FC);
 const _darkGround = Color(0xFF120F1A);
 
-/// The drawn scene's shape: the illustration is 848 x 1264 and the scene
-/// takes its top 780 px; the rest is plain ground for the text.
-const _sceneAspectRatio = 848 / 780;
-
 /// First screen without a session: flatmates sticking notes on the fridge
 /// door, the app's name and one action, "Inicio", that opens the login.
 class WelcomeScreen extends StatelessWidget {
@@ -79,8 +75,8 @@ class _NarrowWelcome extends StatelessWidget {
   }
 }
 
-/// A laptop: the whole scene in a card on the left, the name and a button
-/// of normal width on the right.
+/// A laptop: the scene fills the left side, top to bottom, and fades out
+/// towards the centre; the name and a button of normal width on the right.
 class _WideWelcome extends StatelessWidget {
   const _WideWelcome({required this.image});
 
@@ -88,46 +84,43 @@ class _WideWelcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Padding(
-            padding: const EdgeInsets.all(48),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 6,
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: _sceneAspectRatio,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(28),
-                        child: Image.asset(
-                          image,
-                          fit: BoxFit.cover,
-                          alignment: Alignment.topCenter,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 64),
-                Expanded(
-                  flex: 5,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 400),
-                      child: const _Intro(),
-                    ),
-                  ),
-                ),
-              ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          flex: 11,
+          child: ShaderMask(
+            // Fully drawn on the left, gone into the ground at its right
+            // edge, so the two halves meet without a seam.
+            shaderCallback: (bounds) => const LinearGradient(
+              colors: [Colors.white, Colors.white, Colors.transparent],
+              stops: [0, 0.75, 1],
+            ).createShader(bounds),
+            blendMode: BlendMode.dstIn,
+            child: Image.asset(
+              image,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              excludeFromSemantics: true,
             ),
           ),
         ),
-      ),
+        Expanded(
+          flex: 9,
+          child: SafeArea(
+            left: false,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 48),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: const _Intro(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

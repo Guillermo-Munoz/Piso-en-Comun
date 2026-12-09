@@ -81,9 +81,7 @@ void main() {
     expect(find.text('Pantalla de login'), findsOneWidget);
   });
 
-  testWidgets('a laptop window shows the scene beside a normal button', (
-    tester,
-  ) async {
+  testWidgets('a laptop window fills the left with the scene', (tester) async {
     tester.view
       ..physicalSize = const Size(1920, 1080)
       ..devicePixelRatio = 1;
@@ -93,9 +91,14 @@ void main() {
     final scene = tester.getRect(find.byType(Image));
     final title = tester.getRect(find.text('Piso en Común'));
     final button = tester.getRect(find.byType(GlowButton));
-    // The whole scene fits in the window, beside the name.
-    expect(scene.bottom, lessThanOrEqualTo(1080));
+    // The scene fills the left side, top to bottom, beside the name.
+    expect(scene.left, 0);
+    expect(scene.top, 0);
+    expect(scene.height, 1080);
+    expect(scene.width, greaterThanOrEqualTo(1920 / 2));
     expect(scene.right, lessThan(title.left));
+    // It fades out towards the centre.
+    expect(find.byType(ShaderMask), findsOneWidget);
     expect(button.left, greaterThan(scene.right));
     expect(button.width, lessThanOrEqualTo(400));
   });
