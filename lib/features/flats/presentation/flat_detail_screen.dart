@@ -65,8 +65,9 @@ enum _FlatAction { edit, archive, reactivate }
 /// The flat's home on a laptop: a summary column and a sections column.
 const _twoColumnWidth = 1120.0;
 
-/// The left column on a laptop: photo, balance and next activity.
-const _sideColumnWidth = 400.0;
+/// The right column on a laptop: the flat's data, members and sections.
+/// The left one, with the photo, balance and notes, takes the rest.
+const _infoColumnWidth = 420.0;
 
 class _FlatDetail extends ConsumerStatefulWidget {
   const _FlatDetail({
@@ -252,8 +253,7 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          width: _sideColumnWidth,
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -273,7 +273,8 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                           ),
                         ),
                         const SizedBox(width: 40),
-                        Expanded(
+                        SizedBox(
+                          width: _infoColumnWidth,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [

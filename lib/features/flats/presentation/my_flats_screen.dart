@@ -38,10 +38,15 @@ class MyFlatsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: GlowButton(
-        onPressed: () => context.push('/flats/new'),
-        icon: Icons.add_home_outlined,
-        label: 'Nuevo piso',
+      // Centred and floating above the bottom edge, in reach of either thumb.
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: GlowButton(
+          onPressed: () => context.push('/flats/new'),
+          icon: Icons.add_home_outlined,
+          label: 'Nuevo piso',
+        ),
       ),
       body: ConnectionRecovery(
         provider: myFlatsProvider,
@@ -232,6 +237,8 @@ class _FlatCardState extends ConsumerState<FlatCard> {
                     FlatCoverImage(
                       flat: flat.flat,
                       hero: true,
+                      // A short strip, so the card stays about the flat.
+                      aspectRatio: 2,
                       opacity: archived ? 0.45 : 1,
                     ),
                     if (canChangePhoto)

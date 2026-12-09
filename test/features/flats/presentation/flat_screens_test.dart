@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/core/widgets/glow.dart';
 import 'package:piso_en_comun/features/agenda/presentation/agenda_providers.dart';
 import 'package:piso_en_comun/app/theme.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
@@ -174,6 +175,8 @@ void main() {
       }
       expect(members.top, greaterThan(title.bottom));
       expect(agenda.top, greaterThan(members.bottom));
+      // The photo's column is the wide one.
+      expect(title.left - photo.left, greaterThan(1120 / 2));
     });
 
     testWidgets('a phone keeps the sections under the summary', (tester) async {
@@ -235,6 +238,47 @@ void main() {
       expect(rects.map((r) => r.left).toSet(), hasLength(1));
       expect(rects.map((r) => r.top).toSet(), hasLength(3));
       expect(rects.first.width, 400 - 32);
+    });
+
+    testWidgets('the new flat button floats centred above the bottom', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1600, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, threeFlats(), const MyFlatsScreen());
+
+      final button = tester.getRect(find.byType(GlowButton));
+      expect((button.center.dx - 800).abs(), lessThan(1));
+      expect(button.bottom, lessThanOrEqualTo(900 - 32));
+    });
+
+    testWidgets('a card photo is a short strip, not a tall block', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1600, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        FakeFlatsRepository(
+          myFlat: MyFlat(
+            flat: testFlat(coverPath: 'flat-1/c'),
+            role: FlatRole.owner,
+          ),
+        ),
+        const MyFlatsScreen(),
+      );
+
+      final photo = tester.getRect(
+        find.descendant(
+          of: find.byType(FlatCoverImage),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      expect(photo.width / photo.height, greaterThanOrEqualTo(2));
     });
   });
 
