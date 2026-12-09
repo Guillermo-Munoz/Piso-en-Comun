@@ -246,6 +246,13 @@ void main() {
       expect(find.text('Inicio'), findsOneWidget);
     });
 
+    testWidgets('shows no debug banner', (tester) async {
+      await open(tester, const PisoEnComunApp());
+      await tester.pump();
+
+      expect(find.byType(CheckedModeBanner), findsNothing);
+    });
+
     testWidgets('is routed underneath while the splash plays', (tester) async {
       await open(tester, const PisoEnComunApp(showSplash: true));
       await tester.pump();

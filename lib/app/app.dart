@@ -20,6 +20,7 @@ class PisoEnComunApp extends ConsumerWidget {
     final appearance = ref.watch(appearanceProvider);
     return MaterialApp.router(
       title: 'Piso en Común',
+      debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light, appearance.palette),
       darkTheme: buildTheme(Brightness.dark, appearance.palette),
       themeMode: appearance.mode,
