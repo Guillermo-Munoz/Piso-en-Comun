@@ -103,7 +103,11 @@ void main() {
   });
 
   group('flat home layout', () {
-    Future<void> pumpAt(WidgetTester tester, Size size) async {
+    Future<void> pumpAt(
+      WidgetTester tester,
+      Size size, {
+      String? coverPath,
+    }) async {
       tester.view
         ..physicalSize = size
         ..devicePixelRatio = 1;
@@ -111,11 +115,37 @@ void main() {
       await _pump(
         tester,
         FakeFlatsRepository(
-          myFlat: MyFlat(flat: testFlat(), role: FlatRole.owner),
+          myFlat: MyFlat(
+            flat: testFlat(coverPath: coverPath),
+            role: FlatRole.owner,
+          ),
         ),
         const FlatDetailScreen(flatId: 'flat-1'),
       );
     }
+
+    testWidgets('a laptop window puts the flat data beside the photo', (
+      tester,
+    ) async {
+      await pumpAt(tester, const Size(1600, 900), coverPath: 'flat-1/c');
+
+      final photo = tester.getRect(find.byType(FlatCoverImage));
+      final title = tester.getRect(find.text('Piso Lavapiés'));
+      final address = tester.getRect(find.text('Calle Mayor 1'));
+      expect(title.left, greaterThan(photo.right));
+      expect(title.top, lessThan(photo.bottom));
+      expect(address.left, greaterThan(photo.right));
+    });
+
+    testWidgets('a phone keeps the flat data under the photo', (
+      tester,
+    ) async {
+      await pumpAt(tester, const Size(400, 900), coverPath: 'flat-1/c');
+
+      final photo = tester.getRect(find.byType(FlatCoverImage));
+      final title = tester.getRect(find.text('Piso Lavapiés'));
+      expect(title.top, greaterThan(photo.bottom));
+    });
 
     testWidgets('a laptop window puts the sections beside the summary', (
       tester,

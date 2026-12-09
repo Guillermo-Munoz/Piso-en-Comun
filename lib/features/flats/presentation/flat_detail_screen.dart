@@ -197,7 +197,12 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
               minSide: 20,
             );
             final summary = [
-              Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
+              Entrance(
+                child: _FlatHeader(
+                  myFlat: widget.myFlat,
+                  besidePhoto: twoColumns,
+                ),
+              ),
               const SizedBox(height: 16),
               Entrance(index: 1, child: _MemberOrbs(flatId: flatId)),
               const SizedBox(height: 14),
@@ -273,24 +278,54 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
 }
 
 class _FlatHeader extends StatelessWidget {
-  const _FlatHeader({required this.myFlat});
+  const _FlatHeader({required this.myFlat, this.besidePhoto = false});
 
   final MyFlat myFlat;
 
+  /// On a laptop the flat's data sits beside its photo; on a phone, below.
+  final bool besidePhoto;
+
+  /// The photo's width when the data sits beside it.
+  static const sidePhotoWidth = 320.0;
+
   @override
   Widget build(BuildContext context) {
+    final flat = myFlat.flat;
+    final details = _details(context);
+    if (flat.coverPath == null) return details;
+    final photo = FlatCoverImage(flat: flat, hero: true);
+    if (besidePhoto) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: sidePhotoWidth, child: photo),
+            const SizedBox(width: 24),
+            Expanded(child: details),
+          ],
+        ),
+      );
+    }
+    // The flat's photo, stuck on the door above its name.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        photo,
+        const SizedBox(height: 16),
+        details,
+      ],
+    );
+  }
+
+  Widget _details(BuildContext context) {
     final flat = myFlat.flat;
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // The flat's photo, stuck on the door above its name.
-        if (flat.coverPath != null) ...[
-          const SizedBox(height: 8),
-          FlatCoverImage(flat: flat, hero: true),
-          const SizedBox(height: 16),
-        ],
         Text(flat.title, style: textTheme.displaySmall),
         const SizedBox(height: 6),
         Text(
