@@ -71,11 +71,12 @@ begin
       updated_at = now()
   where email in ('ana.demo@example.com', 'marcos.demo@example.com', 'lucia.demo@example.com');
 
+  -- Paula shows exactly the four seeded flats, so the first demo flat goes.
+  -- Expense splits reference its members, so its expenses go first.
+  delete from public.expenses where flat_id = 'a0000000-0000-4000-8000-000000000001';
+  delete from public.flats where id = 'a0000000-0000-4000-8000-000000000001';
+
   -- The first demo data labelled its flats; real-looking data does not.
-  update public.flats set title = 'Piso Lavapiés',
-    description = 'Tercero con balcón a la calle, cerca del metro de Lavapiés.'
-  where id = 'a0000000-0000-4000-8000-000000000001'
-    and title = 'Piso Lavapiés (demo)';
   update public.flats set title = 'Verano en Cádiz'
   where id = 'a0000000-0000-4000-8000-000000000002'
     and title = 'Verano en Cádiz (Ana)';
