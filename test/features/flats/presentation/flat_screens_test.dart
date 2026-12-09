@@ -102,6 +102,59 @@ void main() {
     );
   });
 
+  group('Mis pisos layout', () {
+    MyFlat flat(String id, String title) => MyFlat(
+      flat: Flat(
+        id: id,
+        title: title,
+        address: 'Calle Mayor 1',
+        startDate: DateTime(2026, 9, 1),
+        endDate: DateTime(2027, 6, 30),
+      ),
+      role: FlatRole.owner,
+    );
+    FakeFlatsRepository threeFlats() => FakeFlatsRepository(
+      myFlat: flat('flat-1', 'Lavapiés'),
+      otherFlats: [flat('flat-2', 'Cádiz'), flat('flat-3', 'Bilbao')],
+    );
+    List<Rect> cardRects(WidgetTester tester) => [
+      for (final title in ['Lavapiés', 'Cádiz', 'Bilbao'])
+        tester.getRect(
+          find.ancestor(of: find.text(title), matching: find.byType(Card)),
+        ),
+    ];
+
+    testWidgets('a laptop window shows the flats side by side', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1600, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, threeFlats(), const MyFlatsScreen());
+
+      final rects = cardRects(tester);
+      expect(rects.map((r) => r.top).toSet(), hasLength(1));
+      expect(rects.map((r) => r.left).toSet(), hasLength(3));
+      for (final rect in rects) {
+        expect(rect.width, lessThan(1600 / 3));
+      }
+    });
+
+    testWidgets('a phone keeps one flat under another', (tester) async {
+      tester.view
+        ..physicalSize = const Size(400, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, threeFlats(), const MyFlatsScreen());
+
+      final rects = cardRects(tester);
+      expect(rects.map((r) => r.left).toSet(), hasLength(1));
+      expect(rects.map((r) => r.top).toSet(), hasLength(3));
+      expect(rects.first.width, 400 - 32);
+    });
+  });
+
   testWidgets('an archived flat says it is read-only', (tester) async {
     final repo = FakeFlatsRepository(
       myFlat: MyFlat(flat: testFlat(archived: true), role: FlatRole.editor),

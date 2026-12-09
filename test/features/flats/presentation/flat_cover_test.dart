@@ -200,8 +200,8 @@ void main() {
           matching: find.byType(AspectRatio),
         ),
       );
+      expect(size.width, lessThanOrEqualTo(maxCoverBannerWidth));
       expect(size.height, lessThanOrEqualTo(maxCoverBannerWidth * 9 / 16));
-      expect(size.width, maxCoverBannerWidth);
     });
 
     testWidgets('the owner changes the cover from the card', (tester) async {

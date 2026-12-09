@@ -6,6 +6,7 @@ import '../../../core/formatting/dates.dart';
 import '../../../app/appearance_sheet.dart';
 import '../../../app/theme.dart';
 import '../../../core/errors/error_messages.dart';
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
@@ -78,28 +79,84 @@ class _FlatList extends StatelessWidget {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = centeredInset(
+          constraints.maxWidth,
+          maxWidth: _FlatGrid.maxWidth,
+        );
+        final width = constraints.maxWidth - 2 * side;
+        return ListView(
+          padding: EdgeInsets.fromLTRB(side, 8, side, 112),
+          children: [
+            if (groups.active.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('No tienes pisos activos.'),
+              ),
+            _FlatGrid(
+              width: width,
+              children: [
+                for (final (index, flat) in groups.active.indexed)
+                  Entrance(
+                    key: ValueKey(flat.flat.id),
+                    index: index,
+                    child: FlatCard(flat: flat),
+                  ),
+              ],
+            ),
+            if (groups.archived.isNotEmpty)
+              ExpansionTile(
+                title: Text('Archivados (${groups.archived.length})'),
+                tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+                children: [
+                  _FlatGrid(
+                    width: width,
+                    children: [
+                      for (final flat in groups.archived) FlatCard(flat: flat),
+                    ],
+                  ),
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One card per row on a phone; on a wider window, up to three side by
+/// side instead of one stretched card.
+class _FlatGrid extends StatelessWidget {
+  const _FlatGrid({required this.width, required this.children});
+
+  static const minCardWidth = 340.0;
+  static const gap = 16.0;
+  static const maxColumns = 3;
+
+  /// Three cards of comfortable width; past it the grid stays centred.
+  static const maxWidth = maxColumns * 380.0 + (maxColumns - 1) * gap;
+
+  final double width;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final columns = ((width + gap) / (minCardWidth + gap)).floor().clamp(
+      1,
+      maxColumns,
+    );
+    if (columns == 1) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    final cardWidth = (width - gap * (columns - 1)) / columns;
+    return Wrap(
+      spacing: gap,
       children: [
-        if (groups.active.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('No tienes pisos activos.'),
-          ),
-        for (final (index, flat) in groups.active.indexed)
-          Entrance(
-            key: ValueKey(flat.flat.id),
-            index: index,
-            child: FlatCard(flat: flat),
-          ),
-        if (groups.archived.isNotEmpty)
-          ExpansionTile(
-            title: Text('Archivados (${groups.archived.length})'),
-            tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-            children: [
-              for (final flat in groups.archived) FlatCard(flat: flat),
-            ],
-          ),
+        for (final child in children) SizedBox(width: cardWidth, child: child),
       ],
     );
   }

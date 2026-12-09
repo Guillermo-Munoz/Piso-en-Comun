@@ -5,10 +5,17 @@ import 'package:piso_en_comun/features/flats/domain/flats_repository.dart';
 /// In-memory [FlatsRepository]. Set [failNextFetchFlat] to make the next
 /// fetchFlat throw, simulating a failed reload.
 class FakeFlatsRepository implements FlatsRepository {
-  FakeFlatsRepository({required this.myFlat, this.members = const []});
+  FakeFlatsRepository({
+    required this.myFlat,
+    this.members = const [],
+    this.otherFlats = const [],
+  });
 
   MyFlat myFlat;
   List<FlatMember> members;
+
+  /// Listed in "Mis pisos" after [myFlat].
+  List<MyFlat> otherFlats;
   bool failNextFetchFlat = false;
 
   /// Drafts passed to [updateFlat], in order.
@@ -21,7 +28,10 @@ class FakeFlatsRepository implements FlatsRepository {
   Object? coverError;
 
   @override
-  Future<List<MyFlat>> fetchMyFlats(String userId) async => [myFlat];
+  Future<List<MyFlat>> fetchMyFlats(String userId) async => [
+    myFlat,
+    ...otherFlats,
+  ];
 
   @override
   Future<MyFlat> fetchFlat({
