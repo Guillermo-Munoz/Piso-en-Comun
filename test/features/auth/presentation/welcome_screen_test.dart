@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:piso_en_comun/core/widgets/glow.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_failure.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
@@ -78,6 +79,35 @@ void main() {
     await tester.tap(find.text('Inicio'));
     await tester.pumpAndSettle();
     expect(find.text('Pantalla de login'), findsOneWidget);
+  });
+
+  testWidgets('a laptop window shows the scene beside a normal button', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1920, 1080)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    final scene = tester.getRect(find.byType(Image));
+    final title = tester.getRect(find.text('Piso en Común'));
+    final button = tester.getRect(find.byType(GlowButton));
+    // The whole scene fits in the window, beside the name.
+    expect(scene.bottom, lessThanOrEqualTo(1080));
+    expect(scene.right, lessThan(title.left));
+    expect(button.left, greaterThan(scene.right));
+    expect(button.width, lessThanOrEqualTo(400));
+  });
+
+  testWidgets('a phone keeps the button across the screen', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 860)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    expect(tester.getRect(find.byType(GlowButton)).width, 400 - 48);
   });
 
   group('Continuar con Google', () {
