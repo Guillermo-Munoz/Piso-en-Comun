@@ -14,7 +14,9 @@ class Invitation {
   });
 
   final String id;
-  final String email;
+
+  /// Null for a QR invitation, which any confirmed account can use.
+  final String? email;
   final FlatRole role;
   final DateTime createdAt;
   final DateTime expiresAt;
@@ -63,6 +65,11 @@ class JoinResult {
 /// Same normalization as `private.normalize_invitation_code` on the server.
 String normalizeInvitationCode(String code) =>
     code.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
+
+/// How long a QR invitation lasts: `create_qr_invitation` sets the same on
+/// the server, which is what decides. The app only uses it for the
+/// countdown.
+const qrInvitationLifetime = Duration(minutes: 1);
 
 /// Marks a QR as a Piso en Común invitation, so a scan of any other QR is
 /// never sent to the server as a code.

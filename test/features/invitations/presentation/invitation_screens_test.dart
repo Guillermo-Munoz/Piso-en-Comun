@@ -10,6 +10,7 @@ import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
 import 'package:piso_en_comun/features/flats/presentation/flats_providers.dart';
 import 'package:piso_en_comun/features/flats/presentation/members_screen.dart';
+import 'package:piso_en_comun/features/invitations/domain/invitation.dart';
 import 'package:piso_en_comun/features/invitations/presentation/invitations_providers.dart';
 import 'package:piso_en_comun/features/invitations/presentation/invite_screen.dart';
 import 'package:piso_en_comun/features/invitations/presentation/join_flat_screen.dart';
@@ -158,6 +159,7 @@ void main() {
 
       await tester.tap(find.text('QR'));
       await tester.pumpAndSettle();
+      expect(find.textContaining('El QR caduca al minuto'), findsOneWidget);
       await tester.tap(find.text('Simular escaneo'));
       await tester.pumpAndSettle();
 
@@ -224,25 +226,62 @@ void main() {
     });
   });
 
-  testWidgets('the owner can show the invitation as a QR', (tester) async {
-    final repo = FakeInvitationsRepository();
-    await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+  group('Invitar por QR', () {
+    testWidgets('generates a QR without asking for an email', (tester) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
 
-    await tester.enterText(find.byType(TextFormField), 'ana@test.local');
-    await tester.tap(find.text('Crear invitación'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('QR'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextFormField), findsNothing);
 
-    expect(find.byType(QrImageView), findsNothing);
-    await tester.tap(find.text('QR'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Lector'));
+      await tester.tap(find.text('Generar QR'));
+      await tester.pumpAndSettle();
 
-    final qr = tester.widget<QrImageView>(find.byType(QrImageView));
-    expect(qr.semanticsLabel, contains('ana@test.local'));
-    expect(find.text('ABCDE-23456'), findsNothing);
+      expect(repo.qrCreations, [('flat-1', FlatRole.reader)]);
+      expect(repo.createCalls, 0);
+      expect(repo.sentEmails, isEmpty);
+      expect(find.byType(QrImageView), findsOneWidget);
+      expect(find.text('Caduca en 1:00'), findsOneWidget);
+    });
 
-    await tester.tap(find.text('Código'));
-    await tester.pumpAndSettle();
-    expect(find.text('ABCDE-23456'), findsOneWidget);
+    testWidgets('counts down and offers another QR at zero', (tester) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+      await tester.tap(find.text('QR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Generar QR'));
+      await tester.pumpAndSettle();
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Caduca en 0:59'), findsOneWidget);
+      expect(find.text('Generar otro QR'), findsNothing);
+
+      await tester.pump(const Duration(seconds: 59));
+      expect(find.byType(QrImageView), findsNothing);
+      expect(find.text('El QR ha caducado.'), findsOneWidget);
+
+      await tester.tap(find.text('Generar otro QR'));
+      await tester.pumpAndSettle();
+      expect(repo.qrCreations, hasLength(2));
+      expect(find.byType(QrImageView), findsOneWidget);
+      expect(find.text('Caduca en 1:00'), findsOneWidget);
+    });
+
+    testWidgets('an email invitation shows only its code', (tester) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+      await tester.enterText(find.byType(TextFormField), 'ana@test.local');
+      await tester.tap(find.text('Crear invitación'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ABCDE-23456'), findsOneWidget);
+      expect(find.text('QR'), findsNothing);
+      expect(find.byType(QrImageView), findsNothing);
+    });
   });
 
   testWidgets('inviting shows the code once to share it', (tester) async {
@@ -328,6 +367,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.roleChanges, [('ana', FlatRole.reader)]);
+    });
+
+    testWidgets('a QR invitation is listed without an email', (tester) async {
+      final repo = FakeInvitationsRepository()
+        ..invitations.add(
+          Invitation(
+            id: 'qr-1',
+            email: null,
+            role: FlatRole.reader,
+            createdAt: DateTime(2026, 12, 9),
+            expiresAt: DateTime(2026, 12, 9, 0, 1),
+          ),
+        );
+      await _pump(tester, location: '/flats/flat-1/members', invitations: repo);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Invitación por QR'), findsOneWidget);
     });
 
     testWidgets('an editor only sees the member list', (tester) async {

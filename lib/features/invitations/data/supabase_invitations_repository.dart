@@ -20,7 +20,7 @@ class SupabaseInvitationsRepository implements InvitationsRepository {
       for (final row in rows)
         Invitation(
           id: row['id'] as String,
-          email: row['email'] as String,
+          email: row['email'] as String?,
           role: FlatRole.parse(row['role'] as String),
           createdAt: _time(row['created_at'])!,
           expiresAt: _time(row['expires_at'])!,
@@ -39,6 +39,22 @@ class SupabaseInvitationsRepository implements InvitationsRepository {
     final row = await _firstRow('create_invitation', {
       'p_flat_id': flatId,
       'p_email': email.trim(),
+      'p_role': role.name,
+    });
+    return CreatedInvitation(
+      invitationId: row['invitation_id'] as String,
+      code: row['code'] as String,
+      expiresAt: _time(row['expires_at'])!,
+    );
+  }
+
+  @override
+  Future<CreatedInvitation> createQr({
+    required String flatId,
+    required FlatRole role,
+  }) async {
+    final row = await _firstRow('create_qr_invitation', {
+      'p_flat_id': flatId,
       'p_role': role.name,
     });
     return CreatedInvitation(

@@ -208,7 +208,7 @@ class _InvitationsSection extends ConsumerWidget {
             children: [
               for (final invitation in value)
                 ListTile(
-                  title: Text(invitation.email),
+                  title: Text(invitation.email ?? 'Invitación por QR'),
                   subtitle: Text(
                     '${roleLabel(invitation.role)} · '
                     '${invitationStatusLabel(invitation.statusAt(now))} · '

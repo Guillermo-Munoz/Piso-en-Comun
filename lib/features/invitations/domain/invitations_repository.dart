@@ -11,6 +11,13 @@ abstract interface class InvitationsRepository {
     required FlatRole role,
   });
 
+  /// A QR invitation: no email, single use, valid [qrInvitationLifetime].
+  /// It revokes the flat's previous open QR invitation.
+  Future<CreatedInvitation> createQr({
+    required String flatId,
+    required FlatRole role,
+  });
+
   /// Emails [code] to the invitation's address. Only works right after
   /// [create], the only moment the code is known; throws when sending fails.
   Future<void> sendInvitationEmail({

@@ -140,7 +140,7 @@ class _JoinFlatScreenState extends ConsumerState<JoinFlatScreen> {
   List<Widget> _qrFields() => [
     const Text(
       'Apunta la cámara al QR que te enseña el propietario del piso. '
-      'Tienes que haber iniciado sesión con el correo al que se envió.',
+      'El QR caduca al minuto: si ha caducado, pídele que genere otro.',
     ),
     AspectRatio(
       aspectRatio: 1,

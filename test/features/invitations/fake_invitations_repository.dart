@@ -47,6 +47,22 @@ class FakeInvitationsRepository implements InvitationsRepository {
     );
   }
 
+  /// (flatId, role) of every QR invitation created.
+  final qrCreations = <(String, FlatRole)>[];
+
+  @override
+  Future<CreatedInvitation> createQr({
+    required String flatId,
+    required FlatRole role,
+  }) async {
+    qrCreations.add((flatId, role));
+    return CreatedInvitation(
+      invitationId: 'qr${qrCreations.length}',
+      code: 'QRCDE-2345${qrCreations.length}',
+      expiresAt: DateTime.now().add(qrInvitationLifetime),
+    );
+  }
+
   @override
   Future<void> sendInvitationEmail({
     required String invitationId,
