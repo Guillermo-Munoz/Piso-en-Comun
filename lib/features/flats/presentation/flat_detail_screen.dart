@@ -7,6 +7,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
 import '../../agenda/domain/activity.dart';
@@ -60,6 +61,10 @@ class FlatDetailScreen extends ConsumerWidget {
 }
 
 enum _FlatAction { edit, archive, reactivate }
+
+/// The flat's home on a laptop: a summary column and a sections column.
+const _twoColumnWidth = 1120.0;
+const _sectionsColumnWidth = 360.0;
 
 class _FlatDetail extends ConsumerStatefulWidget {
   const _FlatDetail({
@@ -180,43 +185,87 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
           ref.invalidate(issuesProvider(flatId));
           return ref.refresh(flatProvider(flatId).future);
         },
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
-          children: [
-            if (widget.refreshError case final error?)
-              StaleDataBanner(error: error, onRetry: widget.onRetry),
-            if (_flat.isArchived)
-              Card(
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const ListTile(
-                      leading: Icon(Icons.inventory_2_outlined),
-                      title: Text('Piso archivado'),
-                      subtitle: Text('Solo se puede consultar.'),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // A laptop window shows the summary and the sections side by
+            // side; a phone (or a narrow window) keeps one column.
+            final twoColumns =
+                windowSizeFor(constraints.maxWidth) == WindowSize.expanded;
+            final side = centeredInset(
+              constraints.maxWidth,
+              maxWidth: twoColumns ? _twoColumnWidth : readableContentWidth,
+              minSide: 20,
+            );
+            final summary = [
+              Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
+              const SizedBox(height: 16),
+              Entrance(index: 1, child: _MemberOrbs(flatId: flatId)),
+              const SizedBox(height: 14),
+              Entrance(index: 2, child: _BalanceHero(flatId: flatId)),
+              const SizedBox(height: 22),
+              Entrance(index: 3, child: _NextActivity(flatId: flatId)),
+            ];
+            final sections = Entrance(
+              index: 4,
+              child: _Sections(flatId: flatId),
+            );
+            return ListView(
+              padding: EdgeInsets.fromLTRB(side, 0, side, 112),
+              children: [
+                if (widget.refreshError case final error?)
+                  StaleDataBanner(error: error, onRetry: widget.onRetry),
+                if (_flat.isArchived)
+                  Card(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const ListTile(
+                          leading: Icon(Icons.inventory_2_outlined),
+                          title: Text('Piso archivado'),
+                          subtitle: Text('Solo se puede consultar.'),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(56, 0, 8, 8),
+                          child: TextButton.icon(
+                            onPressed: () =>
+                                context.push('/flats/$flatId/closing'),
+                            icon: const Icon(Icons.fact_check_outlined),
+                            label: const Text('Ver el cierre del periodo'),
+                          ),
+                        ),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(56, 0, 8, 8),
-                      child: TextButton.icon(
-                        onPressed: () => context.push('/flats/$flatId/closing'),
-                        icon: const Icon(Icons.fact_check_outlined),
-                        label: const Text('Ver el cierre del periodo'),
+                  ),
+                if (twoColumns)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: summary,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            Entrance(child: _FlatHeader(myFlat: widget.myFlat)),
-            const SizedBox(height: 16),
-            Entrance(index: 1, child: _MemberOrbs(flatId: flatId)),
-            const SizedBox(height: 14),
-            Entrance(index: 2, child: _BalanceHero(flatId: flatId)),
-            const SizedBox(height: 22),
-            Entrance(index: 3, child: _NextActivity(flatId: flatId)),
-            const SizedBox(height: 22),
-            Entrance(index: 4, child: _Sections(flatId: flatId)),
-          ],
+                      const SizedBox(width: 40),
+                      SizedBox(
+                        width: _sectionsColumnWidth,
+                        // Level with the photo or the flat's name.
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: sections,
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  ...summary,
+                  const SizedBox(height: 22),
+                  sections,
+                ],
+              ],
+            );
+          },
         ),
       ),
     );

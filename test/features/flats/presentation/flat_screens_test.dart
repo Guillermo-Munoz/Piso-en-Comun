@@ -102,6 +102,45 @@ void main() {
     );
   });
 
+  group('flat home layout', () {
+    Future<void> pumpAt(WidgetTester tester, Size size) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        FakeFlatsRepository(
+          myFlat: MyFlat(flat: testFlat(), role: FlatRole.owner),
+        ),
+        const FlatDetailScreen(flatId: 'flat-1'),
+      );
+    }
+
+    testWidgets('a laptop window puts the sections beside the summary', (
+      tester,
+    ) async {
+      await pumpAt(tester, const Size(1600, 900));
+
+      final title = tester.getRect(find.text('Piso Lavapiés'));
+      final agenda = tester.getRect(find.text('Agenda'));
+      expect(agenda.left, greaterThan(title.right));
+      expect(agenda.top, lessThan(title.bottom + 200));
+    });
+
+    testWidgets('a phone keeps the sections under the summary', (
+      tester,
+    ) async {
+      await pumpAt(tester, const Size(400, 900));
+      await tester.scrollUntilVisible(find.text('Agenda'), 200);
+
+      final title = tester.getRect(find.text('Piso Lavapiés'));
+      final agenda = tester.getRect(find.text('Agenda'));
+      expect(agenda.left, lessThan(title.right));
+      expect(agenda.top, greaterThan(title.bottom));
+    });
+  });
+
   group('Mis pisos layout', () {
     MyFlat flat(String id, String title) => MyFlat(
       flat: Flat(
