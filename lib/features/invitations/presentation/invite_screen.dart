@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/errors/error_view.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
 import '../../auth/presentation/validators.dart';
 import '../../flats/domain/flat.dart';
+import '../../flats/presentation/flats_providers.dart';
 import '../domain/invitation.dart';
 import 'invitations_providers.dart';
 
@@ -113,6 +115,31 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     }
   }
 
+  /// Whether someone has already joined with [qr]. A failed check counts as
+  /// not yet: the next one tries again.
+  Future<bool> _qrUsed(CreatedInvitation qr) async {
+    try {
+      final invitations = await ref
+          .read(invitationsRepositoryProvider)
+          .fetchInvitations(widget.flatId);
+      return invitations.any(
+        (i) => i.id == qr.invitationId && i.usedAt != null,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The QR did its job: back to the flat, which now lists the new member.
+  void _onQrUsed() {
+    refreshFlat(ref, widget.flatId);
+    ref.invalidate(flatInvitationsProvider(widget.flatId));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Alguien se ha unido al piso con el QR.')),
+    );
+    context.go('/flats/${widget.flatId}');
+  }
+
   void _inviteAnother() => setState(() {
     _created = null;
     _qr = null;
@@ -140,6 +167,8 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
         regenerating: _submitting,
         error: _error,
         onRegenerate: _createQr,
+        checkUsed: () => _qrUsed(qr),
+        onUsed: _onQrUsed,
         onDone: _inviteAnother,
       );
     }
@@ -296,6 +325,8 @@ class _CreatedInvitationView extends StatelessWidget {
   }
 }
 
+const _usePollInterval = Duration(seconds: 2);
+
 /// The QR with a countdown. The server decides when it expires; the
 /// countdown starts when the QR arrives, so it ends a moment after the
 /// server's minute, never before.
@@ -307,6 +338,8 @@ class _QrInvitationView extends StatefulWidget {
     required this.regenerating,
     required this.error,
     required this.onRegenerate,
+    required this.checkUsed,
+    required this.onUsed,
     required this.onDone,
   });
 
@@ -315,6 +348,10 @@ class _QrInvitationView extends StatefulWidget {
   final bool regenerating;
   final String? error;
   final VoidCallback onRegenerate;
+
+  /// Asked every [_usePollInterval] while the QR is live.
+  final Future<bool> Function() checkUsed;
+  final VoidCallback onUsed;
   final VoidCallback onDone;
 
   @override
@@ -325,18 +362,38 @@ class _QrInvitationViewState extends State<_QrInvitationView> {
   late int _secondsLeft = qrInvitationLifetime.inSeconds;
   Timer? _timer;
 
+  /// Checks whether someone has used the QR; at most 30 requests a minute.
+  Timer? _pollTimer;
+  bool _checking = false;
+
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() => _secondsLeft--);
-      if (_secondsLeft <= 0) timer.cancel();
+      if (_secondsLeft <= 0) {
+        timer.cancel();
+        _pollTimer?.cancel();
+      }
     });
+    _pollTimer = Timer.periodic(_usePollInterval, (_) => _checkUsed());
+  }
+
+  Future<void> _checkUsed() async {
+    if (_checking) return;
+    _checking = true;
+    final used = await widget.checkUsed();
+    _checking = false;
+    if (!mounted || !used) return;
+    _timer?.cancel();
+    _pollTimer?.cancel();
+    widget.onUsed();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _pollTimer?.cancel();
     super.dispose();
   }
 

@@ -270,6 +270,41 @@ void main() {
       expect(find.text('Caduca en 1:00'), findsOneWidget);
     });
 
+    testWidgets('when someone uses the QR the owner goes back to the flat', (
+      tester,
+    ) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+      await tester.tap(find.text('QR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Generar QR'));
+      await tester.pumpAndSettle();
+
+      // Nobody has scanned it yet: the QR stays.
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byType(QrImageView), findsOneWidget);
+
+      repo.invitations.add(
+        Invitation(
+          id: 'qr1',
+          email: null,
+          role: FlatRole.editor,
+          createdAt: DateTime.now(),
+          expiresAt: DateTime.now().add(qrInvitationLifetime),
+          usedAt: DateTime.now(),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Piso flat-1'), findsOneWidget);
+      expect(
+        find.text('Alguien se ha unido al piso con el QR.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('an email invitation shows only its code', (tester) async {
       final repo = FakeInvitationsRepository();
       await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
