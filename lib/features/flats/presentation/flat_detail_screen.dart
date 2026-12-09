@@ -196,14 +196,13 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
               maxWidth: twoColumns ? _twoColumnWidth : readableContentWidth,
               minSide: 20,
             );
-            final summary = [
-              Entrance(
-                child: _FlatHeader(
-                  myFlat: widget.myFlat,
-                  besidePhoto: twoColumns,
-                ),
+            final header = Entrance(
+              child: _FlatHeader(
+                myFlat: widget.myFlat,
+                besidePhoto: twoColumns,
               ),
-              const SizedBox(height: 16),
+            );
+            final summary = [
               Entrance(index: 1, child: _MemberOrbs(flatId: flatId)),
               const SizedBox(height: 14),
               Entrance(index: 2, child: _BalanceHero(flatId: flatId)),
@@ -242,6 +241,9 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                       ],
                     ),
                   ),
+                header,
+                // On a laptop the flat sits on top, across both columns.
+                SizedBox(height: twoColumns ? 28 : 16),
                 if (twoColumns)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,14 +255,7 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                         ),
                       ),
                       const SizedBox(width: 40),
-                      SizedBox(
-                        width: _sectionsColumnWidth,
-                        // Level with the photo or the flat's name.
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: sections,
-                        ),
-                      ),
+                      SizedBox(width: _sectionsColumnWidth, child: sections),
                     ],
                   )
                 else ...[

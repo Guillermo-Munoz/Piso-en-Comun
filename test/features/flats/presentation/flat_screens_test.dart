@@ -119,6 +119,14 @@ void main() {
             flat: testFlat(coverPath: coverPath),
             role: FlatRole.owner,
           ),
+          members: [
+            FlatMember(
+              userId: 'paula',
+              displayName: 'Paula',
+              role: FlatRole.owner,
+              joinedAt: DateTime(2026, 9, 1),
+            ),
+          ],
         ),
         const FlatDetailScreen(flatId: 'flat-1'),
       );
@@ -147,15 +155,21 @@ void main() {
       expect(title.top, greaterThan(photo.bottom));
     });
 
-    testWidgets('a laptop window puts the sections beside the summary', (
+    testWidgets('a laptop window shows the flat on top, then two columns', (
       tester,
     ) async {
-      await pumpAt(tester, const Size(1600, 900));
+      await pumpAt(tester, const Size(1600, 900), coverPath: 'flat-1/c');
 
-      final title = tester.getRect(find.text('Piso Lavapiés'));
+      final photo = tester.getRect(find.byType(FlatCoverImage));
+      final members = tester.getRect(find.text('Miembros'));
       final agenda = tester.getRect(find.text('Agenda'));
-      expect(agenda.left, greaterThan(title.right));
-      expect(agenda.top, lessThan(title.bottom + 200));
+      // The photo and the flat's data sit above both columns.
+      expect(members.top, greaterThan(photo.bottom));
+      expect(agenda.top, greaterThan(photo.bottom));
+      // Below them, the sections stand beside the members, balance and
+      // next activity.
+      expect(agenda.left, greaterThan(members.right));
+      expect((agenda.top - members.top).abs(), lessThan(40));
     });
 
     testWidgets('a phone keeps the sections under the summary', (
