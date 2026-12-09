@@ -287,6 +287,7 @@ class _MemberOrbs extends ConsumerWidget {
     final memberColors = GlowColors.of(context).memberColorsFor(members);
     final userId = ref.watch(currentUserProvider)?.id;
     final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       label: 'Miembros: ${members.length}',
@@ -296,35 +297,29 @@ class _MemberOrbs extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: ExcludeSemantics(
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final member in members)
-                  SizedBox(
-                    width: 60,
-                    child: Column(
-                      children: [
-                        MemberAvatar(
-                          color: memberColors[member.userId]!,
-                          name: member.displayName,
-                          avatarPath: member.avatarPath,
-                          size: 48,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          member.userId == userId
-                              ? 'Tú'
-                              : member.displayName.trim().isEmpty
-                              ? 'Sin nombre'
-                              : member.displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.labelMedium,
-                        ),
-                      ],
+                // Same look as the section rows below, so the block reads
+                // as something to open.
+                Row(
+                  children: [
+                    Icon(Icons.group_outlined, color: colors.primary),
+                    const SizedBox(width: 12),
+                    Text('Miembros', style: textTheme.titleMedium),
+                    const Spacer(),
+                    Text(
+                      'Ver todos',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _orbs(members, memberColors, userId, textTheme),
               ],
             ),
           ),
@@ -332,6 +327,43 @@ class _MemberOrbs extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _orbs(
+    List<FlatMember> members,
+    Map<String, Color> memberColors,
+    String? userId,
+    TextTheme textTheme,
+  ) => Wrap(
+    spacing: 14,
+    runSpacing: 12,
+    children: [
+      for (final member in members)
+        SizedBox(
+          width: 60,
+          child: Column(
+            children: [
+              MemberAvatar(
+                color: memberColors[member.userId]!,
+                name: member.displayName,
+                avatarPath: member.avatarPath,
+                size: 48,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                member.userId == userId
+                    ? 'Tú'
+                    : member.displayName.trim().isEmpty
+                    ? 'Sin nombre'
+                    : member.displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelMedium,
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
 }
 
 /// The current user's balance, the hero of the flat's home: a card in the

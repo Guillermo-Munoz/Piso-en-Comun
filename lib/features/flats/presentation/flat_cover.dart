@@ -11,6 +11,10 @@ import 'flats_providers.dart';
 /// The flat's cover photo, like a photo stuck on the fridge door: a wide
 /// banner with card corners, or a small [FlatCoverImage.thumbnail] in place
 /// of the flat's magnet. Shows nothing when the flat has no cover.
+/// The widest a cover banner gets, so a desktop window does not show it
+/// hundreds of pixels tall.
+const maxCoverBannerWidth = 640.0;
+
 class FlatCoverImage extends ConsumerWidget {
   /// A banner as wide as its parent, in [aspectRatio]. With [hero], the
   /// photo flies between the screens that show it this way: the flat's card
@@ -77,9 +81,16 @@ class FlatCoverImage extends ConsumerWidget {
       );
     }
     if (opacity < 1) photo = Opacity(opacity: opacity, child: photo);
-    return size == null
-        ? AspectRatio(aspectRatio: aspectRatio, child: photo)
-        : SizedBox.square(dimension: size, child: photo);
+    if (size != null) return SizedBox.square(dimension: size, child: photo);
+    // On a phone the banner spans the screen; on a desktop window it stops
+    // at [maxCoverBannerWidth], centred, instead of growing as tall as the
+    // window.
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxCoverBannerWidth),
+        child: AspectRatio(aspectRatio: aspectRatio, child: photo),
+      ),
+    );
   }
 }
 

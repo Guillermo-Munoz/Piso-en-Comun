@@ -187,6 +187,23 @@ void main() {
       expect(tester.getSize(cover).width, greaterThan(250));
     });
 
+    testWidgets('on a wide desktop window the cover stays a banner', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(1600, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _pumpAt(tester, _repo(coverPath: 'flat-1/cover-0'), '/flats');
+
+      final size = tester.getSize(
+        find.descendant(
+          of: find.byType(FlatCoverImage),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      expect(size.height, lessThanOrEqualTo(maxCoverBannerWidth * 9 / 16));
+      expect(size.width, maxCoverBannerWidth);
+    });
+
     testWidgets('the owner changes the cover from the card', (tester) async {
       final repo = _repo(coverPath: 'flat-1/cover-0');
       final picker = FakePhotoPicker(testPhoto());

@@ -69,6 +69,39 @@ void main() {
     expect(find.text('Tu rol: Lector'), findsOneWidget);
   });
 
+  testWidgets('the members row says it opens the member list', (tester) async {
+    final repo = FakeFlatsRepository(
+      myFlat: MyFlat(flat: testFlat(), role: FlatRole.reader),
+      members: [
+        FlatMember(
+          userId: 'paula',
+          displayName: 'Paula',
+          role: FlatRole.owner,
+          joinedAt: DateTime(2026, 9, 1),
+        ),
+      ],
+    );
+    await _pump(tester, repo, const FlatDetailScreen(flatId: 'flat-1'));
+
+    // Title, hint and chevron live in the same tap target as the orbs.
+    final tapTarget = find.ancestor(
+      of: find.text('Miembros'),
+      matching: find.byType(InkWell),
+    );
+    expect(tapTarget, findsOneWidget);
+    expect(
+      find.descendant(of: tapTarget, matching: find.text('Ver todos')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: tapTarget,
+        matching: find.byIcon(Icons.chevron_right),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('an archived flat says it is read-only', (tester) async {
     final repo = FakeFlatsRepository(
       myFlat: MyFlat(flat: testFlat(archived: true), role: FlatRole.editor),
