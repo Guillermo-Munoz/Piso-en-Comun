@@ -12,6 +12,9 @@ class FakeInvitationsRepository implements InvitationsRepository {
 
   /// (invitationId, code) of every email requested.
   final sentEmails = <(String, String)>[];
+
+  /// Every code passed to [accept], as given.
+  final acceptedCodes = <String>[];
   Object? acceptError;
   Object? createError;
   Object? sendEmailError;
@@ -58,6 +61,7 @@ class FakeInvitationsRepository implements InvitationsRepository {
 
   @override
   Future<JoinResult> accept(String code) async {
+    acceptedCodes.add(code);
     if (acceptError case final error?) throw error;
     return joinResult;
   }

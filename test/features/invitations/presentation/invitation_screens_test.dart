@@ -13,6 +13,8 @@ import 'package:piso_en_comun/features/flats/presentation/members_screen.dart';
 import 'package:piso_en_comun/features/invitations/presentation/invitations_providers.dart';
 import 'package:piso_en_comun/features/invitations/presentation/invite_screen.dart';
 import 'package:piso_en_comun/features/invitations/presentation/join_flat_screen.dart';
+import 'package:piso_en_comun/features/invitations/presentation/qr_scanner.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../auth/fake_auth_repository.dart';
@@ -41,6 +43,8 @@ Future<void> _pump(
   required String location,
   required FakeInvitationsRepository invitations,
   FlatRole myRole = FlatRole.owner,
+  bool qrScanAvailable = true,
+  String scannedQr = 'pisoencomun:invite:ABCDE23456',
 }) {
   final router = GoRouter(
     initialLocation: location,
@@ -76,6 +80,14 @@ Future<void> _pump(
           ),
         ),
         invitationsRepositoryProvider.overrideWithValue(invitations),
+        qrScanAvailableProvider.overrideWithValue(qrScanAvailable),
+        // Stands in for the camera: a button that "scans" [scannedQr].
+        qrScannerBuilderProvider.overrideWithValue(
+          (onScanned) => TextButton(
+            onPressed: () => onScanned(scannedQr),
+            child: const Text('Simular escaneo'),
+          ),
+        ),
       ],
       child: MaterialApp.router(routerConfig: router),
     ),
@@ -137,6 +149,100 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('Unirme con QR', () {
+    testWidgets('scanning the invitation QR joins the flat', (tester) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(tester, location: '/join', invitations: repo);
+
+      await tester.tap(find.text('QR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simular escaneo'));
+      await tester.pumpAndSettle();
+
+      expect(repo.acceptedCodes, ['ABCDE23456']);
+      expect(find.text('Piso flat-1'), findsOneWidget);
+      expect(find.text('Te has unido al piso.'), findsOneWidget);
+    });
+
+    testWidgets('another QR is not taken as an invitation', (tester) async {
+      final repo = FakeInvitationsRepository();
+      await _pump(
+        tester,
+        location: '/join',
+        invitations: repo,
+        scannedQr: 'https://example.com',
+      );
+
+      await tester.tap(find.text('QR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simular escaneo'));
+      await tester.pumpAndSettle();
+
+      expect(repo.acceptedCodes, isEmpty);
+      expect(
+        find.text('Este QR no es una invitación de Piso en Común.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed join from a QR shows why', (tester) async {
+      final repo = FakeInvitationsRepository()
+        ..acceptError = const PostgrestException(
+          message: 'invitation_wrong_account',
+          code: 'P0001',
+        );
+      await _pump(tester, location: '/join', invitations: repo);
+
+      await tester.tap(find.text('QR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simular escaneo'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Esta invitación es para otra cuenta. Inicia sesión con el correo '
+          'al que se envió.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('without a camera scanner only the code is offered', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        location: '/join',
+        invitations: FakeInvitationsRepository(),
+        qrScanAvailable: false,
+      );
+
+      expect(find.text('QR'), findsNothing);
+      expect(find.byType(TextFormField), findsOneWidget);
+    });
+  });
+
+  testWidgets('the owner can show the invitation as a QR', (tester) async {
+    final repo = FakeInvitationsRepository();
+    await _pump(tester, location: '/flats/flat-1/invite', invitations: repo);
+
+    await tester.enterText(find.byType(TextFormField), 'ana@test.local');
+    await tester.tap(find.text('Crear invitación'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QrImageView), findsNothing);
+    await tester.tap(find.text('QR'));
+    await tester.pumpAndSettle();
+
+    final qr = tester.widget<QrImageView>(find.byType(QrImageView));
+    expect(qr.semanticsLabel, contains('ana@test.local'));
+    expect(find.text('ABCDE-23456'), findsNothing);
+
+    await tester.tap(find.text('Código'));
+    await tester.pumpAndSettle();
+    expect(find.text('ABCDE-23456'), findsOneWidget);
   });
 
   testWidgets('inviting shows the code once to share it', (tester) async {

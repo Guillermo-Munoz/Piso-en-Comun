@@ -67,7 +67,7 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Para hacer la foto del piso o de una avería.</string>
+	<string>Para hacer la foto del piso o de una avería, o escanear el QR de una invitación.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para elegir la foto del piso o de una avería.</string>
 </dict>

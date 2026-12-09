@@ -63,3 +63,22 @@ class JoinResult {
 /// Same normalization as `private.normalize_invitation_code` on the server.
 String normalizeInvitationCode(String code) =>
     code.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
+
+/// Marks a QR as a Piso en Común invitation, so a scan of any other QR is
+/// never sent to the server as a code.
+const _invitationQrPrefix = 'pisoencomun:invite:';
+
+/// What the invitation QR encodes: the prefix and the normalized code.
+String invitationQrPayload(String code) =>
+    '$_invitationQrPrefix${normalizeInvitationCode(code)}';
+
+/// The normalized code in a scanned QR, or null when the QR is not an
+/// invitation (no prefix, or not a 10-character code after it).
+String? invitationCodeFromQr(String raw) {
+  final value = raw.trim();
+  if (!value.toLowerCase().startsWith(_invitationQrPrefix)) return null;
+  final code = normalizeInvitationCode(
+    value.substring(_invitationQrPrefix.length),
+  );
+  return code.length == 10 ? code : null;
+}

@@ -32,4 +32,31 @@ void main() {
     expect(normalizeInvitationCode(' abcde-23456 '), 'ABCDE23456');
     expect(normalizeInvitationCode('ABCDE 23456'), 'ABCDE23456');
   });
+
+  group('invitation QR', () {
+    test('carries the normalized code behind an app prefix', () {
+      expect(
+        invitationQrPayload('abcde-23456'),
+        'pisoencomun:invite:ABCDE23456',
+      );
+    });
+
+    test('reading it back gives the code', () {
+      expect(
+        invitationCodeFromQr(invitationQrPayload('ABCDE-23456')),
+        'ABCDE23456',
+      );
+      expect(
+        invitationCodeFromQr(' pisoencomun:invite:abcde-23456 '),
+        'ABCDE23456',
+      );
+    });
+
+    test('any other QR is not an invitation', () {
+      expect(invitationCodeFromQr('https://example.com'), isNull);
+      expect(invitationCodeFromQr('ABCDE23456'), isNull);
+      expect(invitationCodeFromQr('pisoencomun:invite:ABC'), isNull);
+      expect(invitationCodeFromQr(''), isNull);
+    });
+  });
 }

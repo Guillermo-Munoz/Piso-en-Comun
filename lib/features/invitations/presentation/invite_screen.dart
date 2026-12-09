@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
@@ -151,7 +152,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   }
 }
 
-class _CreatedInvitationView extends StatelessWidget {
+enum _ShareMode { code, qr }
+
+class _CreatedInvitationView extends StatefulWidget {
   const _CreatedInvitationView({
     required this.created,
     required this.email,
@@ -164,6 +167,18 @@ class _CreatedInvitationView extends StatelessWidget {
   final bool? emailSent;
   final VoidCallback onInviteAnother;
 
+  @override
+  State<_CreatedInvitationView> createState() => _CreatedInvitationViewState();
+}
+
+class _CreatedInvitationViewState extends State<_CreatedInvitationView> {
+  _ShareMode _mode = _ShareMode.code;
+
+  CreatedInvitation get created => widget.created;
+  String get email => widget.email;
+  bool? get emailSent => widget.emailSent;
+  VoidCallback get onInviteAnother => widget.onInviteAnother;
+
   String get _shareText =>
       'Te invito a nuestro piso en Piso en Común. Inicia sesión con $email '
       'y usa el código ${created.code} en «Unirme a un piso». '
@@ -175,15 +190,48 @@ class _CreatedInvitationView extends StatelessWidget {
     return FormPage(
       title: 'Invitación creada',
       children: [
-        Text('Comparte este código con $email:'),
+        SegmentedButton<_ShareMode>(
+          segments: const [
+            ButtonSegment(
+              value: _ShareMode.code,
+              label: Text('Código'),
+              icon: Icon(Icons.pin_outlined),
+            ),
+            ButtonSegment(
+              value: _ShareMode.qr,
+              label: Text('QR'),
+              icon: Icon(Icons.qr_code_2),
+            ),
+          ],
+          selected: {_mode},
+          onSelectionChanged: (selection) =>
+              setState(() => _mode = selection.first),
+        ),
+        Text(switch (_mode) {
+          _ShareMode.code => 'Comparte este código con $email:',
+          _ShareMode.qr =>
+            'Enseña este QR a $email para que lo escanee en «Unirme a un piso»:',
+        }),
         Card(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: SelectableText(
-              created.code,
-              textAlign: TextAlign.center,
-              style: textTheme.headlineMedium?.copyWith(letterSpacing: 4),
-            ),
+            child: switch (_mode) {
+              _ShareMode.code => SelectableText(
+                created.code,
+                textAlign: TextAlign.center,
+                style: textTheme.headlineMedium?.copyWith(letterSpacing: 4),
+              ),
+              // Dark modules on white whatever the theme: scanners read
+              // that best.
+              _ShareMode.qr => Center(
+                child: QrImageView(
+                  data: invitationQrPayload(created.code),
+                  size: 220,
+                  backgroundColor: Colors.white,
+                  semanticsLabel: 'Código QR de la invitación para $email',
+                ),
+              ),
+            },
           ),
         ),
         Text(
