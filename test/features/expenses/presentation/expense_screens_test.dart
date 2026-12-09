@@ -319,6 +319,32 @@ void main() {
       expect(inStats(formatCents(0)), findsNWidgets(2));
     });
 
+    testWidgets('a wide window keeps the tabs and the stats centred', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1920, 1080)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        FakeExpensesRepository([
+          _equal('e1', 'Factura', 9000, ['paula', 'ana', 'marcos']),
+        ]),
+        location: '/expenses',
+      );
+
+      final first = tester.getRect(find.text('Gastos').last);
+      final last = tester.getRect(find.text('Estadísticas'));
+      expect(last.right - first.left, lessThanOrEqualTo(720));
+      expect(((first.left + last.right) / 2 - 960).abs(), lessThan(40));
+
+      await openStats(tester);
+      // The charts sit in the same 720 px column, not across the window.
+      final category = tester.getRect(find.text('Por categoría'));
+      expect(category.left, greaterThanOrEqualTo((1920 - 720) / 2));
+    });
+
     testWidgets('without expenses there is nothing to chart', (tester) async {
       await _pump(tester, FakeExpensesRepository(), location: '/expenses');
 

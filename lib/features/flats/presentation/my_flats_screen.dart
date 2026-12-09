@@ -159,6 +159,8 @@ class _FlatGrid extends StatelessWidget {
     }
     final cardWidth = (width - gap * (columns - 1)) / columns;
     return Wrap(
+      // A short last row stays centred, under the new flat button.
+      alignment: WrapAlignment.center,
       spacing: gap,
       children: [
         for (final child in children) SizedBox(width: cardWidth, child: child),

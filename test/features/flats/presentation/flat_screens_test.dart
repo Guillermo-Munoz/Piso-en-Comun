@@ -240,6 +240,29 @@ void main() {
       expect(rects.first.width, 400 - 32);
     });
 
+    testWidgets('two flats sit in the centre, under the button', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1600, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        FakeFlatsRepository(
+          myFlat: flat('flat-1', 'Lavapiés'),
+          otherFlats: [flat('flat-2', 'Cádiz')],
+        ),
+        const MyFlatsScreen(),
+      );
+
+      Rect card(String title) => tester.getRect(
+        find.ancestor(of: find.text(title), matching: find.byType(Card)),
+      );
+      final middle = (card('Lavapiés').left + card('Cádiz').right) / 2;
+      expect((middle - 800).abs(), lessThan(1));
+    });
+
     testWidgets('the new flat button floats centred above the bottom', (
       tester,
     ) async {
@@ -252,6 +275,8 @@ void main() {
       final button = tester.getRect(find.byType(GlowButton));
       expect((button.center.dx - 800).abs(), lessThan(1));
       expect(button.bottom, lessThanOrEqualTo(900 - 32));
+      // A pill around its label, not a bar across the window.
+      expect(button.width, lessThan(300));
     });
 
     testWidgets('a card photo is a short strip, not a tall block', (

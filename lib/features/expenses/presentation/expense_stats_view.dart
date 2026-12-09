@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
@@ -59,7 +60,7 @@ class ExpenseStatsView extends ConsumerWidget {
         );
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
+          padding: centeredPadding(context, top: 20, bottom: 100),
           children: [
             Center(child: Text('Total gastado', style: textTheme.titleMedium)),
             Center(

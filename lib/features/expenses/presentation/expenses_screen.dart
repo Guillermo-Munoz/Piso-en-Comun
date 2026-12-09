@@ -42,15 +42,33 @@ class ExpensesScreen extends ConsumerWidget {
               ),
           ],
           // Three tabs share the width: with a large system font the
-          // labels shrink a little instead of being cut off.
-          bottom: TabBar(
-            labelPadding: const EdgeInsets.symmetric(horizontal: 8),
-            tabs: [
-              for (final label in const ['Gastos', 'Resumen', 'Estadísticas'])
-                Tab(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+          // labels shrink a little instead of being cut off. On a wide
+          // window they stay together in the centre.
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(kTextTabBarHeight),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: readableContentWidth,
                 ),
-            ],
+                child: TabBar(
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  tabs: [
+                    for (final label in const [
+                      'Gastos',
+                      'Resumen',
+                      'Estadísticas',
+                    ])
+                      Tab(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         floatingActionButton: permissions?.canCreateContent ?? false
