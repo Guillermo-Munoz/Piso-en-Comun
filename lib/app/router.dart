@@ -30,6 +30,7 @@ import '../features/issues/presentation/issue_detail_screen.dart';
 import '../features/issues/presentation/issue_form_screen.dart';
 import '../features/issues/presentation/issues_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/admin/presentation/admin_screen.dart';
 
 const _publicPaths = {'/welcome', '/login', '/register', '/forgot-password'};
 
@@ -306,6 +307,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         pageBuilder: (context, state) => _page(state, const ProfileScreen()),
+      ),
+      GoRoute(
+        path: '/admin',
+        pageBuilder: (context, state) => _page(state, const AdminScreen()),
       ),
     ],
   );

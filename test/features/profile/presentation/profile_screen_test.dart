@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:piso_en_comun/core/photos/photo_picker.dart';
 import 'package:piso_en_comun/core/photos/remote_photo.dart';
+import 'package:piso_en_comun/features/admin/presentation/admin_providers.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_failure.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
@@ -16,6 +17,7 @@ import 'package:piso_en_comun/features/subscription/domain/subscription.dart';
 import 'package:piso_en_comun/features/subscription/presentation/subscription_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../../admin/fake_admin_repository.dart';
 import '../../../core/fake_photo_picker.dart';
 import '../../auth/fake_auth_repository.dart';
 import '../../subscription/fake_subscription_repository.dart';
@@ -29,6 +31,7 @@ Future<FakeAuthRepository> _pump(
   FakePhotoPicker? picker,
   FakeSubscriptionRepository? subscriptions,
   RecordingUrlOpener? opener,
+  FakeAdminRepository? admin,
 }) async {
   final auth = FakeAuthRepository(_paula);
   await tester.pumpWidget(
@@ -45,6 +48,9 @@ Future<FakeAuthRepository> _pump(
           subscriptions ?? FakeSubscriptionRepository(),
         ),
         urlOpenerProvider.overrideWithValue(opener ?? RecordingUrlOpener()),
+        adminRepositoryProvider.overrideWithValue(
+          admin ?? FakeAdminRepository(),
+        ),
       ],
       child: const MaterialApp(home: ProfileScreen()),
     ),
@@ -62,6 +68,16 @@ Future<void> _chooseFromGallery(WidgetTester tester) async {
 
 void main() {
   setUpAll(() => initializeDateFormatting('es_ES'));
+
+  testWidgets('an ordinary user sees no Administración entry', (tester) async {
+    await _pump(tester);
+    expect(find.text('Administración'), findsNothing);
+  });
+
+  testWidgets('the app admin sees the Administración entry', (tester) async {
+    await _pump(tester, admin: FakeAdminRepository(admin: true));
+    expect(find.text('Administración'), findsOneWidget);
+  });
 
   group('profile photo', () {
     testWidgets('without a photo the disc shows the initial and only the '

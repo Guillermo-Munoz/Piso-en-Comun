@@ -12,6 +12,7 @@ import '../../auth/presentation/auth_messages.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/validators.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../admin/presentation/admin_entry_tile.dart';
 import '../../subscription/presentation/subscription_tile.dart';
 import '../domain/profile.dart';
 import 'member_avatar.dart';
@@ -160,6 +161,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             onPressed: _save,
           ),
           const Divider(),
+          const AdminEntryTile(),
           const SubscriptionTile(),
           OutlinedButton.icon(
             onPressed: _signingOut ? null : _signOut,

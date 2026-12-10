@@ -48,6 +48,11 @@ String userMessageFor(Object error) {
 }
 
 const _messagesByKey = {
+  'not_app_admin': 'Esta acción es solo para la administración de la app.',
+  'cannot_block_self': 'No puedes bloquear tu propia cuenta.',
+  'cannot_block_admin': 'No se puede bloquear a otra cuenta de administración.',
+  'user_not_found': 'Esa cuenta ya no existe.',
+  'flat_not_found': 'Ese piso ya no existe.',
   'flat_archived': 'El piso está archivado: solo se puede consultar.',
   'not_flat_owner': 'No tienes permiso para hacer este cambio.',
   'invalid_dates': 'La fecha de fin no puede ser anterior a la de inicio.',
