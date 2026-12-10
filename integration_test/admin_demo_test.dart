@@ -153,7 +153,35 @@ void main() {
     await settle(tester, 2);
     await section(tester, 'Actividad');
     expect(find.text('Desbloqueó a $_flatmate'), findsWidgets);
+    await settle(tester, 2);
+
+    // 6. Every invoice, read-only.
+    await section(tester, 'Facturas');
+    expect(find.textContaining('no se pueden borrar'), findsOneWidget);
+    expect(find.textContaining('Compañero 1'), findsWidgets);
     await settle(tester, 3);
     await signOut(tester);
+
+    // 7. A flatmate finds their own invoice in the profile.
+    router(tester).go('/login');
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('email')),
+      'companero1@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('password')),
+      _flatmatePassword,
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester, 1);
+    await tester.ensureVisible(find.byKey(const Key('submit')));
+    await tester.tap(find.byKey(const Key('submit')));
+    await settle(tester, 4);
+    router(tester).push('/invoices');
+    await settle(tester, 4);
+    expect(find.textContaining('Factura '), findsWidgets);
+    expect(find.byTooltip('Descargar PDF'), findsWidgets);
+    await settle(tester, 4);
   });
 }
