@@ -4,6 +4,7 @@
 import { admin, stripe } from './clients.ts';
 import {
   buildInvoiceEmail,
+  canReceiveMail,
   invoiceRowFromStripe,
   shouldEmail,
   type StripeInvoiceLike,
@@ -19,7 +20,8 @@ export type InvoiceOutcome =
   | 'draft'
   | 'stored'
   | 'emailed'
-  | 'email not configured';
+  | 'email not configured'
+  | 'no mailbox';
 
 async function userOfCustomer(customer: StripeInvoiceLike['customer']): Promise<string | null> {
   const id = typeof customer === 'string' ? customer : customer?.id;
@@ -56,6 +58,8 @@ export async function syncInvoice(invoiceId: string): Promise<InvoiceOutcome> {
   if (error) throw error;
 
   if (!shouldEmail({ ...row, emailed_at: null })) return 'stored';
+  // Demo accounts use reserved domains: keep the invoice, send nothing.
+  if (invoice.customer_email && !canReceiveMail(invoice.customer_email)) return 'no mailbox';
   const apiKey = Deno.env.get('RESEND_API_KEY');
   if (!apiKey) return 'email not configured';
 
@@ -78,6 +82,7 @@ export async function syncInvoice(invoiceId: string): Promise<InvoiceOutcome> {
         : admin.auth.admin.getUserById(userId).then((r) => r.data.user?.email ?? null),
     ]);
     if (!to) return 'no user';
+    if (!canReceiveMail(to)) return 'no mailbox';
 
     const email = buildInvoiceEmail({
       from: Deno.env.get('INVOICE_EMAIL_FROM') || DEFAULT_FROM,

@@ -2,6 +2,7 @@
 import { assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import {
   buildInvoiceEmail,
+  canReceiveMail,
   formatAmount,
   invoiceRowFromStripe,
   shouldEmail,
@@ -86,4 +87,13 @@ Deno.test('the email names the invoice, the amount and both links, escaped', () 
   assertStringIncludes(email.html, 'Paula &lt;b&gt;');
   assertStringIncludes(email.html, 'href="https://invoice.stripe.com/i/1"');
   assertStringIncludes(email.text, '01/12/2026');
+});
+
+Deno.test('reserved demo domains never receive mail, real ones do', () => {
+  assertEquals(canReceiveMail('paula.demo@example.com'), false);
+  assertEquals(canReceiveMail('x@sub.example.org'), false);
+  assertEquals(canReceiveMail('x@pruebas.test'), false);
+  assertEquals(canReceiveMail('x@nada.invalid'), false);
+  assertEquals(canReceiveMail('programador.cadiz@gmail.com'), true);
+  assertEquals(canReceiveMail('alguien@examples.com'), true);
 });

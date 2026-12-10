@@ -140,3 +140,12 @@ export function buildInvoiceEmail(input: InvoiceEmailInput) {
 
   return { from: input.from, to: [input.to], subject, html, text };
 }
+
+// RFC 2606 / RFC 6761 names: no mailbox exists there, so sending only
+// bounces and hurts the sender's reputation. The demo accounts use them.
+const RESERVED = /(^|\.)(example\.(com|org|net)|test|invalid|localhost)$/i;
+
+export function canReceiveMail(address: string): boolean {
+  const domain = address.split('@').pop() ?? '';
+  return !RESERVED.test(domain);
+}
