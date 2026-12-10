@@ -165,8 +165,9 @@ begin
     raise exception 'user_not_found';
   end if;
 
+  -- Auth cannot load a user banned until 'infinity'; a far date works.
   update auth.users u
-  set banned_until = case when p_blocked then 'infinity'::timestamptz end
+  set banned_until = case when p_blocked then now() + interval '100 years' end
   where u.id = p_user_id;
 end;
 $$;

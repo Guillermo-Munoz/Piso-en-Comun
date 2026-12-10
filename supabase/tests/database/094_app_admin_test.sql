@@ -90,7 +90,8 @@ select lives_ok(
 reset role;
 set local role postgres;
 select ok(
-  (select banned_until > now() from auth.users where id = '00000000-0000-4000-a000-000000000943'),
+  (select banned_until > now() + interval '50 years' and banned_until < 'infinity'
+    from auth.users where id = '00000000-0000-4000-a000-000000000943'),
   'a blocked user cannot sign in again');
 
 -- Ana's token from before the block no longer opens her flat.
