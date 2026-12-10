@@ -7,7 +7,7 @@ set local role postgres;
 set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values
   ('00000000-0000-4000-a000-000000000971', 'admin@test.local', '{"display_name": "Admin"}', now()),
@@ -25,6 +25,8 @@ values
   ('in_ana_1', '00000000-0000-4000-a000-000000000973', 'PEC-0002', 'open', 'eur', 100, 0,
    '2026-11-02', null, null);
 select is((select count(*)::int from public.invoices), 2, 'the webhook stores invoices');
+select ok(not has_table_privilege('service_role', 'public.invoices', 'DELETE'),
+  'the webhook has no delete grant at all');
 select lives_ok($$update public.invoices set emailed_at = now() where id = 'in_paula_1'$$,
   'the webhook marks an invoice as emailed');
 select lives_ok($$update public.invoices set status = 'paid', amount_paid_cents = 100 where id = 'in_ana_1'$$,
@@ -34,7 +36,7 @@ select throws_ok($$update public.invoices set total_cents = 1 where id = 'in_pau
 select throws_ok($$update public.invoices set number = 'X' where id = 'in_paula_1'$$,
   'P0001', 'invoice_is_immutable', 'nobody renumbers an issued invoice');
 select throws_ok($$delete from public.invoices where id = 'in_paula_1'$$,
-  'P0001', 'invoice_cannot_be_deleted', 'not even the webhook deletes an invoice');
+  '42501', null, 'not even the webhook deletes an invoice');
 
 reset role;
 set local role postgres;

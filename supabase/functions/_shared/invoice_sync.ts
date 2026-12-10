@@ -92,7 +92,12 @@ export async function syncInvoice(invoiceId: string): Promise<InvoiceOutcome> {
     });
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        // A retry after a timeout must not send the same invoice twice.
+        'Idempotency-Key': `invoice-${row.id}`,
+      },
       body: JSON.stringify(email),
     });
     // Status only: the body may echo request details, never log the key.
@@ -100,7 +105,13 @@ export async function syncInvoice(invoiceId: string): Promise<InvoiceOutcome> {
     sent = response.ok;
   } finally {
     // Not sent: give the claim back so Stripe's retry sends it.
-    if (!sent) await admin.from('invoices').update({ emailed_at: null }).eq('id', row.id);
+    if (!sent) {
+      const { error: releaseError } = await admin
+        .from('invoices')
+        .update({ emailed_at: null })
+        .eq('id', row.id);
+      if (releaseError) console.error('invoice_email_release_failed', releaseError.code);
+    }
   }
   if (!sent) throw new Error('invoice_email_failed');
   return 'emailed';

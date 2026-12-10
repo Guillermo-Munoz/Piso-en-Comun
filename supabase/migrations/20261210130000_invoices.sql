@@ -4,7 +4,7 @@
 --
 -- Spanish invoicing rules: an issued invoice is never deleted and its number,
 -- holder, date and amounts never change. Triggers enforce it for every role,
--- the service role and the database owner included. Only the payment state,
+-- the service role included. Only the payment state,
 -- the document links and the email mark may change.
 --
 -- The holder is a profile, not an auth user: deleting an account keeps its
@@ -31,7 +31,7 @@ create table public.invoices (
 create index invoices_user_issued on public.invoices (user_id, issued_at desc);
 
 alter table public.invoices enable row level security;
-revoke all on public.invoices from public, anon, authenticated;
+revoke all on public.invoices from public, anon, authenticated, service_role;
 grant select on public.invoices to authenticated;
 grant select, insert, update on public.invoices to service_role;
 
