@@ -76,20 +76,3 @@ List<FlatIssue> sortIssues(Iterable<FlatIssue> issues) =>
 /// which Dart exposes as runes).
 const maxIssueTitleLength = 100;
 const maxIssueDescriptionLength = 1000;
-
-String? validateIssueTitle(String? value) {
-  final title = (value ?? '').trim();
-  if (title.isEmpty) return 'Di qué se ha roto.';
-  if (title.runes.length > maxIssueTitleLength) {
-    return 'El título no puede superar los $maxIssueTitleLength caracteres.';
-  }
-  return null;
-}
-
-String? validateIssueDescription(String? value) {
-  if ((value ?? '').trim().runes.length > maxIssueDescriptionLength) {
-    return 'La descripción no puede superar los '
-        '$maxIssueDescriptionLength caracteres.';
-  }
-  return null;
-}

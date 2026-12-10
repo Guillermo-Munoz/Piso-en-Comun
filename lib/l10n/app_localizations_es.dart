@@ -1325,4 +1325,339 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get expensesSharePdfFailed =>
       'No se ha podido compartir el PDF. Vuelve a intentarlo.';
+
+  @override
+  String get agendaTitle => 'Agenda';
+
+  @override
+  String get agendaPickDay => 'Elegir día';
+
+  @override
+  String get agendaNewActivity => 'Nueva actividad';
+
+  @override
+  String get agendaEditActivity => 'Editar actividad';
+
+  @override
+  String get agendaShowAllDays => 'Ver todos los días';
+
+  @override
+  String get agendaEmpty => 'Todavía no hay actividades en la agenda.';
+
+  @override
+  String agendaEmptyCategory(String category) {
+    return 'No hay actividades de $category.';
+  }
+
+  @override
+  String agendaEmptyDay(String day) {
+    return 'No hay actividades el $day.';
+  }
+
+  @override
+  String agendaEmptyCategoryDay(String category, String day) {
+    return 'No hay actividades de $category el $day.';
+  }
+
+  @override
+  String get agendaRecovered => 'Conexión recuperada: agenda actualizada.';
+
+  @override
+  String get agendaCanEdit => 'Puedes editarla';
+
+  @override
+  String agendaArea(String area) {
+    return 'Zona: $area';
+  }
+
+  @override
+  String get agendaEdit => 'Editar';
+
+  @override
+  String get agendaActivityNotFound =>
+      'Esta actividad ya no existe o no tienes acceso.';
+
+  @override
+  String get agendaDeleteTitle => '¿Eliminar la actividad?';
+
+  @override
+  String agendaDeleteMessage(String title) {
+    return '«$title» desaparecerá de la agenda.';
+  }
+
+  @override
+  String get agendaFieldTitle => 'Título';
+
+  @override
+  String get agendaFieldCategory => 'Categoría';
+
+  @override
+  String get agendaChooseCategory => 'Elige una categoría.';
+
+  @override
+  String get agendaFieldDay => 'Día';
+
+  @override
+  String get agendaFieldStart => 'Hora de inicio';
+
+  @override
+  String get agendaFieldEnd => 'Hora de fin (opcional)';
+
+  @override
+  String get agendaFieldArea => 'Zona del piso (opcional)';
+
+  @override
+  String get agendaFieldAreaHint => 'Por ejemplo, cocina o baño';
+
+  @override
+  String get agendaFieldNotes => 'Notas (opcional)';
+
+  @override
+  String get agendaSaveChanges => 'Guardar cambios';
+
+  @override
+  String get agendaCreateActivity => 'Crear actividad';
+
+  @override
+  String get agendaDeleteActivity => 'Eliminar actividad';
+
+  @override
+  String agendaClearField(String label) {
+    return 'Quitar $label';
+  }
+
+  @override
+  String get agendaCategoryCleaning => 'Limpieza';
+
+  @override
+  String get agendaCategoryShopping => 'Compras';
+
+  @override
+  String get agendaCategoryTechnician => 'Técnico';
+
+  @override
+  String get agendaCategoryMeetings => 'Reuniones';
+
+  @override
+  String get agendaCategoryCleaningLong => 'Turnos de limpieza';
+
+  @override
+  String get agendaCategoryShoppingLong => 'Compras comunes';
+
+  @override
+  String get agendaCategoryTechnicianLong => 'Visitas del técnico';
+
+  @override
+  String get agendaToday => 'Hoy';
+
+  @override
+  String get agendaTomorrow => 'Mañana';
+
+  @override
+  String get agendaTitleRequired => 'Introduce un título.';
+
+  @override
+  String agendaTitleTooLong(int max) {
+    return 'El título no puede superar los $max caracteres.';
+  }
+
+  @override
+  String get agendaDayRequired => 'Elige el día.';
+
+  @override
+  String agendaDayOutsidePeriod(String start, String end) {
+    return 'El día debe estar entre el $start y el $end.';
+  }
+
+  @override
+  String get agendaStartRequired => 'Elige la hora de inicio.';
+
+  @override
+  String get agendaEndBeforeStart =>
+      'La hora de fin debe ser posterior a la de inicio.';
+
+  @override
+  String agendaAreaTooLong(int max) {
+    return 'La zona no puede superar los $max caracteres.';
+  }
+
+  @override
+  String agendaNotesTooLong(int max) {
+    return 'Las notas no pueden superar los $max caracteres.';
+  }
+
+  @override
+  String get documentsTitle => 'Documentos';
+
+  @override
+  String get documentsUpload => 'Subir documento';
+
+  @override
+  String get documentsEmpty => 'Todavía no hay documentos.';
+
+  @override
+  String get documentsImage => 'Imagen';
+
+  @override
+  String get documentsPdf => 'PDF';
+
+  @override
+  String documentsDeleteTooltip(String title) {
+    return 'Eliminar $title';
+  }
+
+  @override
+  String get documentsRecovered =>
+      'Conexión recuperada: documentos actualizados.';
+
+  @override
+  String get documentsDeleteTitle => '¿Eliminar el documento?';
+
+  @override
+  String documentsDeleteMessage(String title) {
+    return '«$title» dejará de estar disponible.';
+  }
+
+  @override
+  String get documentsUploaded => 'Documento subido.';
+
+  @override
+  String get documentsFileEmpty => 'El archivo está vacío.';
+
+  @override
+  String get documentsUploadIntro =>
+      'Contratos, recibos, inventarios o fotos: PDF, JPEG o PNG de hasta 10 MB. Solo los miembros del piso podrán abrirlo.';
+
+  @override
+  String get documentsPickFile => 'Elegir archivo';
+
+  @override
+  String get documentsPickOtherFile => 'Elegir otro archivo';
+
+  @override
+  String get documentsVisibleTitle => 'Título visible';
+
+  @override
+  String get documentsSaving => 'Guardando…';
+
+  @override
+  String documentsUploading(int percent) {
+    return 'Subiendo… $percent %';
+  }
+
+  @override
+  String get documentsUploadButton => 'Subir';
+
+  @override
+  String get documentsTitleRequired => 'Introduce un título.';
+
+  @override
+  String documentsTitleTooLong(int max) {
+    return 'El título no puede superar los $max caracteres.';
+  }
+
+  @override
+  String get issuesTitle => 'Averías';
+
+  @override
+  String get issuesReport => 'Avisar de una avería';
+
+  @override
+  String get issuesEmpty => 'No hay averías avisadas.';
+
+  @override
+  String get issuesStatusPending => 'Pendiente';
+
+  @override
+  String get issuesStatusFixed => 'Arreglada';
+
+  @override
+  String get issuesDetailTitle => 'Avería';
+
+  @override
+  String get issuesNotFound => 'Esta avería ya no existe o no tienes acceso.';
+
+  @override
+  String get issuesDeleteTitle => '¿Eliminar la avería?';
+
+  @override
+  String issuesDeleteMessage(String title) {
+    return '«$title» y su foto dejarán de estar disponibles.';
+  }
+
+  @override
+  String issuesPhotoOf(String title) {
+    return 'Foto de $title';
+  }
+
+  @override
+  String issuesReportedBy(String name, String date) {
+    return 'Avisó $name el $date';
+  }
+
+  @override
+  String issuesFixedOn(String date, String name) {
+    return 'Arreglada el $date por $name';
+  }
+
+  @override
+  String get issuesMarkPending => 'Volver a pendiente';
+
+  @override
+  String get issuesMarkFixed => 'Marcar como arreglada';
+
+  @override
+  String get issuesScheduleTechnician => 'Programar visita del técnico';
+
+  @override
+  String get issuesReported => 'Avería avisada.';
+
+  @override
+  String get issuesFormIntro =>
+      'Cuenta qué se ha roto para que el resto del piso lo sepa. Una foto ayuda a explicarlo, por ejemplo al técnico.';
+
+  @override
+  String get issuesFieldTitle => 'Qué se ha roto';
+
+  @override
+  String get issuesFieldTitleHint => 'Por ejemplo, el grifo de la cocina';
+
+  @override
+  String get issuesFieldDescription => 'Descripción (opcional)';
+
+  @override
+  String get issuesAddPhoto => 'Añadir foto';
+
+  @override
+  String get issuesPhotoSemantics => 'Foto de la avería';
+
+  @override
+  String get issuesChangePhoto => 'Cambiar foto';
+
+  @override
+  String get issuesRemovePhoto => 'Quitar foto';
+
+  @override
+  String get issuesSaving => 'Guardando…';
+
+  @override
+  String issuesUploadingPhoto(int percent) {
+    return 'Subiendo la foto… $percent %';
+  }
+
+  @override
+  String get issuesSend => 'Enviar aviso';
+
+  @override
+  String get issuesTitleRequired => 'Di qué se ha roto.';
+
+  @override
+  String issuesTitleTooLong(int max) {
+    return 'El título no puede superar los $max caracteres.';
+  }
+
+  @override
+  String issuesDescriptionTooLong(int max) {
+    return 'La descripción no puede superar los $max caracteres.';
+  }
 }

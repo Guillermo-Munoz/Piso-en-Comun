@@ -9,6 +9,7 @@ import '../../../core/widgets/async_content.dart';
 import '../../agenda/domain/activity.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/issue.dart';
 import 'issue_widgets.dart';
 import 'issues_providers.dart';
@@ -51,21 +52,20 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
   }
 
   Future<void> _delete(FlatIssue issue) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Eliminar la avería?'),
-        content: Text(
-          '«${issue.title}» y su foto dejarán de estar disponibles.',
-        ),
+        title: Text(l10n.issuesDeleteTitle),
+        content: Text(l10n.issuesDeleteMessage(issue.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.coreCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
+            child: Text(l10n.coreDelete),
           ),
         ],
       ),
@@ -97,22 +97,20 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final issues = ref.watch(issuesProvider(widget.flatId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Avería')),
+      appBar: AppBar(title: Text(l10n.issuesDetailTitle)),
       body: AsyncContent(
         value: issues,
         onRetry: () => ref.invalidate(issuesProvider(widget.flatId)),
         builder: (list) {
           final issue = list.where((i) => i.id == widget.issueId).firstOrNull;
           if (issue == null) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Esta avería ya no existe o no tienes acceso.',
-                  textAlign: TextAlign.center,
-                ),
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.issuesNotFound, textAlign: TextAlign.center),
               ),
             );
           }
@@ -124,6 +122,7 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
 
   Widget _details(BuildContext context, FlatIssue issue) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final permissions = ref
         .watch(flatProvider(widget.flatId))
         .value
@@ -153,7 +152,7 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
                 child: IssuePhoto(
                   path: issue.photoPath,
                   fit: BoxFit.contain,
-                  semanticLabel: 'Foto de ${issue.title}',
+                  semanticLabel: l10n.issuesPhotoOf(issue.title),
                 ),
               ),
             ),
@@ -168,16 +167,20 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Avisó ${names[issue.createdBy] ?? '…'} el '
-          '${formatDate(issue.createdAt)}',
+          l10n.issuesReportedBy(
+            names[issue.createdBy] ?? '…',
+            formatDate(issue.createdAt),
+          ),
           style: textTheme.bodyMedium,
         ),
         if (issue.isFixed && issue.fixedAt != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              'Arreglada el ${formatDate(issue.fixedAt!)} por '
-              '${names[issue.fixedBy] ?? '…'}',
+              l10n.issuesFixedOn(
+                formatDate(issue.fixedAt!),
+                names[issue.fixedBy] ?? '…',
+              ),
               style: textTheme.bodyMedium,
             ),
           ),
@@ -191,19 +194,19 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
             OutlinedButton.icon(
               onPressed: _busy ? null : () => _setFixed(issue, false),
               icon: const Icon(Icons.undo),
-              label: const Text('Volver a pendiente'),
+              label: Text(l10n.issuesMarkPending),
             )
           else
             FilledButton.icon(
               onPressed: _busy ? null : () => _setFixed(issue, true),
               icon: const Icon(Icons.check),
-              label: const Text('Marcar como arreglada'),
+              label: Text(l10n.issuesMarkFixed),
             ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _scheduleTechnician(issue),
             icon: const Icon(Icons.event_outlined),
-            label: const Text('Programar visita del técnico'),
+            label: Text(l10n.issuesScheduleTechnician),
           ),
         ],
         if (canDelete) ...[
@@ -211,7 +214,7 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
           TextButton.icon(
             onPressed: _busy ? null : () => _delete(issue),
             icon: const Icon(Icons.delete_outline),
-            label: const Text('Eliminar'),
+            label: Text(l10n.coreDelete),
           ),
         ],
       ],

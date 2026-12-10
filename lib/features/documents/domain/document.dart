@@ -102,21 +102,3 @@ String suggestedDocumentTitle(String fileName) {
       ? String.fromCharCodes(runes.take(maxDocumentTitleLength))
       : base;
 }
-
-String? validateDocumentTitle(String? value) {
-  final title = (value ?? '').trim();
-  if (title.isEmpty) return 'Introduce un título.';
-  if (title.runes.length > maxDocumentTitleLength) {
-    return 'El título no puede superar los $maxDocumentTitleLength caracteres.';
-  }
-  return null;
-}
-
-/// "900 B", "50,8 KB", "3,0 MB".
-String formatFileSize(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  final kb = bytes / 1024;
-  if (kb < 1024) return '${kb.toStringAsFixed(1).replaceAll('.', ',')} KB';
-  final mb = kb / 1024;
-  return '${mb.toStringAsFixed(1).replaceAll('.', ',')} MB';
-}

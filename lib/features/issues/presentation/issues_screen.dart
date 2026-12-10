@@ -8,6 +8,7 @@ import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/issue.dart';
 import 'issue_widgets.dart';
 import 'issues_providers.dart';
@@ -23,6 +24,7 @@ class IssuesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final issues = ref.watch(issuesProvider(flatId));
     final canReport =
         ref.watch(flatProvider(flatId)).value?.permissions.canCreateContent ??
@@ -33,13 +35,13 @@ class IssuesScreen extends ConsumerWidget {
     void report() => context.push('/flats/$flatId/issues/new');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Averías')),
+      appBar: AppBar(title: Text(l10n.issuesTitle)),
       // An empty list offers the same action in its centre instead.
       floatingActionButton: canReport && (issues.value?.isNotEmpty ?? false)
           ? GlowButton(
               onPressed: report,
               icon: Icons.add_a_photo_outlined,
-              label: 'Avisar de una avería',
+              label: l10n.issuesReport,
             )
           : null,
       body: AsyncContent(
@@ -53,8 +55,8 @@ class IssuesScreen extends ConsumerWidget {
           child: list.isEmpty
               ? EmptyState(
                   icon: Icons.handyman_outlined,
-                  message: 'No hay averías avisadas.',
-                  actionLabel: canReport ? 'Avisar de una avería' : null,
+                  message: l10n.issuesEmpty,
+                  actionLabel: canReport ? l10n.issuesReport : null,
                   onAction: canReport ? report : null,
                 )
               : ListView(

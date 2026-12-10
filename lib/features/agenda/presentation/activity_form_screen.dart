@@ -10,6 +10,7 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/activity.dart';
 import 'activity_validators.dart';
 import 'agenda_labels.dart';
@@ -38,7 +39,10 @@ class ActivityFormScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final flat = ref.watch(flatProvider(flatId));
     final activities = ref.watch(activitiesProvider(flatId));
-    final title = activityId == null ? 'Nueva actividad' : 'Editar actividad';
+    final l10n = context.l10n;
+    final title = activityId == null
+        ? l10n.agendaNewActivity
+        : l10n.agendaEditActivity;
 
     // Errors first; while either is still loading, a spinner.
     final failed = flat.hasError
@@ -69,9 +73,7 @@ class ActivityFormScreen extends ConsumerWidget {
       if (initial == null) {
         return Scaffold(
           appBar: AppBar(title: Text(title)),
-          body: const Center(
-            child: Text('Esta actividad ya no existe o no tienes acceso.'),
-          ),
+          body: Center(child: Text(l10n.agendaActivityNotFound)),
         );
       }
     }
@@ -167,19 +169,20 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
   }
 
   Future<void> _delete() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Eliminar la actividad?'),
-        content: Text('«${widget.initial!.title}» desaparecerá de la agenda.'),
+        title: Text(l10n.agendaDeleteTitle),
+        content: Text(l10n.agendaDeleteMessage(widget.initial!.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.coreCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
+            child: Text(l10n.coreDelete),
           ),
         ],
       ),
@@ -191,14 +194,15 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Form(
       key: _formKey,
       child: FormPage(
-        title: _isEditing ? 'Editar actividad' : 'Nueva actividad',
+        title: _isEditing ? l10n.agendaEditActivity : l10n.agendaNewActivity,
         children: [
           TextFormField(
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Título'),
+            decoration: InputDecoration(labelText: l10n.agendaFieldTitle),
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             maxLength: maxActivityTitleLength,
@@ -208,19 +212,20 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
             // Long option labels must not widen the form on small screens.
             isExpanded: true,
             initialValue: _category,
-            decoration: const InputDecoration(labelText: 'Categoría'),
+            decoration: InputDecoration(labelText: l10n.agendaFieldCategory),
             items: [
               for (final category in ActivityCategory.values)
                 DropdownMenuItem(
                   value: category,
-                  child: Text(categoryLabel(category)),
+                  child: Text(categoryLabel(category, l10n)),
                 ),
             ],
-            validator: (value) => value == null ? 'Elige una categoría.' : null,
+            validator: (value) =>
+                value == null ? l10n.agendaChooseCategory : null,
             onChanged: (value) => setState(() => _category = value),
           ),
           DateField(
-            label: 'Día',
+            label: l10n.agendaFieldDay,
             value: _date,
             firstDate: _flat.startDate,
             lastDate: _flat.endDate,
@@ -229,13 +234,13 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
             onChanged: (date) => setState(() => _date = date),
           ),
           TimeField(
-            label: 'Hora de inicio',
+            label: l10n.agendaFieldStart,
             value: _start,
             validator: validateStartTime,
             onChanged: (time) => setState(() => _start = time),
           ),
           TimeField(
-            label: 'Hora de fin (opcional)',
+            label: l10n.agendaFieldEnd,
             value: _end,
             validator: (end) => validateEndTime(_start, end),
             onChanged: (time) => setState(() => _end = time),
@@ -243,9 +248,9 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
           ),
           TextFormField(
             controller: _area,
-            decoration: const InputDecoration(
-              labelText: 'Zona del piso (opcional)',
-              hintText: 'Por ejemplo, cocina o baño',
+            decoration: InputDecoration(
+              labelText: l10n.agendaFieldArea,
+              hintText: l10n.agendaFieldAreaHint,
             ),
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
@@ -254,7 +259,7 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
           ),
           TextFormField(
             controller: _notes,
-            decoration: const InputDecoration(labelText: 'Notas (opcional)'),
+            decoration: InputDecoration(labelText: l10n.agendaFieldNotes),
             textCapitalization: TextCapitalization.sentences,
             minLines: 2,
             maxLines: 5,
@@ -263,7 +268,9 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
           ),
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
-            label: _isEditing ? 'Guardar cambios' : 'Crear actividad',
+            label: _isEditing
+                ? l10n.agendaSaveChanges
+                : l10n.agendaCreateActivity,
             submitting: _saving,
             onPressed: _save,
           ),
@@ -271,7 +278,7 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
             TextButton.icon(
               onPressed: _saving ? null : _delete,
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Eliminar actividad'),
+              label: Text(l10n.agendaDeleteActivity),
             ),
         ],
       ),

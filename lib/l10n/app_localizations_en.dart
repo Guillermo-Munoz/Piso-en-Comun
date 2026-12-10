@@ -1330,4 +1330,339 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get expensesSharePdfFailed =>
       'The PDF couldn\'t be shared. Please try again.';
+
+  @override
+  String get agendaTitle => 'Agenda';
+
+  @override
+  String get agendaPickDay => 'Pick a day';
+
+  @override
+  String get agendaNewActivity => 'New activity';
+
+  @override
+  String get agendaEditActivity => 'Edit activity';
+
+  @override
+  String get agendaShowAllDays => 'Show all days';
+
+  @override
+  String get agendaEmpty => 'There are no activities in the agenda yet.';
+
+  @override
+  String agendaEmptyCategory(String category) {
+    return 'No activities in $category.';
+  }
+
+  @override
+  String agendaEmptyDay(String day) {
+    return 'No activities on $day.';
+  }
+
+  @override
+  String agendaEmptyCategoryDay(String category, String day) {
+    return 'No activities in $category on $day.';
+  }
+
+  @override
+  String get agendaRecovered => 'Connection restored: agenda updated.';
+
+  @override
+  String get agendaCanEdit => 'You can edit it';
+
+  @override
+  String agendaArea(String area) {
+    return 'Area: $area';
+  }
+
+  @override
+  String get agendaEdit => 'Edit';
+
+  @override
+  String get agendaActivityNotFound =>
+      'This activity no longer exists or you don\'t have access to it.';
+
+  @override
+  String get agendaDeleteTitle => 'Delete the activity?';
+
+  @override
+  String agendaDeleteMessage(String title) {
+    return '“$title” will be removed from the agenda.';
+  }
+
+  @override
+  String get agendaFieldTitle => 'Title';
+
+  @override
+  String get agendaFieldCategory => 'Category';
+
+  @override
+  String get agendaChooseCategory => 'Choose a category.';
+
+  @override
+  String get agendaFieldDay => 'Day';
+
+  @override
+  String get agendaFieldStart => 'Start time';
+
+  @override
+  String get agendaFieldEnd => 'End time (optional)';
+
+  @override
+  String get agendaFieldArea => 'Area of the flat (optional)';
+
+  @override
+  String get agendaFieldAreaHint => 'For example, kitchen or bathroom';
+
+  @override
+  String get agendaFieldNotes => 'Notes (optional)';
+
+  @override
+  String get agendaSaveChanges => 'Save changes';
+
+  @override
+  String get agendaCreateActivity => 'Create activity';
+
+  @override
+  String get agendaDeleteActivity => 'Delete activity';
+
+  @override
+  String agendaClearField(String label) {
+    return 'Clear $label';
+  }
+
+  @override
+  String get agendaCategoryCleaning => 'Cleaning';
+
+  @override
+  String get agendaCategoryShopping => 'Shopping';
+
+  @override
+  String get agendaCategoryTechnician => 'Technician';
+
+  @override
+  String get agendaCategoryMeetings => 'Meetings';
+
+  @override
+  String get agendaCategoryCleaningLong => 'Cleaning shifts';
+
+  @override
+  String get agendaCategoryShoppingLong => 'Shared shopping';
+
+  @override
+  String get agendaCategoryTechnicianLong => 'Technician visits';
+
+  @override
+  String get agendaToday => 'Today';
+
+  @override
+  String get agendaTomorrow => 'Tomorrow';
+
+  @override
+  String get agendaTitleRequired => 'Enter a title.';
+
+  @override
+  String agendaTitleTooLong(int max) {
+    return 'The title cannot be longer than $max characters.';
+  }
+
+  @override
+  String get agendaDayRequired => 'Choose the day.';
+
+  @override
+  String agendaDayOutsidePeriod(String start, String end) {
+    return 'The day must be between $start and $end.';
+  }
+
+  @override
+  String get agendaStartRequired => 'Choose the start time.';
+
+  @override
+  String get agendaEndBeforeStart =>
+      'The end time must be after the start time.';
+
+  @override
+  String agendaAreaTooLong(int max) {
+    return 'The area cannot be longer than $max characters.';
+  }
+
+  @override
+  String agendaNotesTooLong(int max) {
+    return 'The notes cannot be longer than $max characters.';
+  }
+
+  @override
+  String get documentsTitle => 'Documents';
+
+  @override
+  String get documentsUpload => 'Upload document';
+
+  @override
+  String get documentsEmpty => 'There are no documents yet.';
+
+  @override
+  String get documentsImage => 'Image';
+
+  @override
+  String get documentsPdf => 'PDF';
+
+  @override
+  String documentsDeleteTooltip(String title) {
+    return 'Delete $title';
+  }
+
+  @override
+  String get documentsRecovered => 'Connection restored: documents updated.';
+
+  @override
+  String get documentsDeleteTitle => 'Delete the document?';
+
+  @override
+  String documentsDeleteMessage(String title) {
+    return '“$title” will no longer be available.';
+  }
+
+  @override
+  String get documentsUploaded => 'Document uploaded.';
+
+  @override
+  String get documentsFileEmpty => 'The file is empty.';
+
+  @override
+  String get documentsUploadIntro =>
+      'Contracts, receipts, inventories or photos: PDF, JPEG or PNG up to 10 MB. Only the flat\'s members will be able to open it.';
+
+  @override
+  String get documentsPickFile => 'Choose a file';
+
+  @override
+  String get documentsPickOtherFile => 'Choose another file';
+
+  @override
+  String get documentsVisibleTitle => 'Display title';
+
+  @override
+  String get documentsSaving => 'Saving…';
+
+  @override
+  String documentsUploading(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get documentsUploadButton => 'Upload';
+
+  @override
+  String get documentsTitleRequired => 'Enter a title.';
+
+  @override
+  String documentsTitleTooLong(int max) {
+    return 'The title cannot be longer than $max characters.';
+  }
+
+  @override
+  String get issuesTitle => 'Breakdowns';
+
+  @override
+  String get issuesReport => 'Report a breakdown';
+
+  @override
+  String get issuesEmpty => 'No breakdowns have been reported.';
+
+  @override
+  String get issuesStatusPending => 'Pending';
+
+  @override
+  String get issuesStatusFixed => 'Fixed';
+
+  @override
+  String get issuesDetailTitle => 'Breakdown';
+
+  @override
+  String get issuesNotFound =>
+      'This breakdown no longer exists or you don\'t have access to it.';
+
+  @override
+  String get issuesDeleteTitle => 'Delete the breakdown?';
+
+  @override
+  String issuesDeleteMessage(String title) {
+    return '“$title” and its photo will no longer be available.';
+  }
+
+  @override
+  String issuesPhotoOf(String title) {
+    return 'Photo of $title';
+  }
+
+  @override
+  String issuesReportedBy(String name, String date) {
+    return 'Reported by $name on $date';
+  }
+
+  @override
+  String issuesFixedOn(String date, String name) {
+    return 'Fixed on $date by $name';
+  }
+
+  @override
+  String get issuesMarkPending => 'Back to pending';
+
+  @override
+  String get issuesMarkFixed => 'Mark as fixed';
+
+  @override
+  String get issuesScheduleTechnician => 'Schedule a technician visit';
+
+  @override
+  String get issuesReported => 'Breakdown reported.';
+
+  @override
+  String get issuesFormIntro =>
+      'Say what broke so the rest of the flat knows. A photo helps explain it, for example to the technician.';
+
+  @override
+  String get issuesFieldTitle => 'What broke';
+
+  @override
+  String get issuesFieldTitleHint => 'For example, the kitchen tap';
+
+  @override
+  String get issuesFieldDescription => 'Description (optional)';
+
+  @override
+  String get issuesAddPhoto => 'Add a photo';
+
+  @override
+  String get issuesPhotoSemantics => 'Photo of the breakdown';
+
+  @override
+  String get issuesChangePhoto => 'Change photo';
+
+  @override
+  String get issuesRemovePhoto => 'Remove photo';
+
+  @override
+  String get issuesSaving => 'Saving…';
+
+  @override
+  String issuesUploadingPhoto(int percent) {
+    return 'Uploading the photo… $percent%';
+  }
+
+  @override
+  String get issuesSend => 'Send report';
+
+  @override
+  String get issuesTitleRequired => 'Say what broke.';
+
+  @override
+  String issuesTitleTooLong(int max) {
+    return 'The title cannot be longer than $max characters.';
+  }
+
+  @override
+  String issuesDescriptionTooLong(int max) {
+    return 'The description cannot be longer than $max characters.';
+  }
 }

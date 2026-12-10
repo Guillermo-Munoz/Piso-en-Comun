@@ -700,5 +700,210 @@
     "description": "Start of the closing PDF's file name: lowercase letters only, no spaces or accents."
   },
   "expensesSharePdf": "Compartir en PDF",
-  "expensesSharePdfFailed": "No se ha podido compartir el PDF. Vuelve a intentarlo."
+  "expensesSharePdfFailed": "No se ha podido compartir el PDF. Vuelve a intentarlo.",
+  "agendaTitle": "Agenda",
+  "agendaPickDay": "Elegir día",
+  "agendaNewActivity": "Nueva actividad",
+  "agendaEditActivity": "Editar actividad",
+  "agendaShowAllDays": "Ver todos los días",
+  "agendaEmpty": "Todavía no hay actividades en la agenda.",
+  "agendaEmptyCategory": "No hay actividades de {category}.",
+  "@agendaEmptyCategory": {
+    "placeholders": {
+      "category": {"type": "String"}
+    }
+  },
+  "agendaEmptyDay": "No hay actividades el {day}.",
+  "@agendaEmptyDay": {
+    "placeholders": {
+      "day": {"type": "String"}
+    }
+  },
+  "agendaEmptyCategoryDay": "No hay actividades de {category} el {day}.",
+  "@agendaEmptyCategoryDay": {
+    "placeholders": {
+      "category": {"type": "String"},
+      "day": {"type": "String"}
+    }
+  },
+  "agendaRecovered": "Conexión recuperada: agenda actualizada.",
+  "agendaCanEdit": "Puedes editarla",
+  "agendaArea": "Zona: {area}",
+  "@agendaArea": {
+    "placeholders": {
+      "area": {"type": "String"}
+    }
+  },
+  "agendaEdit": "Editar",
+  "agendaActivityNotFound": "Esta actividad ya no existe o no tienes acceso.",
+  "agendaDeleteTitle": "¿Eliminar la actividad?",
+  "agendaDeleteMessage": "«{title}» desaparecerá de la agenda.",
+  "@agendaDeleteMessage": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "agendaFieldTitle": "Título",
+  "agendaFieldCategory": "Categoría",
+  "agendaChooseCategory": "Elige una categoría.",
+  "agendaFieldDay": "Día",
+  "agendaFieldStart": "Hora de inicio",
+  "agendaFieldEnd": "Hora de fin (opcional)",
+  "agendaFieldArea": "Zona del piso (opcional)",
+  "agendaFieldAreaHint": "Por ejemplo, cocina o baño",
+  "agendaFieldNotes": "Notas (opcional)",
+  "agendaSaveChanges": "Guardar cambios",
+  "agendaCreateActivity": "Crear actividad",
+  "agendaDeleteActivity": "Eliminar actividad",
+  "agendaClearField": "Quitar {label}",
+  "@agendaClearField": {
+    "placeholders": {
+      "label": {"type": "String"}
+    }
+  },
+  "agendaCategoryCleaning": "Limpieza",
+  "agendaCategoryShopping": "Compras",
+  "agendaCategoryTechnician": "Técnico",
+  "agendaCategoryMeetings": "Reuniones",
+  "agendaCategoryCleaningLong": "Turnos de limpieza",
+  "agendaCategoryShoppingLong": "Compras comunes",
+  "agendaCategoryTechnicianLong": "Visitas del técnico",
+  "agendaToday": "Hoy",
+  "agendaTomorrow": "Mañana",
+  "agendaTitleRequired": "Introduce un título.",
+  "agendaTitleTooLong": "El título no puede superar los {max} caracteres.",
+  "@agendaTitleTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "agendaDayRequired": "Elige el día.",
+  "agendaDayOutsidePeriod": "El día debe estar entre el {start} y el {end}.",
+  "@agendaDayOutsidePeriod": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "agendaStartRequired": "Elige la hora de inicio.",
+  "agendaEndBeforeStart": "La hora de fin debe ser posterior a la de inicio.",
+  "agendaAreaTooLong": "La zona no puede superar los {max} caracteres.",
+  "@agendaAreaTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "agendaNotesTooLong": "Las notas no pueden superar los {max} caracteres.",
+  "@agendaNotesTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "documentsTitle": "Documentos",
+  "documentsUpload": "Subir documento",
+  "documentsEmpty": "Todavía no hay documentos.",
+  "documentsImage": "Imagen",
+  "documentsPdf": "PDF",
+  "documentsDeleteTooltip": "Eliminar {title}",
+  "@documentsDeleteTooltip": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "documentsRecovered": "Conexión recuperada: documentos actualizados.",
+  "documentsDeleteTitle": "¿Eliminar el documento?",
+  "documentsDeleteMessage": "«{title}» dejará de estar disponible.",
+  "@documentsDeleteMessage": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "documentsUploaded": "Documento subido.",
+  "documentsFileEmpty": "El archivo está vacío.",
+  "documentsUploadIntro": "Contratos, recibos, inventarios o fotos: PDF, JPEG o PNG de hasta 10 MB. Solo los miembros del piso podrán abrirlo.",
+  "documentsPickFile": "Elegir archivo",
+  "documentsPickOtherFile": "Elegir otro archivo",
+  "documentsVisibleTitle": "Título visible",
+  "documentsSaving": "Guardando…",
+  "documentsUploading": "Subiendo… {percent} %",
+  "@documentsUploading": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "documentsUploadButton": "Subir",
+  "documentsTitleRequired": "Introduce un título.",
+  "documentsTitleTooLong": "El título no puede superar los {max} caracteres.",
+  "@documentsTitleTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "issuesTitle": "Averías",
+  "issuesReport": "Avisar de una avería",
+  "issuesEmpty": "No hay averías avisadas.",
+  "issuesStatusPending": "Pendiente",
+  "issuesStatusFixed": "Arreglada",
+  "issuesDetailTitle": "Avería",
+  "issuesNotFound": "Esta avería ya no existe o no tienes acceso.",
+  "issuesDeleteTitle": "¿Eliminar la avería?",
+  "issuesDeleteMessage": "«{title}» y su foto dejarán de estar disponibles.",
+  "@issuesDeleteMessage": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "issuesPhotoOf": "Foto de {title}",
+  "@issuesPhotoOf": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "issuesReportedBy": "Avisó {name} el {date}",
+  "@issuesReportedBy": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "issuesFixedOn": "Arreglada el {date} por {name}",
+  "@issuesFixedOn": {
+    "placeholders": {
+      "date": {"type": "String"},
+      "name": {"type": "String"}
+    }
+  },
+  "issuesMarkPending": "Volver a pendiente",
+  "issuesMarkFixed": "Marcar como arreglada",
+  "issuesScheduleTechnician": "Programar visita del técnico",
+  "issuesReported": "Avería avisada.",
+  "issuesFormIntro": "Cuenta qué se ha roto para que el resto del piso lo sepa. Una foto ayuda a explicarlo, por ejemplo al técnico.",
+  "issuesFieldTitle": "Qué se ha roto",
+  "issuesFieldTitleHint": "Por ejemplo, el grifo de la cocina",
+  "issuesFieldDescription": "Descripción (opcional)",
+  "issuesAddPhoto": "Añadir foto",
+  "issuesPhotoSemantics": "Foto de la avería",
+  "issuesChangePhoto": "Cambiar foto",
+  "issuesRemovePhoto": "Quitar foto",
+  "issuesSaving": "Guardando…",
+  "issuesUploadingPhoto": "Subiendo la foto… {percent} %",
+  "@issuesUploadingPhoto": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "issuesSend": "Enviar aviso",
+  "issuesTitleRequired": "Di qué se ha roto.",
+  "issuesTitleTooLong": "El título no puede superar los {max} caracteres.",
+  "@issuesTitleTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "issuesDescriptionTooLong": "La descripción no puede superar los {max} caracteres.",
+  "@issuesDescriptionTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  }
 }

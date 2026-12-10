@@ -6,7 +6,9 @@ import 'package:uuid/uuid.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/document.dart';
+import 'document_labels.dart';
 import 'documents_providers.dart';
 
 class UploadDocumentScreen extends ConsumerStatefulWidget {
@@ -78,39 +80,31 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
       if (!mounted) return;
       ref.invalidate(documentsProvider(widget.flatId));
       final messenger = ScaffoldMessenger.of(context);
+      final uploaded = context.l10n.documentsUploaded;
       context.pop();
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Documento subido.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(uploaded)));
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     }
   }
 
-  String _problemMessage(DocumentFileProblem problem) => switch (problem) {
-    DocumentFileProblem.unsupportedType =>
-      'Solo se admiten archivos PDF, JPEG o PNG.',
-    DocumentFileProblem.tooLarge => 'El archivo supera los 10 MB.',
-    DocumentFileProblem.empty => 'El archivo está vacío.',
-  };
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final file = _file;
     return Form(
       key: _formKey,
       child: FormPage(
-        title: 'Subir documento',
+        title: l10n.documentsUpload,
         children: [
-          const Text(
-            'Contratos, recibos, inventarios o fotos: PDF, JPEG o '
-            'PNG de hasta 10 MB. Solo los miembros del piso podrán abrirlo.',
-          ),
+          Text(l10n.documentsUploadIntro),
           OutlinedButton.icon(
             onPressed: _uploading ? null : _pick,
             icon: const Icon(Icons.attach_file),
             label: Text(
-              file == null ? 'Elegir archivo' : 'Elegir otro archivo',
+              file == null
+                  ? l10n.documentsPickFile
+                  : l10n.documentsPickOtherFile,
             ),
           ),
           if (file != null)
@@ -121,20 +115,22 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
               subtitle: Text(formatFileSize(file.size)),
             ),
           if (_problem case final problem?)
-            FormErrorText(_problemMessage(problem)),
+            FormErrorText(documentProblemMessage(problem, l10n)),
           if (file != null && _problem == null)
             TextFormField(
               controller: _title,
               enabled: !_uploading,
-              decoration: const InputDecoration(labelText: 'Título visible'),
-              validator: validateDocumentTitle,
+              decoration: InputDecoration(
+                labelText: l10n.documentsVisibleTitle,
+              ),
+              validator: (value) => validateDocumentTitle(value, l10n),
             ),
           if (_progress case final progress? when _error == null) ...[
             LinearProgressIndicator(value: progress),
             Text(
               progress >= 1
-                  ? 'Guardando…'
-                  : 'Subiendo… ${(progress * 100).round()} %',
+                  ? l10n.documentsSaving
+                  : l10n.documentsUploading((progress * 100).round()),
             ),
           ],
           if (_error case final error?) ...[
@@ -142,11 +138,11 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
             OutlinedButton.icon(
               onPressed: _upload,
               icon: const Icon(Icons.refresh),
-              label: const Text('Reintentar'),
+              label: Text(l10n.coreRetry),
             ),
           ],
           SubmitButton(
-            label: 'Subir',
+            label: l10n.documentsUploadButton,
             submitting: _uploading,
             onPressed: file != null && _problem == null && _error == null
                 ? _upload

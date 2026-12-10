@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../domain/activity.dart';
 
 /// Read-only form field that opens a time picker. When [onCleared] is given
@@ -30,7 +31,7 @@ class TimeField extends StatelessWidget {
         labelText: label,
         suffixIcon: value != null && onCleared != null
             ? IconButton(
-                tooltip: 'Quitar $label',
+                tooltip: context.l10n.agendaClearField(label),
                 icon: const Icon(Icons.clear),
                 onPressed: onCleared,
               )

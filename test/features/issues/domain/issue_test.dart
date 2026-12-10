@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:piso_en_comun/features/issues/domain/issue.dart';
+import 'package:piso_en_comun/features/issues/presentation/issue_validators.dart';
 
 import '../fakes.dart';
 

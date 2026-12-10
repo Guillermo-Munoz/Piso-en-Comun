@@ -2287,6 +2287,582 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se ha podido compartir el PDF. Vuelve a intentarlo.'**
   String get expensesSharePdfFailed;
+
+  /// No description provided for @agendaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agenda'**
+  String get agendaTitle;
+
+  /// No description provided for @agendaPickDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir día'**
+  String get agendaPickDay;
+
+  /// No description provided for @agendaNewActivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva actividad'**
+  String get agendaNewActivity;
+
+  /// No description provided for @agendaEditActivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar actividad'**
+  String get agendaEditActivity;
+
+  /// No description provided for @agendaShowAllDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos los días'**
+  String get agendaShowAllDays;
+
+  /// No description provided for @agendaEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay actividades en la agenda.'**
+  String get agendaEmpty;
+
+  /// No description provided for @agendaEmptyCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay actividades de {category}.'**
+  String agendaEmptyCategory(String category);
+
+  /// No description provided for @agendaEmptyDay.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay actividades el {day}.'**
+  String agendaEmptyDay(String day);
+
+  /// No description provided for @agendaEmptyCategoryDay.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay actividades de {category} el {day}.'**
+  String agendaEmptyCategoryDay(String category, String day);
+
+  /// No description provided for @agendaRecovered.
+  ///
+  /// In es, this message translates to:
+  /// **'Conexión recuperada: agenda actualizada.'**
+  String get agendaRecovered;
+
+  /// No description provided for @agendaCanEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes editarla'**
+  String get agendaCanEdit;
+
+  /// No description provided for @agendaArea.
+  ///
+  /// In es, this message translates to:
+  /// **'Zona: {area}'**
+  String agendaArea(String area);
+
+  /// No description provided for @agendaEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get agendaEdit;
+
+  /// No description provided for @agendaActivityNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta actividad ya no existe o no tienes acceso.'**
+  String get agendaActivityNotFound;
+
+  /// No description provided for @agendaDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar la actividad?'**
+  String get agendaDeleteTitle;
+
+  /// No description provided for @agendaDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» desaparecerá de la agenda.'**
+  String agendaDeleteMessage(String title);
+
+  /// No description provided for @agendaFieldTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get agendaFieldTitle;
+
+  /// No description provided for @agendaFieldCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get agendaFieldCategory;
+
+  /// No description provided for @agendaChooseCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una categoría.'**
+  String get agendaChooseCategory;
+
+  /// No description provided for @agendaFieldDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get agendaFieldDay;
+
+  /// No description provided for @agendaFieldStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de inicio'**
+  String get agendaFieldStart;
+
+  /// No description provided for @agendaFieldEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de fin (opcional)'**
+  String get agendaFieldEnd;
+
+  /// No description provided for @agendaFieldArea.
+  ///
+  /// In es, this message translates to:
+  /// **'Zona del piso (opcional)'**
+  String get agendaFieldArea;
+
+  /// No description provided for @agendaFieldAreaHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo, cocina o baño'**
+  String get agendaFieldAreaHint;
+
+  /// No description provided for @agendaFieldNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas (opcional)'**
+  String get agendaFieldNotes;
+
+  /// No description provided for @agendaSaveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get agendaSaveChanges;
+
+  /// No description provided for @agendaCreateActivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear actividad'**
+  String get agendaCreateActivity;
+
+  /// No description provided for @agendaDeleteActivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar actividad'**
+  String get agendaDeleteActivity;
+
+  /// No description provided for @agendaClearField.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {label}'**
+  String agendaClearField(String label);
+
+  /// No description provided for @agendaCategoryCleaning.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpieza'**
+  String get agendaCategoryCleaning;
+
+  /// No description provided for @agendaCategoryShopping.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get agendaCategoryShopping;
+
+  /// No description provided for @agendaCategoryTechnician.
+  ///
+  /// In es, this message translates to:
+  /// **'Técnico'**
+  String get agendaCategoryTechnician;
+
+  /// No description provided for @agendaCategoryMeetings.
+  ///
+  /// In es, this message translates to:
+  /// **'Reuniones'**
+  String get agendaCategoryMeetings;
+
+  /// No description provided for @agendaCategoryCleaningLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Turnos de limpieza'**
+  String get agendaCategoryCleaningLong;
+
+  /// No description provided for @agendaCategoryShoppingLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras comunes'**
+  String get agendaCategoryShoppingLong;
+
+  /// No description provided for @agendaCategoryTechnicianLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Visitas del técnico'**
+  String get agendaCategoryTechnicianLong;
+
+  /// No description provided for @agendaToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get agendaToday;
+
+  /// No description provided for @agendaTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana'**
+  String get agendaTomorrow;
+
+  /// No description provided for @agendaTitleRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un título.'**
+  String get agendaTitleRequired;
+
+  /// No description provided for @agendaTitleTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El título no puede superar los {max} caracteres.'**
+  String agendaTitleTooLong(int max);
+
+  /// No description provided for @agendaDayRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el día.'**
+  String get agendaDayRequired;
+
+  /// No description provided for @agendaDayOutsidePeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'El día debe estar entre el {start} y el {end}.'**
+  String agendaDayOutsidePeriod(String start, String end);
+
+  /// No description provided for @agendaStartRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la hora de inicio.'**
+  String get agendaStartRequired;
+
+  /// No description provided for @agendaEndBeforeStart.
+  ///
+  /// In es, this message translates to:
+  /// **'La hora de fin debe ser posterior a la de inicio.'**
+  String get agendaEndBeforeStart;
+
+  /// No description provided for @agendaAreaTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La zona no puede superar los {max} caracteres.'**
+  String agendaAreaTooLong(int max);
+
+  /// No description provided for @agendaNotesTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Las notas no pueden superar los {max} caracteres.'**
+  String agendaNotesTooLong(int max);
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos'**
+  String get documentsTitle;
+
+  /// No description provided for @documentsUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir documento'**
+  String get documentsUpload;
+
+  /// No description provided for @documentsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay documentos.'**
+  String get documentsEmpty;
+
+  /// No description provided for @documentsImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen'**
+  String get documentsImage;
+
+  /// No description provided for @documentsPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF'**
+  String get documentsPdf;
+
+  /// No description provided for @documentsDeleteTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar {title}'**
+  String documentsDeleteTooltip(String title);
+
+  /// No description provided for @documentsRecovered.
+  ///
+  /// In es, this message translates to:
+  /// **'Conexión recuperada: documentos actualizados.'**
+  String get documentsRecovered;
+
+  /// No description provided for @documentsDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar el documento?'**
+  String get documentsDeleteTitle;
+
+  /// No description provided for @documentsDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» dejará de estar disponible.'**
+  String documentsDeleteMessage(String title);
+
+  /// No description provided for @documentsUploaded.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento subido.'**
+  String get documentsUploaded;
+
+  /// No description provided for @documentsFileEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo está vacío.'**
+  String get documentsFileEmpty;
+
+  /// No description provided for @documentsUploadIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Contratos, recibos, inventarios o fotos: PDF, JPEG o PNG de hasta 10 MB. Solo los miembros del piso podrán abrirlo.'**
+  String get documentsUploadIntro;
+
+  /// No description provided for @documentsPickFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir archivo'**
+  String get documentsPickFile;
+
+  /// No description provided for @documentsPickOtherFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir otro archivo'**
+  String get documentsPickOtherFile;
+
+  /// No description provided for @documentsVisibleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título visible'**
+  String get documentsVisibleTitle;
+
+  /// No description provided for @documentsSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get documentsSaving;
+
+  /// No description provided for @documentsUploading.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo… {percent} %'**
+  String documentsUploading(int percent);
+
+  /// No description provided for @documentsUploadButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir'**
+  String get documentsUploadButton;
+
+  /// No description provided for @documentsTitleRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un título.'**
+  String get documentsTitleRequired;
+
+  /// No description provided for @documentsTitleTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El título no puede superar los {max} caracteres.'**
+  String documentsTitleTooLong(int max);
+
+  /// No description provided for @issuesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Averías'**
+  String get issuesTitle;
+
+  /// No description provided for @issuesReport.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisar de una avería'**
+  String get issuesReport;
+
+  /// No description provided for @issuesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay averías avisadas.'**
+  String get issuesEmpty;
+
+  /// No description provided for @issuesStatusPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get issuesStatusPending;
+
+  /// No description provided for @issuesStatusFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Arreglada'**
+  String get issuesStatusFixed;
+
+  /// No description provided for @issuesDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avería'**
+  String get issuesDetailTitle;
+
+  /// No description provided for @issuesNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta avería ya no existe o no tienes acceso.'**
+  String get issuesNotFound;
+
+  /// No description provided for @issuesDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar la avería?'**
+  String get issuesDeleteTitle;
+
+  /// No description provided for @issuesDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» y su foto dejarán de estar disponibles.'**
+  String issuesDeleteMessage(String title);
+
+  /// No description provided for @issuesPhotoOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de {title}'**
+  String issuesPhotoOf(String title);
+
+  /// No description provided for @issuesReportedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisó {name} el {date}'**
+  String issuesReportedBy(String name, String date);
+
+  /// No description provided for @issuesFixedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Arreglada el {date} por {name}'**
+  String issuesFixedOn(String date, String name);
+
+  /// No description provided for @issuesMarkPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a pendiente'**
+  String get issuesMarkPending;
+
+  /// No description provided for @issuesMarkFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como arreglada'**
+  String get issuesMarkFixed;
+
+  /// No description provided for @issuesScheduleTechnician.
+  ///
+  /// In es, this message translates to:
+  /// **'Programar visita del técnico'**
+  String get issuesScheduleTechnician;
+
+  /// No description provided for @issuesReported.
+  ///
+  /// In es, this message translates to:
+  /// **'Avería avisada.'**
+  String get issuesReported;
+
+  /// No description provided for @issuesFormIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta qué se ha roto para que el resto del piso lo sepa. Una foto ayuda a explicarlo, por ejemplo al técnico.'**
+  String get issuesFormIntro;
+
+  /// No description provided for @issuesFieldTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se ha roto'**
+  String get issuesFieldTitle;
+
+  /// No description provided for @issuesFieldTitleHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo, el grifo de la cocina'**
+  String get issuesFieldTitleHint;
+
+  /// No description provided for @issuesFieldDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get issuesFieldDescription;
+
+  /// No description provided for @issuesAddPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir foto'**
+  String get issuesAddPhoto;
+
+  /// No description provided for @issuesPhotoSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de la avería'**
+  String get issuesPhotoSemantics;
+
+  /// No description provided for @issuesChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get issuesChangePhoto;
+
+  /// No description provided for @issuesRemovePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get issuesRemovePhoto;
+
+  /// No description provided for @issuesSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get issuesSaving;
+
+  /// No description provided for @issuesUploadingPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo la foto… {percent} %'**
+  String issuesUploadingPhoto(int percent);
+
+  /// No description provided for @issuesSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar aviso'**
+  String get issuesSend;
+
+  /// No description provided for @issuesTitleRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Di qué se ha roto.'**
+  String get issuesTitleRequired;
+
+  /// No description provided for @issuesTitleTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El título no puede superar los {max} caracteres.'**
+  String issuesTitleTooLong(int max);
+
+  /// No description provided for @issuesDescriptionTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción no puede superar los {max} caracteres.'**
+  String issuesDescriptionTooLong(int max);
 }
 
 class _AppLocalizationsDelegate

@@ -8,7 +8,9 @@ import '../../../core/photos/photo_picker.dart';
 import '../../../core/photos/photo_source_sheet.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/issue.dart';
+import 'issue_validators.dart';
 import 'issues_providers.dart';
 
 /// Reports a breakdown: what broke, optionally how, and a photo.
@@ -87,8 +89,9 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
       if (!mounted) return;
       ref.invalidate(issuesProvider(widget.flatId));
       final messenger = ScaffoldMessenger.of(context);
+      final reported = context.l10n.issuesReported;
       context.pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Avería avisada.')));
+      messenger.showSnackBar(SnackBar(content: Text(reported)));
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -103,44 +106,40 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
   Widget build(BuildContext context) {
     final photo = _photo;
     final progress = _progress;
+    final l10n = context.l10n;
     return Form(
       key: _formKey,
       child: FormPage(
-        title: 'Avisar de una avería',
+        title: l10n.issuesReport,
         children: [
-          const Text(
-            'Cuenta qué se ha roto para que el resto del piso lo sepa. Una '
-            'foto ayuda a explicarlo, por ejemplo al técnico.',
-          ),
+          Text(l10n.issuesFormIntro),
           TextFormField(
             controller: _title,
             enabled: !_sending,
-            decoration: const InputDecoration(
-              labelText: 'Qué se ha roto',
-              hintText: 'Por ejemplo, el grifo de la cocina',
+            decoration: InputDecoration(
+              labelText: l10n.issuesFieldTitle,
+              hintText: l10n.issuesFieldTitleHint,
             ),
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             maxLength: maxIssueTitleLength,
-            validator: validateIssueTitle,
+            validator: (value) => validateIssueTitle(value, l10n),
           ),
           TextFormField(
             controller: _description,
             enabled: !_sending,
-            decoration: const InputDecoration(
-              labelText: 'Descripción (opcional)',
-            ),
+            decoration: InputDecoration(labelText: l10n.issuesFieldDescription),
             textCapitalization: TextCapitalization.sentences,
             minLines: 2,
             maxLines: 6,
             maxLength: maxIssueDescriptionLength,
-            validator: validateIssueDescription,
+            validator: (value) => validateIssueDescription(value, l10n),
           ),
           if (photo == null)
             OutlinedButton.icon(
               onPressed: _sending ? null : _pickPhoto,
               icon: const Icon(Icons.add_a_photo_outlined),
-              label: const Text('Añadir foto'),
+              label: Text(l10n.issuesAddPhoto),
             )
           else ...[
             ClipRRect(
@@ -150,7 +149,7 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
                 child: Image.memory(
                   photo.bytes,
                   fit: BoxFit.cover,
-                  semanticLabel: 'Foto de la avería',
+                  semanticLabel: l10n.issuesPhotoSemantics,
                   errorBuilder: (context, error, stackTrace) => ColoredBox(
                     color: Theme.of(context)
                         .colorScheme
@@ -169,14 +168,14 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _sending ? null : _pickPhoto,
                   icon: const Icon(Icons.photo_camera_outlined),
-                  label: const Text('Cambiar foto'),
+                  label: Text(l10n.issuesChangePhoto),
                 ),
                 TextButton.icon(
                   onPressed: _sending
                       ? null
                       : () => setState(() => _photo = null),
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Quitar foto'),
+                  label: Text(l10n.issuesRemovePhoto),
                 ),
               ],
             ),
@@ -185,13 +184,13 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
             LinearProgressIndicator(value: progress),
             Text(
               progress >= 1
-                  ? 'Guardando…'
-                  : 'Subiendo la foto… ${(progress * 100).round()} %',
+                  ? l10n.issuesSaving
+                  : l10n.issuesUploadingPhoto((progress * 100).round()),
             ),
           ],
           if (_error case final error?) FormErrorText(error),
           SubmitButton(
-            label: _error == null ? 'Enviar aviso' : 'Reintentar',
+            label: _error == null ? l10n.issuesSend : l10n.coreRetry,
             submitting: _sending,
             onPressed: _send,
           ),

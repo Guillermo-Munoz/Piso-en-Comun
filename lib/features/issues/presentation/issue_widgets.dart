@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/photos/remote_photo.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/issue.dart';
 import 'issues_providers.dart';
 
-String issueStatusLabel(IssueStatus status) => switch (status) {
-  IssueStatus.pending => 'Pendiente',
-  IssueStatus.fixed => 'Arreglada',
-};
+String issueStatusLabel(IssueStatus status, [AppLocalizations? l10n]) {
+  final t = l10n ?? currentL10n;
+  return switch (status) {
+    IssueStatus.pending => t.issuesStatusPending,
+    IssueStatus.fixed => t.issuesStatusFixed,
+  };
+}
 
 /// "Pendiente" in the debit tomato, "Arreglada" in the credit mint, with an
 /// icon so the status does not depend on colour alone.
@@ -45,7 +49,7 @@ class IssueStatusLabel extends StatelessWidget {
             Icon(icon, size: 16, color: foreground),
             const SizedBox(width: 4),
             Text(
-              issueStatusLabel(status),
+              issueStatusLabel(status, context.l10n),
               style: Theme.of(context).textTheme.labelMedium
                   ?.copyWith(color: foreground),
             ),

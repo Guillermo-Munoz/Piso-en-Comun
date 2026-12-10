@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:piso_en_comun/features/documents/domain/document.dart';
+import 'package:piso_en_comun/features/documents/presentation/document_labels.dart';
 
 void main() {
   test('PDF, JPEG and PNG are accepted by extension, in any case', () {

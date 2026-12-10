@@ -10,6 +10,7 @@ import '../../../core/widgets/glow.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/activity.dart';
 import 'agenda_labels.dart';
 import 'agenda_providers.dart';
@@ -62,26 +63,29 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     if (picked != null) setState(() => _day = picked);
   }
 
-  String _emptyMessage() {
+  String _emptyMessage(AppLocalizations l10n) {
     final category = _category == null
-        ? ''
-        : ' de ${categoryLabel(_category!).toLowerCase()}';
-    final day = _day == null ? '' : ' el ${formatLongDate(_day!)}';
-    if (category.isEmpty && day.isEmpty) {
-      return 'Todavía no hay actividades en la agenda.';
-    }
-    return 'No hay actividades$category$day.';
+        ? null
+        : categoryLabel(_category!, l10n).toLowerCase();
+    final day = _day == null ? null : formatLongDate(_day!);
+    return switch ((category, day)) {
+      (null, null) => l10n.agendaEmpty,
+      (final category?, null) => l10n.agendaEmptyCategory(category),
+      (null, final day?) => l10n.agendaEmptyDay(day),
+      (final category?, final day?) => l10n.agendaEmptyCategoryDay(
+        category,
+        day,
+      ),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     ref.listen(agendaLiveUpdatesProvider(widget.flatId), (previous, next) {
       if (previous != null && next > previous) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Conexión recuperada: agenda actualizada.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.agendaRecovered)));
       }
     });
     final activities = ref.watch(activitiesProvider(widget.flatId));
@@ -93,10 +97,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Agenda'),
+        title: Text(l10n.agendaTitle),
         actions: [
           IconButton(
-            tooltip: 'Elegir día',
+            tooltip: l10n.agendaPickDay,
             icon: const Icon(Icons.calendar_month_outlined),
             onPressed: () => _pickDay(myFlat?.flat, sorted),
           ),
@@ -107,7 +111,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               onPressed: () =>
                   context.push('/flats/${widget.flatId}/agenda/new'),
               icon: Icons.add,
-              label: 'Nueva actividad',
+              label: l10n.agendaNewActivity,
             )
           : null,
       body: Column(
@@ -130,7 +134,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       avatar: const Icon(Icons.event, size: 18),
                       label: Text(formatLongDate(day)),
                       onDeleted: () => setState(() => _day = null),
-                      deleteButtonTooltipMessage: 'Ver todos los días',
+                      deleteButtonTooltipMessage: l10n.agendaShowAllDays,
                     ),
                   ),
                 for (final category in ActivityCategory.values)
@@ -138,7 +142,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
                       avatar: Icon(categoryIcon(category), size: 18),
-                      label: Text(categoryShortLabel(category)),
+                      label: Text(categoryShortLabel(category, l10n)),
                       selected: _category == category,
                       onSelected: (selected) => setState(
                         () => _category = selected ? category : null,
@@ -162,7 +166,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   child: days.isEmpty
                       ? EmptyState(
                           icon: Icons.event_busy_outlined,
-                          message: _emptyMessage(),
+                          message: _emptyMessage(l10n),
                         )
                       : LayoutBuilder(
                           builder: (context, constraints) => ListView(
@@ -280,6 +284,7 @@ class _ActivityNote extends ConsumerWidget {
         ) ??
         false;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Entrance(
       index: index,
@@ -309,14 +314,14 @@ class _ActivityNote extends ConsumerWidget {
                   Icon(
                     categoryIcon(activity.category),
                     size: 20,
-                    semanticLabel: categoryLabel(activity.category),
+                    semanticLabel: categoryLabel(activity.category, l10n),
                   ),
                   const Spacer(),
                   if (canEdit)
-                    const Icon(
+                    Icon(
                       Icons.edit_outlined,
                       size: 18,
-                      semanticLabel: 'Puedes editarla',
+                      semanticLabel: l10n.agendaCanEdit,
                     ),
                 ],
               ),
@@ -348,6 +353,7 @@ class _ActivityDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -360,9 +366,9 @@ class _ActivityDetails extends StatelessWidget {
             Text(
               '${formatLongDate(activity.date)}, ${timeRangeLabel(activity)}',
             ),
-            Text(categoryLabel(activity.category)),
+            Text(categoryLabel(activity.category, l10n)),
             if (activity.area case final area? when area.isNotEmpty)
-              Text('Zona: $area'),
+              Text(l10n.agendaArea(area)),
             if (activity.notes case final notes? when notes.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(notes),
@@ -377,7 +383,7 @@ class _ActivityDetails extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('Editar'),
+                label: Text(l10n.agendaEdit),
               ),
             ],
           ],
