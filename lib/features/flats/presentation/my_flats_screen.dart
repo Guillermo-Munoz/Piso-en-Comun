@@ -11,6 +11,7 @@ import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/flat.dart';
 import 'flat_cover.dart';
 import 'flat_labels.dart';
@@ -24,17 +25,17 @@ class MyFlatsScreen extends ConsumerWidget {
     final flats = ref.watch(myFlatsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis pisos'),
+        title: Text(context.l10n.flatsMyFlatsTitle),
         actions: [
           const AppearanceButton(),
           const LanguageButton(),
           IconButton(
-            tooltip: 'Unirme con código',
+            tooltip: context.l10n.flatsJoinWithCode,
             icon: const Icon(Icons.group_add_outlined),
             onPressed: () => context.push('/join'),
           ),
           IconButton(
-            tooltip: 'Perfil',
+            tooltip: context.l10n.profileTitle,
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => context.push('/profile'),
           ),
@@ -47,13 +48,13 @@ class MyFlatsScreen extends ConsumerWidget {
         child: GlowButton(
           onPressed: () => context.push('/flats/new'),
           icon: Icons.add_home_outlined,
-          label: 'Nuevo piso',
+          label: context.l10n.flatsNewFlat,
         ),
       ),
       body: ConnectionRecovery(
         provider: myFlatsProvider,
         onReload: () => ref.invalidate(myFlatsProvider),
-        recoveredMessage: 'Conexión recuperada: pisos actualizados.',
+        recoveredMessage: context.l10n.flatsListRecovered,
         child: AsyncContent(
           value: flats,
           onRetry: () => ref.invalidate(myFlatsProvider),
@@ -78,10 +79,8 @@ class _FlatList extends StatelessWidget {
     if (flats.isEmpty) {
       return EmptyState(
         icon: Icons.home_work_outlined,
-        message:
-            'Todavía no participas en ningún piso.\n'
-            'Crea uno, o únete con el código que te pase un compañero.',
-        actionLabel: 'Unirme con código',
+        message: context.l10n.flatsEmpty,
+        actionLabel: context.l10n.flatsJoinWithCode,
         onAction: () => context.push('/join'),
       );
     }
@@ -97,9 +96,9 @@ class _FlatList extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(side, 8, side, 112),
           children: [
             if (groups.active.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('No tienes pisos activos.'),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(context.l10n.flatsNoActive),
               ),
             _FlatGrid(
               width: width,
@@ -114,7 +113,9 @@ class _FlatList extends StatelessWidget {
             ),
             if (groups.archived.isNotEmpty)
               ExpansionTile(
-                title: Text('Archivados (${groups.archived.length})'),
+                title: Text(
+                  context.l10n.flatsArchivedCount(groups.archived.length),
+                ),
                 tilePadding: const EdgeInsets.symmetric(horizontal: 4),
                 children: [
                   _FlatGrid(
@@ -219,7 +220,9 @@ class _FlatCardState extends ConsumerState<FlatCard> {
             ) %
             glow.memberColors.length];
     final photoButton = IconButton.filledTonal(
-      tooltip: hasCover ? 'Cambiar foto' : 'Añadir foto',
+      tooltip: hasCover
+          ? context.l10n.profileChangePhoto
+          : context.l10n.flatsAddPhoto,
       onPressed: _progress == null ? _changePhoto : null,
       icon: const Icon(Icons.add_a_photo_outlined),
     );
@@ -294,7 +297,7 @@ class _FlatCardState extends ConsumerState<FlatCard> {
                         ),
                         const SizedBox(height: 10),
                         Chip(
-                          label: Text(roleLabel(flat.role)),
+                          label: Text(roleLabel(flat.role, context.l10n)),
                           visualDensity: VisualDensity.compact,
                         ),
                       ],

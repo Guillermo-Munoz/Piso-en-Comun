@@ -9,6 +9,7 @@ import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../invitations/domain/invitation.dart';
 import '../../invitations/presentation/invitation_labels.dart';
 import '../../invitations/presentation/invitations_providers.dart';
@@ -34,12 +35,12 @@ class MembersScreen extends ConsumerWidget {
     final permissions = ref.watch(flatProvider(flatId)).value?.permissions;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Miembros')),
+      appBar: AppBar(title: Text(context.l10n.flatsMembers)),
       floatingActionButton: permissions?.canManageInvitations ?? false
           ? GlowButton(
               onPressed: () => context.push('/flats/$flatId/invite'),
               icon: Icons.person_add_alt_1_outlined,
-              label: 'Invitar',
+              label: context.l10n.flatsInvite,
             )
           : null,
       body: AsyncContent(
@@ -112,8 +113,7 @@ class _MemberTileState extends ConsumerState<_MemberTile> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${widget.member.displayName} ahora es '
-            '${roleLabel(role).toLowerCase()}.',
+            context.l10n.flatsRoleChanged(widget.member.displayName, role.name),
           ),
         ),
       );
@@ -141,23 +141,27 @@ class _MemberTileState extends ConsumerState<_MemberTile> {
         avatarPath: member.avatarPath,
         size: 40,
       ),
-      title: Text(isMe ? '${member.displayName} (tú)' : member.displayName),
-      subtitle: Text(roleLabel(member.role)),
+      title: Text(
+        isMe
+            ? context.l10n.flatsMemberIsMe(member.displayName)
+            : member.displayName,
+      ),
+      subtitle: Text(roleLabel(member.role, context.l10n)),
       trailing: canChange
           ? PopupMenuButton<FlatRole>(
-              tooltip: 'Cambiar rol de ${member.displayName}',
+              tooltip: context.l10n.flatsChangeRoleOf(member.displayName),
               enabled: !_saving,
               onSelected: _changeRole,
               itemBuilder: (context) => [
                 if (member.role != FlatRole.editor)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: FlatRole.editor,
-                    child: Text('Hacer editor'),
+                    child: Text(context.l10n.flatsMakeEditor),
                   ),
                 if (member.role != FlatRole.reader)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: FlatRole.reader,
-                    child: Text('Hacer lector'),
+                    child: Text(context.l10n.flatsMakeReader),
                   ),
               ],
             )
@@ -198,27 +202,29 @@ class _InvitationsSection extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Text(
-            'Invitaciones',
+            context.l10n.flatsInvitations,
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
         switch (invitations) {
           AsyncValue(value: final List<Invitation> value) when value.isEmpty =>
-            const ListTile(title: Text('No hay invitaciones.')),
+            ListTile(title: Text(context.l10n.flatsNoInvitations)),
           AsyncValue(value: final List<Invitation> value) => Column(
             children: [
               for (final invitation in value)
                 ListTile(
-                  title: Text(invitation.email ?? 'Invitación por QR'),
+                  title: Text(
+                    invitation.email ?? context.l10n.invitationsQrTitle,
+                  ),
                   subtitle: Text(
-                    '${roleLabel(invitation.role)} · '
-                    '${invitationStatusLabel(invitation.statusAt(now))} · '
-                    'caduca el ${formatDate(invitation.expiresAt)}',
+                    '${roleLabel(invitation.role, context.l10n)} · '
+                    '${invitationStatusLabel(invitation.statusAt(now), context.l10n)} · '
+                    '${context.l10n.flatsInvitationExpires(formatDate(invitation.expiresAt))}',
                   ),
                   trailing: invitation.statusAt(now) == InvitationStatus.pending
                       ? TextButton(
                           onPressed: () => _revoke(context, ref, invitation),
-                          child: const Text('Revocar'),
+                          child: Text(context.l10n.flatsRevoke),
                         )
                       : null,
                 ),
@@ -228,7 +234,7 @@ class _InvitationsSection extends ConsumerWidget {
             title: Text(userMessageFor(error)),
             trailing: TextButton(
               onPressed: () => ref.invalidate(flatInvitationsProvider(flatId)),
-              child: const Text('Reintentar'),
+              child: Text(context.l10n.coreRetry),
             ),
           ),
           _ => const Padding(

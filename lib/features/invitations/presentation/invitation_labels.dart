@@ -1,17 +1,24 @@
+import '../../../l10n/l10n.dart';
 import '../domain/invitation.dart';
 
-String invitationStatusLabel(InvitationStatus status) => switch (status) {
-  InvitationStatus.pending => 'Pendiente',
-  InvitationStatus.used => 'Aceptada',
-  InvitationStatus.revoked => 'Revocada',
-  InvitationStatus.expired => 'Caducada',
-};
+/// The status's name in the app's language. Widgets pass `context.l10n`;
+/// code without a context gets [currentL10n].
+String invitationStatusLabel(
+  InvitationStatus status, [
+  AppLocalizations? l10n,
+]) {
+  final texts = l10n ?? currentL10n;
+  return switch (status) {
+    InvitationStatus.pending => texts.invitationsStatusPending,
+    InvitationStatus.used => texts.invitationsStatusUsed,
+    InvitationStatus.revoked => texts.invitationsStatusRevoked,
+    InvitationStatus.expired => texts.invitationsStatusExpired,
+  };
+}
 
 String? validateInvitationCode(String? value) {
   final code = normalizeInvitationCode(value ?? '');
-  if (code.isEmpty) return 'Introduce el código de la invitación.';
-  if (code.length != 10) {
-    return 'El código tiene 10 letras y números, como ABCDE-23456.';
-  }
+  if (code.isEmpty) return currentL10n.invitationsCodeRequired;
+  if (code.length != 10) return currentL10n.invitationsCodeInvalid;
   return null;
 }

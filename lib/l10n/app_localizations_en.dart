@@ -477,4 +477,446 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileDeleteBody =>
       'Your email, password, name and photo will be erased.\n\nFlats where you are the only member will be deleted with all their content.\n\nIn shared flats, your expenses, activities and documents stay so your flatmates\' balances don\'t change, and you\'ll appear as “Deleted account”. If you are the owner, the role passes to another member.\n\nThis action can\'t be undone.';
+
+  @override
+  String get flatsRoleOwner => 'Owner';
+
+  @override
+  String get flatsRoleEditor => 'Editor';
+
+  @override
+  String get flatsRoleReader => 'Reader';
+
+  @override
+  String get flatsMyFlatsTitle => 'My flats';
+
+  @override
+  String get flatsJoinWithCode => 'Join with a code';
+
+  @override
+  String get flatsNewFlat => 'New flat';
+
+  @override
+  String get flatsListRecovered => 'Back online: flats updated.';
+
+  @override
+  String get flatsEmpty =>
+      'You are not part of any flat yet.\nCreate one, or join with the code a flatmate gives you.';
+
+  @override
+  String get flatsNoActive => 'You have no active flats.';
+
+  @override
+  String flatsArchivedCount(int count) {
+    return 'Archived ($count)';
+  }
+
+  @override
+  String get flatsAddPhoto => 'Add photo';
+
+  @override
+  String flatsCoverSemantics(String title) {
+    return 'Cover photo of $title';
+  }
+
+  @override
+  String get flatsFlatTitle => 'Flat';
+
+  @override
+  String get flatsFlatRecovered => 'Back online: flat updated.';
+
+  @override
+  String get flatsArchivedMessage => 'Flat archived.';
+
+  @override
+  String get flatsReactivatedMessage => 'Flat reactivated.';
+
+  @override
+  String get flatsArchiveConfirmTitle => 'Archive the flat?';
+
+  @override
+  String get flatsArchiveConfirmBody =>
+      'Members can still view the schedule, the receipts and the balance, but nobody can make changes until you reactivate it.';
+
+  @override
+  String get flatsArchive => 'Archive';
+
+  @override
+  String get flatsEditDetails => 'Edit details';
+
+  @override
+  String get flatsReactivate => 'Reactivate flat';
+
+  @override
+  String get flatsArchiveFlat => 'Archive flat';
+
+  @override
+  String get flatsNewExpense => 'New expense';
+
+  @override
+  String get flatsArchivedBannerTitle => 'Flat archived';
+
+  @override
+  String get flatsArchivedBannerSubtitle => 'View only.';
+
+  @override
+  String get flatsViewClosing => 'View the period closing';
+
+  @override
+  String flatsYourRole(String role) {
+    return 'Your role: $role';
+  }
+
+  @override
+  String flatsMembersSemantics(int count) {
+    return 'Members: $count';
+  }
+
+  @override
+  String get flatsMembers => 'Members';
+
+  @override
+  String get flatsSeeAll => 'See all';
+
+  @override
+  String get flatsYou => 'You';
+
+  @override
+  String get flatsNoName => 'No name';
+
+  @override
+  String get flatsBalanceMustPay => 'You owe';
+
+  @override
+  String get flatsBalanceMustReceive => 'You are owed';
+
+  @override
+  String get flatsBalanceSettled => 'You are settled up';
+
+  @override
+  String get flatsYourBalance => 'Your balance';
+
+  @override
+  String flatsPaidAndShare(String paid, String share) {
+    return 'You paid $paid · Your share is $share';
+  }
+
+  @override
+  String flatsFlatTotal(String total) {
+    return 'Flat total: $total';
+  }
+
+  @override
+  String get flatsNothingScheduled => 'Nothing coming up on the schedule.';
+
+  @override
+  String get flatsSectionSchedule => 'Schedule';
+
+  @override
+  String get flatsSectionExpenses => 'Expenses';
+
+  @override
+  String get flatsSectionDocuments => 'Documents';
+
+  @override
+  String get flatsSectionIssues => 'Repairs';
+
+  @override
+  String flatsPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending',
+      one: '1 pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flatsFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get flatsEditFlat => 'Edit flat';
+
+  @override
+  String get flatsTitleLabel => 'Name of the flat or period';
+
+  @override
+  String get flatsAddressLabel => 'Address';
+
+  @override
+  String get flatsStartDateLabel => 'Start date';
+
+  @override
+  String get flatsEndDateLabel => 'End date';
+
+  @override
+  String get flatsDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get flatsSaveChanges => 'Save changes';
+
+  @override
+  String get flatsCreateFlat => 'Create flat';
+
+  @override
+  String get flatsRemoveCoverTitle => 'Remove the cover photo?';
+
+  @override
+  String get flatsRemoveCoverBody => 'No member will see it any more.';
+
+  @override
+  String get flatsRemove => 'Remove';
+
+  @override
+  String get flatsCoverPhoto => 'Cover photo';
+
+  @override
+  String get flatsSaving => 'Saving…';
+
+  @override
+  String get flatsUploadingPhoto => 'Uploading photo…';
+
+  @override
+  String get flatsCoverHint =>
+      'It is saved right away and every member of the flat sees it.';
+
+  @override
+  String get flatsTitleRequired => 'Enter the name of the flat or period.';
+
+  @override
+  String get flatsAddressRequired => 'Enter the address.';
+
+  @override
+  String flatsAddressTooLong(int max) {
+    return 'The address cannot be longer than $max characters.';
+  }
+
+  @override
+  String get flatsStartDateRequired => 'Choose the start date.';
+
+  @override
+  String get flatsEndDateRequired => 'Choose the end date.';
+
+  @override
+  String flatsDescriptionTooLong(int max) {
+    return 'The description cannot be longer than $max characters.';
+  }
+
+  @override
+  String flatsRoleChanged(String name, String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'editor': '$name is now an editor.',
+      'reader': '$name is now a reader.',
+      'other': '$name is now the owner.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String flatsMemberIsMe(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String flatsChangeRoleOf(String name) {
+    return 'Change $name\'s role';
+  }
+
+  @override
+  String get flatsMakeEditor => 'Make editor';
+
+  @override
+  String get flatsMakeReader => 'Make reader';
+
+  @override
+  String get flatsInvite => 'Invite';
+
+  @override
+  String get flatsInvitations => 'Invitations';
+
+  @override
+  String get flatsNoInvitations => 'No invitations.';
+
+  @override
+  String flatsInvitationExpires(String date) {
+    return 'expires on $date';
+  }
+
+  @override
+  String get flatsRevoke => 'Revoke';
+
+  @override
+  String get invitationsStatusPending => 'Pending';
+
+  @override
+  String get invitationsStatusUsed => 'Accepted';
+
+  @override
+  String get invitationsStatusRevoked => 'Revoked';
+
+  @override
+  String get invitationsStatusExpired => 'Expired';
+
+  @override
+  String get invitationsCodeRequired => 'Enter the invitation code.';
+
+  @override
+  String get invitationsCodeInvalid =>
+      'The code has 10 letters and numbers, like ABCDE-23456.';
+
+  @override
+  String get invitationsSomeoneJoined =>
+      'Someone joined the flat with the QR code.';
+
+  @override
+  String get invitationsInviteTitle => 'Invite to the flat';
+
+  @override
+  String get invitationsByEmail => 'By email';
+
+  @override
+  String get invitationsQrTab => 'QR';
+
+  @override
+  String get invitationsEmailIntro =>
+      'We send them a code that only works for their email and expires in 7 days.';
+
+  @override
+  String get invitationsQrIntro =>
+      'To invite someone who is with you: scan the QR code with their phone. It works only once and expires in 1 minute.';
+
+  @override
+  String get invitationsEmailLabel => 'Invitee\'s email';
+
+  @override
+  String get invitationsRole => 'Role';
+
+  @override
+  String get invitationsEditorHint =>
+      'They can create activities, expenses and documents, and edit their own.';
+
+  @override
+  String get invitationsReaderHint =>
+      'They can view everything and be included in expenses, without changing anything.';
+
+  @override
+  String get invitationsCreate => 'Create invitation';
+
+  @override
+  String get invitationsGenerateQr => 'Generate QR code';
+
+  @override
+  String invitationsShareText(String email, String code, String date) {
+    return 'I\'m inviting you to our flat on Piso en Común. Sign in with $email and use the code $code in “Join a flat”. It expires on $date.';
+  }
+
+  @override
+  String get invitationsCreatedTitle => 'Invitation created';
+
+  @override
+  String invitationsShareCodeWith(String email) {
+    return 'Share this code with $email:';
+  }
+
+  @override
+  String invitationsCreatedNote(String email, String date) {
+    return 'It can be used only once, only works for $email and expires on $date. It cannot be shown again: if it gets lost, create another invitation.';
+  }
+
+  @override
+  String get invitationsEmailSending => 'Emailing the code…';
+
+  @override
+  String invitationsEmailSent(String email) {
+    return 'We have sent the code to $email.';
+  }
+
+  @override
+  String get invitationsEmailFailed =>
+      'The email could not be sent: share the code yourself.';
+
+  @override
+  String get invitationsCopied => 'Invitation copied.';
+
+  @override
+  String get invitationsCopy => 'Copy invitation';
+
+  @override
+  String get invitationsInviteAnother => 'Invite someone else';
+
+  @override
+  String get invitationsQrTitle => 'QR invitation';
+
+  @override
+  String invitationsQrInstructions(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'editor': 'Ask the other person to scan it in “Join a flat”. They will join as an editor. It works only once.',
+      'other': 'Ask the other person to scan it in “Join a flat”. They will join as a reader. It works only once.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get invitationsQrExpired => 'The QR code has expired.';
+
+  @override
+  String get invitationsQrSemantics => 'Invitation QR code';
+
+  @override
+  String invitationsExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String get invitationsGenerateAnotherQr => 'Generate another QR code';
+
+  @override
+  String get invitationsBack => 'Back';
+
+  @override
+  String get invitationsNotInvitationQr =>
+      'This QR code is not a Piso en Común invitation.';
+
+  @override
+  String get invitationsAlreadyMember => 'You were already part of this flat.';
+
+  @override
+  String get invitationsJoined => 'You have joined the flat.';
+
+  @override
+  String get invitationsJoinTitle => 'Join a flat';
+
+  @override
+  String get invitationsCodeTab => 'Code';
+
+  @override
+  String get invitationsCodeIntro =>
+      'Enter the code the owner of the flat gave you. You must be signed in with the email it was sent to.';
+
+  @override
+  String get invitationsCodeLabel => 'Invitation code';
+
+  @override
+  String get invitationsJoin => 'Join';
+
+  @override
+  String get invitationsScanIntro =>
+      'Point the camera at the QR code the owner of the flat shows you. It expires after a minute: if it has expired, ask them to generate another one.';
+
+  @override
+  String get invitationsCameraDenied =>
+      'No permission to use the camera. Allow it in your phone\'s settings or type the code.';
+
+  @override
+  String get invitationsCameraFailed =>
+      'The camera could not be opened. Type the code.';
 }

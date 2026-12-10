@@ -193,5 +193,248 @@
   "profileRemovePhoto": "Quitar foto",
   "profilePhotoVisibility": "Solo la ven tus compañeros de piso.",
   "profileDeleteTitle": "¿Eliminar tu cuenta?",
-  "profileDeleteBody": "Se borrarán tu correo, tu contraseña, tu nombre y tu foto.\n\nLos pisos en los que estás solo se eliminarán con todo su contenido.\n\nEn los pisos compartidos, tus gastos, actividades y documentos se quedan para que los balances de tus compañeros no cambien, y aparecerás como «Cuenta eliminada». Si eres el propietario, el rol pasa a otro miembro.\n\nEsta acción no se puede deshacer."
+  "profileDeleteBody": "Se borrarán tu correo, tu contraseña, tu nombre y tu foto.\n\nLos pisos en los que estás solo se eliminarán con todo su contenido.\n\nEn los pisos compartidos, tus gastos, actividades y documentos se quedan para que los balances de tus compañeros no cambien, y aparecerás como «Cuenta eliminada». Si eres el propietario, el rol pasa a otro miembro.\n\nEsta acción no se puede deshacer.",
+
+  "flatsRoleOwner": "Propietario",
+  "flatsRoleEditor": "Editor",
+  "flatsRoleReader": "Lector",
+  "flatsMyFlatsTitle": "Mis pisos",
+  "flatsJoinWithCode": "Unirme con código",
+  "flatsNewFlat": "Nuevo piso",
+  "flatsListRecovered": "Conexión recuperada: pisos actualizados.",
+  "flatsEmpty": "Todavía no participas en ningún piso.\nCrea uno, o únete con el código que te pase un compañero.",
+  "flatsNoActive": "No tienes pisos activos.",
+  "flatsArchivedCount": "Archivados ({count})",
+  "@flatsArchivedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "flatsAddPhoto": "Añadir foto",
+  "flatsCoverSemantics": "Foto de portada de {title}",
+  "@flatsCoverSemantics": {
+    "description": "Screen reader label of a flat's cover photo.",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "flatsFlatTitle": "Piso",
+  "@flatsFlatTitle": {
+    "description": "App bar title while the flat loads or fails."
+  },
+  "flatsFlatRecovered": "Conexión recuperada: piso actualizado.",
+  "flatsArchivedMessage": "Piso archivado.",
+  "flatsReactivatedMessage": "Piso reactivado.",
+  "flatsArchiveConfirmTitle": "¿Archivar el piso?",
+  "flatsArchiveConfirmBody": "Los miembros podrán seguir consultando la agenda, los recibos y el balance, pero nadie podrá hacer cambios hasta que lo reactives.",
+  "flatsArchive": "Archivar",
+  "flatsEditDetails": "Editar datos",
+  "flatsReactivate": "Reactivar piso",
+  "flatsArchiveFlat": "Archivar piso",
+  "flatsNewExpense": "Nuevo gasto",
+  "flatsArchivedBannerTitle": "Piso archivado",
+  "flatsArchivedBannerSubtitle": "Solo se puede consultar.",
+  "flatsViewClosing": "Ver el cierre del periodo",
+  "flatsYourRole": "Tu rol: {role}",
+  "@flatsYourRole": {
+    "placeholders": {
+      "role": {"type": "String"}
+    }
+  },
+  "flatsMembersSemantics": "Miembros: {count}",
+  "@flatsMembersSemantics": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "flatsMembers": "Miembros",
+  "flatsSeeAll": "Ver todos",
+  "flatsYou": "Tú",
+  "@flatsYou": {
+    "description": "Name shown for the signed in user in the member orbs."
+  },
+  "flatsNoName": "Sin nombre",
+  "flatsBalanceMustPay": "Debes",
+  "flatsBalanceMustReceive": "Te deben",
+  "flatsBalanceSettled": "Estás al día",
+  "flatsYourBalance": "Tu balance",
+  "flatsPaidAndShare": "Has pagado {paid} · Te corresponde {share}",
+  "@flatsPaidAndShare": {
+    "description": "Formatted amounts.",
+    "placeholders": {
+      "paid": {"type": "String"},
+      "share": {"type": "String"}
+    }
+  },
+  "flatsFlatTotal": "Total del piso: {total}",
+  "@flatsFlatTotal": {
+    "placeholders": {
+      "total": {"type": "String"}
+    }
+  },
+  "flatsNothingScheduled": "Nada pendiente en la agenda.",
+  "flatsSectionSchedule": "Agenda",
+  "flatsSectionExpenses": "Gastos",
+  "flatsSectionDocuments": "Documentos",
+  "flatsSectionIssues": "Averías",
+  "flatsPendingCount": "{count, plural, =1{1 pendiente} other{{count} pendientes}}",
+  "@flatsPendingCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "flatsFileCount": "{count, plural, =1{1 archivo} other{{count} archivos}}",
+  "@flatsFileCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "flatsEditFlat": "Editar piso",
+  "flatsTitleLabel": "Nombre del piso o periodo",
+  "flatsAddressLabel": "Dirección",
+  "flatsStartDateLabel": "Fecha de inicio",
+  "flatsEndDateLabel": "Fecha de fin",
+  "flatsDescriptionLabel": "Descripción (opcional)",
+  "flatsSaveChanges": "Guardar cambios",
+  "flatsCreateFlat": "Crear piso",
+  "flatsRemoveCoverTitle": "¿Quitar la foto de portada?",
+  "flatsRemoveCoverBody": "Dejará de verse para todos los miembros.",
+  "flatsRemove": "Quitar",
+  "flatsCoverPhoto": "Foto de portada",
+  "flatsSaving": "Guardando…",
+  "flatsUploadingPhoto": "Subiendo foto…",
+  "flatsCoverHint": "Se guarda al momento y la ven todos los miembros del piso.",
+  "flatsTitleRequired": "Introduce el nombre del piso o periodo.",
+  "flatsAddressRequired": "Introduce la dirección.",
+  "flatsAddressTooLong": "La dirección no puede superar los {max} caracteres.",
+  "@flatsAddressTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "flatsStartDateRequired": "Elige la fecha de inicio.",
+  "flatsEndDateRequired": "Elige la fecha de fin.",
+  "flatsDescriptionTooLong": "La descripción no puede superar los {max} caracteres.",
+  "@flatsDescriptionTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "flatsRoleChanged": "{role, select, editor{{name} ahora es editor.} reader{{name} ahora es lector.} other{{name} ahora es propietario.}}",
+  "@flatsRoleChanged": {
+    "description": "Snackbar after a role change; role is owner, editor or reader.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "role": {"type": "String"}
+    }
+  },
+  "flatsMemberIsMe": "{name} (tú)",
+  "@flatsMemberIsMe": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "flatsChangeRoleOf": "Cambiar rol de {name}",
+  "@flatsChangeRoleOf": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "flatsMakeEditor": "Hacer editor",
+  "flatsMakeReader": "Hacer lector",
+  "flatsInvite": "Invitar",
+  "flatsInvitations": "Invitaciones",
+  "flatsNoInvitations": "No hay invitaciones.",
+  "flatsInvitationExpires": "caduca el {date}",
+  "@flatsInvitationExpires": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "flatsRevoke": "Revocar",
+  "invitationsStatusPending": "Pendiente",
+  "invitationsStatusUsed": "Aceptada",
+  "invitationsStatusRevoked": "Revocada",
+  "invitationsStatusExpired": "Caducada",
+  "invitationsCodeRequired": "Introduce el código de la invitación.",
+  "invitationsCodeInvalid": "El código tiene 10 letras y números, como ABCDE-23456.",
+  "invitationsSomeoneJoined": "Alguien se ha unido al piso con el QR.",
+  "invitationsInviteTitle": "Invitar al piso",
+  "invitationsByEmail": "Por correo",
+  "invitationsQrTab": "QR",
+  "invitationsEmailIntro": "Le enviamos un código que solo sirve para su correo y caduca en 7 días.",
+  "invitationsQrIntro": "Para invitar a alguien que está contigo: escanea el QR con su móvil. Sirve una sola vez y caduca en 1 minuto.",
+  "invitationsEmailLabel": "Correo del invitado",
+  "invitationsRole": "Rol",
+  "invitationsEditorHint": "Podrá crear actividades, gastos y documentos, y editar los suyos.",
+  "invitationsReaderHint": "Podrá consultarlo todo y figurar en los gastos, sin modificar nada.",
+  "invitationsCreate": "Crear invitación",
+  "invitationsGenerateQr": "Generar QR",
+  "invitationsShareText": "Te invito a nuestro piso en Piso en Común. Inicia sesión con {email} y usa el código {code} en «Unirme a un piso». Caduca el {date}.",
+  "@invitationsShareText": {
+    "description": "Text copied to share an email invitation.",
+    "placeholders": {
+      "email": {"type": "String"},
+      "code": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "invitationsCreatedTitle": "Invitación creada",
+  "invitationsShareCodeWith": "Comparte este código con {email}:",
+  "@invitationsShareCodeWith": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "invitationsCreatedNote": "Es de un solo uso, solo sirve para {email} y caduca el {date}. No se podrá volver a mostrar: si se pierde, crea otra invitación.",
+  "@invitationsCreatedNote": {
+    "placeholders": {
+      "email": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "invitationsEmailSending": "Enviando el código por correo…",
+  "invitationsEmailSent": "Te hemos enviado el código a {email}.",
+  "@invitationsEmailSent": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "invitationsEmailFailed": "No se pudo enviar el correo: comparte el código a mano.",
+  "invitationsCopied": "Invitación copiada.",
+  "invitationsCopy": "Copiar invitación",
+  "invitationsInviteAnother": "Invitar a otra persona",
+  "invitationsQrTitle": "Invitación por QR",
+  "@invitationsQrTitle": {
+    "description": "Title of the QR invitation, also its row in the invitation list."
+  },
+  "invitationsQrInstructions": "{role, select, editor{Que la otra persona lo escanee en «Unirme a un piso». Entrará como editor. Sirve una sola vez.} other{Que la otra persona lo escanee en «Unirme a un piso». Entrará como lector. Sirve una sola vez.}}",
+  "@invitationsQrInstructions": {
+    "description": "role is editor or reader.",
+    "placeholders": {
+      "role": {"type": "String"}
+    }
+  },
+  "invitationsQrExpired": "El QR ha caducado.",
+  "invitationsQrSemantics": "Código QR de la invitación",
+  "invitationsExpiresIn": "Caduca en {time}",
+  "@invitationsExpiresIn": {
+    "description": "Countdown such as 0:42.",
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "invitationsGenerateAnotherQr": "Generar otro QR",
+  "invitationsBack": "Volver",
+  "invitationsNotInvitationQr": "Este QR no es una invitación de Piso en Común.",
+  "invitationsAlreadyMember": "Ya formabas parte de este piso.",
+  "invitationsJoined": "Te has unido al piso.",
+  "invitationsJoinTitle": "Unirme a un piso",
+  "invitationsCodeTab": "Código",
+  "invitationsCodeIntro": "Introduce el código que te ha pasado el propietario del piso. Tienes que haber iniciado sesión con el correo al que se envió.",
+  "invitationsCodeLabel": "Código de invitación",
+  "invitationsJoin": "Unirme",
+  "invitationsScanIntro": "Apunta la cámara al QR que te enseña el propietario del piso. El QR caduca al minuto: si ha caducado, pídele que genere otro.",
+  "invitationsCameraDenied": "Sin permiso para usar la cámara. Actívalo en los ajustes del móvil o escribe el código.",
+  "invitationsCameraFailed": "No se ha podido abrir la cámara. Escribe el código."
 }

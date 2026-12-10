@@ -5,6 +5,7 @@ import '../../../core/photos/photo_picker.dart';
 import '../../../core/photos/photo_source_sheet.dart';
 import '../../../core/photos/remote_photo.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/flat.dart';
 import 'flats_providers.dart';
 
@@ -64,7 +65,7 @@ class FlatCoverImage extends ConsumerWidget {
       child: RemotePhoto(
         // Null while signing, or if signing failed: a quiet placeholder.
         url: ref.watch(flatCoverUrlProvider(path)).value,
-        semanticLabel: 'Foto de portada de $title',
+        semanticLabel: context.l10n.flatsCoverSemantics(title),
       ),
     );
     if (heroTag case final tag?) {

@@ -907,6 +907,738 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Se borrarán tu correo, tu contraseña, tu nombre y tu foto.\n\nLos pisos en los que estás solo se eliminarán con todo su contenido.\n\nEn los pisos compartidos, tus gastos, actividades y documentos se quedan para que los balances de tus compañeros no cambien, y aparecerás como «Cuenta eliminada». Si eres el propietario, el rol pasa a otro miembro.\n\nEsta acción no se puede deshacer.'**
   String get profileDeleteBody;
+
+  /// No description provided for @flatsRoleOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Propietario'**
+  String get flatsRoleOwner;
+
+  /// No description provided for @flatsRoleEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'Editor'**
+  String get flatsRoleEditor;
+
+  /// No description provided for @flatsRoleReader.
+  ///
+  /// In es, this message translates to:
+  /// **'Lector'**
+  String get flatsRoleReader;
+
+  /// No description provided for @flatsMyFlatsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis pisos'**
+  String get flatsMyFlatsTitle;
+
+  /// No description provided for @flatsJoinWithCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Unirme con código'**
+  String get flatsJoinWithCode;
+
+  /// No description provided for @flatsNewFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo piso'**
+  String get flatsNewFlat;
+
+  /// No description provided for @flatsListRecovered.
+  ///
+  /// In es, this message translates to:
+  /// **'Conexión recuperada: pisos actualizados.'**
+  String get flatsListRecovered;
+
+  /// No description provided for @flatsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no participas en ningún piso.\nCrea uno, o únete con el código que te pase un compañero.'**
+  String get flatsEmpty;
+
+  /// No description provided for @flatsNoActive.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes pisos activos.'**
+  String get flatsNoActive;
+
+  /// No description provided for @flatsArchivedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivados ({count})'**
+  String flatsArchivedCount(int count);
+
+  /// No description provided for @flatsAddPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir foto'**
+  String get flatsAddPhoto;
+
+  /// Screen reader label of a flat's cover photo.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de portada de {title}'**
+  String flatsCoverSemantics(String title);
+
+  /// App bar title while the flat loads or fails.
+  ///
+  /// In es, this message translates to:
+  /// **'Piso'**
+  String get flatsFlatTitle;
+
+  /// No description provided for @flatsFlatRecovered.
+  ///
+  /// In es, this message translates to:
+  /// **'Conexión recuperada: piso actualizado.'**
+  String get flatsFlatRecovered;
+
+  /// No description provided for @flatsArchivedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Piso archivado.'**
+  String get flatsArchivedMessage;
+
+  /// No description provided for @flatsReactivatedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Piso reactivado.'**
+  String get flatsReactivatedMessage;
+
+  /// No description provided for @flatsArchiveConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Archivar el piso?'**
+  String get flatsArchiveConfirmTitle;
+
+  /// No description provided for @flatsArchiveConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los miembros podrán seguir consultando la agenda, los recibos y el balance, pero nadie podrá hacer cambios hasta que lo reactives.'**
+  String get flatsArchiveConfirmBody;
+
+  /// No description provided for @flatsArchive.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar'**
+  String get flatsArchive;
+
+  /// No description provided for @flatsEditDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar datos'**
+  String get flatsEditDetails;
+
+  /// No description provided for @flatsReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Reactivar piso'**
+  String get flatsReactivate;
+
+  /// No description provided for @flatsArchiveFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar piso'**
+  String get flatsArchiveFlat;
+
+  /// No description provided for @flatsNewExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo gasto'**
+  String get flatsNewExpense;
+
+  /// No description provided for @flatsArchivedBannerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Piso archivado'**
+  String get flatsArchivedBannerTitle;
+
+  /// No description provided for @flatsArchivedBannerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se puede consultar.'**
+  String get flatsArchivedBannerSubtitle;
+
+  /// No description provided for @flatsViewClosing.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el cierre del periodo'**
+  String get flatsViewClosing;
+
+  /// No description provided for @flatsYourRole.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu rol: {role}'**
+  String flatsYourRole(String role);
+
+  /// No description provided for @flatsMembersSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros: {count}'**
+  String flatsMembersSemantics(int count);
+
+  /// No description provided for @flatsMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros'**
+  String get flatsMembers;
+
+  /// No description provided for @flatsSeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get flatsSeeAll;
+
+  /// Name shown for the signed in user in the member orbs.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get flatsYou;
+
+  /// No description provided for @flatsNoName.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre'**
+  String get flatsNoName;
+
+  /// No description provided for @flatsBalanceMustPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Debes'**
+  String get flatsBalanceMustPay;
+
+  /// No description provided for @flatsBalanceMustReceive.
+  ///
+  /// In es, this message translates to:
+  /// **'Te deben'**
+  String get flatsBalanceMustReceive;
+
+  /// No description provided for @flatsBalanceSettled.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás al día'**
+  String get flatsBalanceSettled;
+
+  /// No description provided for @flatsYourBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu balance'**
+  String get flatsYourBalance;
+
+  /// Formatted amounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Has pagado {paid} · Te corresponde {share}'**
+  String flatsPaidAndShare(String paid, String share);
+
+  /// No description provided for @flatsFlatTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total del piso: {total}'**
+  String flatsFlatTotal(String total);
+
+  /// No description provided for @flatsNothingScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada pendiente en la agenda.'**
+  String get flatsNothingScheduled;
+
+  /// No description provided for @flatsSectionSchedule.
+  ///
+  /// In es, this message translates to:
+  /// **'Agenda'**
+  String get flatsSectionSchedule;
+
+  /// No description provided for @flatsSectionExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get flatsSectionExpenses;
+
+  /// No description provided for @flatsSectionDocuments.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos'**
+  String get flatsSectionDocuments;
+
+  /// No description provided for @flatsSectionIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'Averías'**
+  String get flatsSectionIssues;
+
+  /// No description provided for @flatsPendingCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pendiente} other{{count} pendientes}}'**
+  String flatsPendingCount(int count);
+
+  /// No description provided for @flatsFileCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 archivo} other{{count} archivos}}'**
+  String flatsFileCount(int count);
+
+  /// No description provided for @flatsEditFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar piso'**
+  String get flatsEditFlat;
+
+  /// No description provided for @flatsTitleLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del piso o periodo'**
+  String get flatsTitleLabel;
+
+  /// No description provided for @flatsAddressLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get flatsAddressLabel;
+
+  /// No description provided for @flatsStartDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de inicio'**
+  String get flatsStartDateLabel;
+
+  /// No description provided for @flatsEndDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de fin'**
+  String get flatsEndDateLabel;
+
+  /// No description provided for @flatsDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get flatsDescriptionLabel;
+
+  /// No description provided for @flatsSaveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get flatsSaveChanges;
+
+  /// No description provided for @flatsCreateFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear piso'**
+  String get flatsCreateFlat;
+
+  /// No description provided for @flatsRemoveCoverTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar la foto de portada?'**
+  String get flatsRemoveCoverTitle;
+
+  /// No description provided for @flatsRemoveCoverBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejará de verse para todos los miembros.'**
+  String get flatsRemoveCoverBody;
+
+  /// No description provided for @flatsRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get flatsRemove;
+
+  /// No description provided for @flatsCoverPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de portada'**
+  String get flatsCoverPhoto;
+
+  /// No description provided for @flatsSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get flatsSaving;
+
+  /// No description provided for @flatsUploadingPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo foto…'**
+  String get flatsUploadingPhoto;
+
+  /// No description provided for @flatsCoverHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda al momento y la ven todos los miembros del piso.'**
+  String get flatsCoverHint;
+
+  /// No description provided for @flatsTitleRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce el nombre del piso o periodo.'**
+  String get flatsTitleRequired;
+
+  /// No description provided for @flatsAddressRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce la dirección.'**
+  String get flatsAddressRequired;
+
+  /// No description provided for @flatsAddressTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La dirección no puede superar los {max} caracteres.'**
+  String flatsAddressTooLong(int max);
+
+  /// No description provided for @flatsStartDateRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la fecha de inicio.'**
+  String get flatsStartDateRequired;
+
+  /// No description provided for @flatsEndDateRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la fecha de fin.'**
+  String get flatsEndDateRequired;
+
+  /// No description provided for @flatsDescriptionTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción no puede superar los {max} caracteres.'**
+  String flatsDescriptionTooLong(int max);
+
+  /// Snackbar after a role change; role is owner, editor or reader.
+  ///
+  /// In es, this message translates to:
+  /// **'{role, select, editor{{name} ahora es editor.} reader{{name} ahora es lector.} other{{name} ahora es propietario.}}'**
+  String flatsRoleChanged(String name, String role);
+
+  /// No description provided for @flatsMemberIsMe.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} (tú)'**
+  String flatsMemberIsMe(String name);
+
+  /// No description provided for @flatsChangeRoleOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar rol de {name}'**
+  String flatsChangeRoleOf(String name);
+
+  /// No description provided for @flatsMakeEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer editor'**
+  String get flatsMakeEditor;
+
+  /// No description provided for @flatsMakeReader.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer lector'**
+  String get flatsMakeReader;
+
+  /// No description provided for @flatsInvite.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitar'**
+  String get flatsInvite;
+
+  /// No description provided for @flatsInvitations.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitaciones'**
+  String get flatsInvitations;
+
+  /// No description provided for @flatsNoInvitations.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay invitaciones.'**
+  String get flatsNoInvitations;
+
+  /// No description provided for @flatsInvitationExpires.
+  ///
+  /// In es, this message translates to:
+  /// **'caduca el {date}'**
+  String flatsInvitationExpires(String date);
+
+  /// No description provided for @flatsRevoke.
+  ///
+  /// In es, this message translates to:
+  /// **'Revocar'**
+  String get flatsRevoke;
+
+  /// No description provided for @invitationsStatusPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get invitationsStatusPending;
+
+  /// No description provided for @invitationsStatusUsed.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptada'**
+  String get invitationsStatusUsed;
+
+  /// No description provided for @invitationsStatusRevoked.
+  ///
+  /// In es, this message translates to:
+  /// **'Revocada'**
+  String get invitationsStatusRevoked;
+
+  /// No description provided for @invitationsStatusExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Caducada'**
+  String get invitationsStatusExpired;
+
+  /// No description provided for @invitationsCodeRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce el código de la invitación.'**
+  String get invitationsCodeRequired;
+
+  /// No description provided for @invitationsCodeInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El código tiene 10 letras y números, como ABCDE-23456.'**
+  String get invitationsCodeInvalid;
+
+  /// No description provided for @invitationsSomeoneJoined.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien se ha unido al piso con el QR.'**
+  String get invitationsSomeoneJoined;
+
+  /// No description provided for @invitationsInviteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitar al piso'**
+  String get invitationsInviteTitle;
+
+  /// No description provided for @invitationsByEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Por correo'**
+  String get invitationsByEmail;
+
+  /// No description provided for @invitationsQrTab.
+  ///
+  /// In es, this message translates to:
+  /// **'QR'**
+  String get invitationsQrTab;
+
+  /// No description provided for @invitationsEmailIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Le enviamos un código que solo sirve para su correo y caduca en 7 días.'**
+  String get invitationsEmailIntro;
+
+  /// No description provided for @invitationsQrIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Para invitar a alguien que está contigo: escanea el QR con su móvil. Sirve una sola vez y caduca en 1 minuto.'**
+  String get invitationsQrIntro;
+
+  /// No description provided for @invitationsEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo del invitado'**
+  String get invitationsEmailLabel;
+
+  /// No description provided for @invitationsRole.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol'**
+  String get invitationsRole;
+
+  /// No description provided for @invitationsEditorHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrá crear actividades, gastos y documentos, y editar los suyos.'**
+  String get invitationsEditorHint;
+
+  /// No description provided for @invitationsReaderHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrá consultarlo todo y figurar en los gastos, sin modificar nada.'**
+  String get invitationsReaderHint;
+
+  /// No description provided for @invitationsCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear invitación'**
+  String get invitationsCreate;
+
+  /// No description provided for @invitationsGenerateQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar QR'**
+  String get invitationsGenerateQr;
+
+  /// Text copied to share an email invitation.
+  ///
+  /// In es, this message translates to:
+  /// **'Te invito a nuestro piso en Piso en Común. Inicia sesión con {email} y usa el código {code} en «Unirme a un piso». Caduca el {date}.'**
+  String invitationsShareText(String email, String code, String date);
+
+  /// No description provided for @invitationsCreatedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitación creada'**
+  String get invitationsCreatedTitle;
+
+  /// No description provided for @invitationsShareCodeWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparte este código con {email}:'**
+  String invitationsShareCodeWith(String email);
+
+  /// No description provided for @invitationsCreatedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Es de un solo uso, solo sirve para {email} y caduca el {date}. No se podrá volver a mostrar: si se pierde, crea otra invitación.'**
+  String invitationsCreatedNote(String email, String date);
+
+  /// No description provided for @invitationsEmailSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando el código por correo…'**
+  String get invitationsEmailSending;
+
+  /// No description provided for @invitationsEmailSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Te hemos enviado el código a {email}.'**
+  String invitationsEmailSent(String email);
+
+  /// No description provided for @invitationsEmailFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enviar el correo: comparte el código a mano.'**
+  String get invitationsEmailFailed;
+
+  /// No description provided for @invitationsCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitación copiada.'**
+  String get invitationsCopied;
+
+  /// No description provided for @invitationsCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar invitación'**
+  String get invitationsCopy;
+
+  /// No description provided for @invitationsInviteAnother.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitar a otra persona'**
+  String get invitationsInviteAnother;
+
+  /// Title of the QR invitation, also its row in the invitation list.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitación por QR'**
+  String get invitationsQrTitle;
+
+  /// role is editor or reader.
+  ///
+  /// In es, this message translates to:
+  /// **'{role, select, editor{Que la otra persona lo escanee en «Unirme a un piso». Entrará como editor. Sirve una sola vez.} other{Que la otra persona lo escanee en «Unirme a un piso». Entrará como lector. Sirve una sola vez.}}'**
+  String invitationsQrInstructions(String role);
+
+  /// No description provided for @invitationsQrExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'El QR ha caducado.'**
+  String get invitationsQrExpired;
+
+  /// No description provided for @invitationsQrSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Código QR de la invitación'**
+  String get invitationsQrSemantics;
+
+  /// Countdown such as 0:42.
+  ///
+  /// In es, this message translates to:
+  /// **'Caduca en {time}'**
+  String invitationsExpiresIn(String time);
+
+  /// No description provided for @invitationsGenerateAnotherQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar otro QR'**
+  String get invitationsGenerateAnotherQr;
+
+  /// No description provided for @invitationsBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get invitationsBack;
+
+  /// No description provided for @invitationsNotInvitationQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Este QR no es una invitación de Piso en Común.'**
+  String get invitationsNotInvitationQr;
+
+  /// No description provided for @invitationsAlreadyMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya formabas parte de este piso.'**
+  String get invitationsAlreadyMember;
+
+  /// No description provided for @invitationsJoined.
+  ///
+  /// In es, this message translates to:
+  /// **'Te has unido al piso.'**
+  String get invitationsJoined;
+
+  /// No description provided for @invitationsJoinTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Unirme a un piso'**
+  String get invitationsJoinTitle;
+
+  /// No description provided for @invitationsCodeTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Código'**
+  String get invitationsCodeTab;
+
+  /// No description provided for @invitationsCodeIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce el código que te ha pasado el propietario del piso. Tienes que haber iniciado sesión con el correo al que se envió.'**
+  String get invitationsCodeIntro;
+
+  /// No description provided for @invitationsCodeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de invitación'**
+  String get invitationsCodeLabel;
+
+  /// No description provided for @invitationsJoin.
+  ///
+  /// In es, this message translates to:
+  /// **'Unirme'**
+  String get invitationsJoin;
+
+  /// No description provided for @invitationsScanIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Apunta la cámara al QR que te enseña el propietario del piso. El QR caduca al minuto: si ha caducado, pídele que genere otro.'**
+  String get invitationsScanIntro;
+
+  /// No description provided for @invitationsCameraDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin permiso para usar la cámara. Actívalo en los ajustes del móvil o escribe el código.'**
+  String get invitationsCameraDenied;
+
+  /// No description provided for @invitationsCameraFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido abrir la cámara. Escribe el código.'**
+  String get invitationsCameraFailed;
 }
 
 class _AppLocalizationsDelegate

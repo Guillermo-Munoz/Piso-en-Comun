@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/invitation.dart';
 import 'invitation_labels.dart';
@@ -42,7 +43,7 @@ class _JoinFlatScreenState extends ConsumerState<JoinFlatScreen> {
     if (_submitting) return;
     final code = invitationCodeFromQr(raw);
     if (code == null) {
-      setState(() => _error = 'Este QR no es una invitación de Piso en Común.');
+      setState(() => _error = context.l10n.invitationsNotInvitationQr);
       return;
     }
     await _join(code);
@@ -61,8 +62,8 @@ class _JoinFlatScreenState extends ConsumerState<JoinFlatScreen> {
         SnackBar(
           content: Text(
             result.alreadyMember
-                ? 'Ya formabas parte de este piso.'
-                : 'Te has unido al piso.',
+                ? context.l10n.invitationsAlreadyMember
+                : context.l10n.invitationsJoined,
           ),
         ),
       );
@@ -81,20 +82,20 @@ class _JoinFlatScreenState extends ConsumerState<JoinFlatScreen> {
     return Form(
       key: _formKey,
       child: FormPage(
-        title: 'Unirme a un piso',
+        title: context.l10n.invitationsJoinTitle,
         children: [
           if (canScan)
             SegmentedButton<_JoinMode>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: _JoinMode.code,
-                  label: Text('Código'),
-                  icon: Icon(Icons.keyboard_outlined),
+                  label: Text(context.l10n.invitationsCodeTab),
+                  icon: const Icon(Icons.keyboard_outlined),
                 ),
                 ButtonSegment(
                   value: _JoinMode.qr,
-                  label: Text('QR'),
-                  icon: Icon(Icons.qr_code_scanner),
+                  label: Text(context.l10n.invitationsQrTab),
+                  icon: const Icon(Icons.qr_code_scanner),
                 ),
               ],
               selected: {mode},
@@ -113,14 +114,11 @@ class _JoinFlatScreenState extends ConsumerState<JoinFlatScreen> {
   }
 
   List<Widget> _codeFields() => [
-    const Text(
-      'Introduce el código que te ha pasado el propietario del piso. '
-      'Tienes que haber iniciado sesión con el correo al que se envió.',
-    ),
+    Text(context.l10n.invitationsCodeIntro),
     TextFormField(
       controller: _code,
-      decoration: const InputDecoration(
-        labelText: 'Código de invitación',
+      decoration: InputDecoration(
+        labelText: context.l10n.invitationsCodeLabel,
         hintText: 'ABCDE-23456',
       ),
       textCapitalization: TextCapitalization.characters,
@@ -131,17 +129,14 @@ class _JoinFlatScreenState extends ConsumerState<JoinFlatScreen> {
     ),
     if (_error != null) FormErrorText(_error!),
     SubmitButton(
-      label: 'Unirme',
+      label: context.l10n.invitationsJoin,
       submitting: _submitting,
       onPressed: _joinWithTypedCode,
     ),
   ];
 
   List<Widget> _qrFields() => [
-    const Text(
-      'Apunta la cámara al QR que te enseña el propietario del piso. '
-      'El QR caduca al minuto: si ha caducado, pídele que genere otro.',
-    ),
+    Text(context.l10n.invitationsScanIntro),
     AspectRatio(
       aspectRatio: 1,
       child: ClipRRect(

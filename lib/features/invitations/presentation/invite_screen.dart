@@ -10,8 +10,10 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/validators.dart';
 import '../../flats/domain/flat.dart';
+import '../../flats/presentation/flat_labels.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/invitation.dart';
 import 'invitations_providers.dart';
@@ -135,7 +137,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     refreshFlat(ref, widget.flatId);
     ref.invalidate(flatInvitationsProvider(widget.flatId));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Alguien se ha unido al piso con el QR.')),
+      SnackBar(content: Text(context.l10n.invitationsSomeoneJoined)),
     );
     context.go('/flats/${widget.flatId}');
   }
@@ -176,19 +178,19 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     return Form(
       key: _formKey,
       child: FormPage(
-        title: 'Invitar al piso',
+        title: context.l10n.invitationsInviteTitle,
         children: [
           SegmentedButton<_InviteMethod>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: _InviteMethod.email,
-                label: Text('Por correo'),
-                icon: Icon(Icons.mail_outline),
+                label: Text(context.l10n.invitationsByEmail),
+                icon: const Icon(Icons.mail_outline),
               ),
               ButtonSegment(
                 value: _InviteMethod.qr,
-                label: Text('QR'),
-                icon: Icon(Icons.qr_code_2),
+                label: Text(context.l10n.invitationsQrTab),
+                icon: const Icon(Icons.qr_code_2),
               ),
             ],
             selected: {_method},
@@ -198,35 +200,31 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
             }),
           ),
           Text(switch (_method) {
-            _InviteMethod.email =>
-              'Le enviamos un código que solo sirve para su correo y caduca '
-                  'en 7 días.',
-            _InviteMethod.qr =>
-              'Para invitar a alguien que está contigo: escanea el QR con su '
-                  'móvil. Sirve una sola vez y caduca en 1 minuto.',
+            _InviteMethod.email => context.l10n.invitationsEmailIntro,
+            _InviteMethod.qr => context.l10n.invitationsQrIntro,
           }, style: Theme.of(context).textTheme.bodySmall),
           if (_method == _InviteMethod.email)
             TextFormField(
               controller: _email,
-              decoration: const InputDecoration(
-                labelText: 'Correo del invitado',
+              decoration: InputDecoration(
+                labelText: context.l10n.invitationsEmailLabel,
               ),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               validator: validateEmail,
             ),
-          const Text('Rol'),
+          Text(context.l10n.invitationsRole),
           SegmentedButton<FlatRole>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: FlatRole.editor,
-                label: Text('Editor'),
-                icon: Icon(Icons.edit_outlined),
+                label: Text(roleLabel(FlatRole.editor, context.l10n)),
+                icon: const Icon(Icons.edit_outlined),
               ),
               ButtonSegment(
                 value: FlatRole.reader,
-                label: Text('Lector'),
-                icon: Icon(Icons.visibility_outlined),
+                label: Text(roleLabel(FlatRole.reader, context.l10n)),
+                icon: const Icon(Icons.visibility_outlined),
               ),
             ],
             selected: {_role},
@@ -235,19 +233,19 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
           ),
           Text(
             _role == FlatRole.editor
-                ? 'Podrá crear actividades, gastos y documentos, y editar los suyos.'
-                : 'Podrá consultarlo todo y figurar en los gastos, sin modificar nada.',
+                ? context.l10n.invitationsEditorHint
+                : context.l10n.invitationsReaderHint,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (_error != null) FormErrorText(_error!),
           switch (_method) {
             _InviteMethod.email => SubmitButton(
-              label: 'Crear invitación',
+              label: context.l10n.invitationsCreate,
               submitting: _submitting,
               onPressed: _create,
             ),
             _InviteMethod.qr => SubmitButton(
-              label: 'Generar QR',
+              label: context.l10n.invitationsGenerateQr,
               submitting: _submitting,
               onPressed: _createQr,
             ),
@@ -271,18 +269,20 @@ class _CreatedInvitationView extends StatelessWidget {
   final bool? emailSent;
   final VoidCallback onInviteAnother;
 
-  String get _shareText =>
-      'Te invito a nuestro piso en Piso en Común. Inicia sesión con $email '
-      'y usa el código ${created.code} en «Unirme a un piso». '
-      'Caduca el ${formatDate(created.expiresAt)}.';
+  String _shareText(AppLocalizations l10n) => l10n.invitationsShareText(
+    email,
+    created.code,
+    formatDate(created.expiresAt),
+  );
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return FormPage(
-      title: 'Invitación creada',
+      title: l10n.invitationsCreatedTitle,
       children: [
-        Text('Comparte este código con $email:'),
+        Text(l10n.invitationsShareCodeWith(email)),
         Card(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
@@ -294,31 +294,29 @@ class _CreatedInvitationView extends StatelessWidget {
           ),
         ),
         Text(
-          'Es de un solo uso, solo sirve para $email y caduca el '
-          '${formatDate(created.expiresAt)}. No se podrá volver a mostrar: '
-          'si se pierde, crea otra invitación.',
+          l10n.invitationsCreatedNote(email, formatDate(created.expiresAt)),
           style: textTheme.bodySmall,
         ),
         Text(switch (emailSent) {
-          null => 'Enviando el código por correo…',
-          true => 'Te hemos enviado el código a $email.',
-          false => 'No se pudo enviar el correo: comparte el código a mano.',
+          null => l10n.invitationsEmailSending,
+          true => l10n.invitationsEmailSent(email),
+          false => l10n.invitationsEmailFailed,
         }),
         FilledButton.icon(
           onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: _shareText));
+            await Clipboard.setData(ClipboardData(text: _shareText(l10n)));
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Invitación copiada.')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.invitationsCopied)));
             }
           },
           icon: const Icon(Icons.copy),
-          label: const Text('Copiar invitación'),
+          label: Text(l10n.invitationsCopy),
         ),
         OutlinedButton(
           onPressed: onInviteAnother,
-          child: const Text('Invitar a otra persona'),
+          child: Text(l10n.invitationsInviteAnother),
         ),
       ],
     );
@@ -403,22 +401,19 @@ class _QrInvitationViewState extends State<_QrInvitationView> {
   @override
   Widget build(BuildContext context) {
     final expired = _secondsLeft <= 0;
-    final roleName = widget.role == FlatRole.editor ? 'editor' : 'lector';
+    final l10n = context.l10n;
     return FormPage(
-      title: 'Invitación por QR',
+      title: l10n.invitationsQrTitle,
       children: [
-        Text(
-          'Que la otra persona lo escanee en «Unirme a un piso». Entrará como '
-          '$roleName. Sirve una sola vez.',
-        ),
+        Text(l10n.invitationsQrInstructions(widget.role.name)),
         Card(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Center(
               child: expired
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 220,
-                      child: Center(child: Text('El QR ha caducado.')),
+                      child: Center(child: Text(l10n.invitationsQrExpired)),
                     )
                   // Dark modules on white whatever the theme: scanners read
                   // that best.
@@ -426,25 +421,28 @@ class _QrInvitationViewState extends State<_QrInvitationView> {
                       data: invitationQrPayload(widget.qr.code),
                       size: 220,
                       backgroundColor: Colors.white,
-                      semanticsLabel: 'Código QR de la invitación',
+                      semanticsLabel: l10n.invitationsQrSemantics,
                     ),
             ),
           ),
         ),
         if (!expired)
           Text(
-            'Caduca en $_countdown',
+            l10n.invitationsExpiresIn(_countdown),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium,
           ),
         if (widget.error != null) FormErrorText(widget.error!),
         if (expired)
           SubmitButton(
-            label: 'Generar otro QR',
+            label: l10n.invitationsGenerateAnotherQr,
             submitting: widget.regenerating,
             onPressed: widget.onRegenerate,
           ),
-        OutlinedButton(onPressed: widget.onDone, child: const Text('Volver')),
+        OutlinedButton(
+          onPressed: widget.onDone,
+          child: Text(l10n.invitationsBack),
+        ),
       ],
     );
   }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// Builds the camera view that reports each QR it reads as raw text.
 typedef QrScannerBuilder = Widget Function(ValueChanged<String> onScanned);
 
@@ -58,9 +60,8 @@ class _CameraQrScannerState extends State<CameraQrScanner> {
       },
       errorBuilder: (context, error) => _ScannerError(
         error.errorCode == MobileScannerErrorCode.permissionDenied
-            ? 'Sin permiso para usar la cámara. Actívalo en los ajustes del '
-                  'móvil o escribe el código.'
-            : 'No se ha podido abrir la cámara. Escribe el código.',
+            ? context.l10n.invitationsCameraDenied
+            : context.l10n.invitationsCameraFailed,
       ),
     );
   }

@@ -10,6 +10,7 @@ import '../../../core/widgets/async_content.dart';
 import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../../agenda/domain/activity.dart';
 import '../../agenda/presentation/agenda_labels.dart';
 import '../../agenda/presentation/agenda_providers.dart';
@@ -40,21 +41,21 @@ class FlatDetailScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(flatProvider(flatId)),
       ),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(title: const Text('Piso')),
+        appBar: AppBar(title: Text(context.l10n.flatsFlatTitle)),
         body: ErrorView(
           error: error,
           onRetry: () => ref.invalidate(flatProvider(flatId)),
         ),
       ),
       _ => Scaffold(
-        appBar: AppBar(title: const Text('Piso')),
+        appBar: AppBar(title: Text(context.l10n.flatsFlatTitle)),
         body: const Center(child: CircularProgressIndicator()),
       ),
     };
     return ConnectionRecovery(
       provider: flatProvider(flatId),
       onReload: () => ref.invalidate(flatProvider(flatId)),
-      recoveredMessage: 'Conexión recuperada: piso actualizado.',
+      recoveredMessage: context.l10n.flatsFlatRecovered,
       child: screen,
     );
   }
@@ -101,7 +102,11 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
           .setArchived(flatId: _flat.id, archived: archived);
       if (!mounted) return;
       refreshFlat(ref, _flat.id);
-      _showMessage(archived ? 'Piso archivado.' : 'Piso reactivado.');
+      _showMessage(
+        archived
+            ? context.l10n.flatsArchivedMessage
+            : context.l10n.flatsReactivatedMessage,
+      );
     } catch (error) {
       if (mounted) _showMessage(userMessageFor(error));
     } finally {
@@ -113,19 +118,16 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Archivar el piso?'),
-        content: const Text(
-          'Los miembros podrán seguir consultando la agenda, los recibos y el '
-          'balance, pero nadie podrá hacer cambios hasta que lo reactives.',
-        ),
+        title: Text(context.l10n.flatsArchiveConfirmTitle),
+        content: Text(context.l10n.flatsArchiveConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.coreCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Archivar'),
+            child: Text(context.l10n.flatsArchive),
           ),
         ],
       ),
@@ -155,19 +157,19 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
               },
               itemBuilder: (context) => [
                 if (permissions.canEditFlat)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _FlatAction.edit,
-                    child: Text('Editar datos'),
+                    child: Text(context.l10n.flatsEditDetails),
                   ),
                 if (_flat.isArchived)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _FlatAction.reactivate,
-                    child: Text('Reactivar piso'),
+                    child: Text(context.l10n.flatsReactivate),
                   )
                 else
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _FlatAction.archive,
-                    child: Text('Archivar piso'),
+                    child: Text(context.l10n.flatsArchiveFlat),
                   ),
               ],
             ),
@@ -177,7 +179,7 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
           ? GlowButton(
               onPressed: () => context.push('/flats/$flatId/expenses/new'),
               icon: Icons.add,
-              label: 'Nuevo gasto',
+              label: context.l10n.flatsNewExpense,
             )
           : null,
       body: RefreshIndicator(
@@ -227,10 +229,12 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const ListTile(
-                          leading: Icon(Icons.inventory_2_outlined),
-                          title: Text('Piso archivado'),
-                          subtitle: Text('Solo se puede consultar.'),
+                        ListTile(
+                          leading: const Icon(Icons.inventory_2_outlined),
+                          title: Text(context.l10n.flatsArchivedBannerTitle),
+                          subtitle: Text(
+                            context.l10n.flatsArchivedBannerSubtitle,
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(56, 0, 8, 8),
@@ -238,7 +242,7 @@ class _FlatDetailState extends ConsumerState<_FlatDetail> {
                             onPressed: () =>
                                 context.push('/flats/$flatId/closing'),
                             icon: const Icon(Icons.fact_check_outlined),
-                            label: const Text('Ver el cierre del periodo'),
+                            label: Text(context.l10n.flatsViewClosing),
                           ),
                         ),
                       ],
@@ -372,7 +376,7 @@ class _FlatHeader extends StatelessWidget {
               ),
             ),
             Text(
-              'Tu rol: ${roleLabel(myFlat.role)}',
+              context.l10n.flatsYourRole(roleLabel(myFlat.role, context.l10n)),
               style: textTheme.labelLarge?.copyWith(color: colors.primary),
             ),
           ],
@@ -403,7 +407,7 @@ class _MemberOrbs extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: 'Miembros: ${members.length}',
+      label: context.l10n.flatsMembersSemantics(members.length),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('/flats/$flatId/members'),
@@ -419,10 +423,13 @@ class _MemberOrbs extends ConsumerWidget {
                   children: [
                     Icon(Icons.group_outlined, color: colors.primary),
                     const SizedBox(width: 12),
-                    Text('Miembros', style: textTheme.titleMedium),
+                    Text(
+                      context.l10n.flatsMembers,
+                      style: textTheme.titleMedium,
+                    ),
                     const Spacer(),
                     Text(
-                      'Ver todos',
+                      context.l10n.flatsSeeAll,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -432,7 +439,7 @@ class _MemberOrbs extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _orbs(members, memberColors, userId, textTheme),
+                _orbs(context.l10n, members, memberColors, userId, textTheme),
               ],
             ),
           ),
@@ -442,6 +449,7 @@ class _MemberOrbs extends ConsumerWidget {
   }
 
   Widget _orbs(
+    AppLocalizations l10n,
     List<FlatMember> members,
     Map<String, Color> memberColors,
     String? userId,
@@ -464,9 +472,9 @@ class _MemberOrbs extends ConsumerWidget {
               const SizedBox(height: 6),
               Text(
                 member.userId == userId
-                    ? 'Tú'
+                    ? l10n.flatsYou
                     : member.displayName.trim().isEmpty
-                    ? 'Sin nombre'
+                    ? l10n.flatsNoName
                     : member.displayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -499,9 +507,15 @@ class _BalanceHero extends ConsumerWidget {
     const soft = Color(0xD9FFFFFF);
 
     final (headline, icon) = switch (mine.status) {
-      BalanceStatus.mustPay => ('Debes', Icons.north_east),
-      BalanceStatus.mustReceive => ('Te deben', Icons.south_west),
-      BalanceStatus.settled => ('Estás al día', Icons.check),
+      BalanceStatus.mustPay => (
+        context.l10n.flatsBalanceMustPay,
+        Icons.north_east,
+      ),
+      BalanceStatus.mustReceive => (
+        context.l10n.flatsBalanceMustReceive,
+        Icons.south_west,
+      ),
+      BalanceStatus.settled => (context.l10n.flatsBalanceSettled, Icons.check),
     };
 
     return Bump(
@@ -515,7 +529,7 @@ class _BalanceHero extends ConsumerWidget {
             Row(
               children: [
                 Text(
-                  'Tu balance',
+                  context.l10n.flatsYourBalance,
                   style: textTheme.titleMedium?.copyWith(color: soft),
                 ),
                 const Spacer(),
@@ -556,13 +570,15 @@ class _BalanceHero extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'Has pagado ${formatCents(mine.paidCents)} · '
-              'Te corresponde ${formatCents(mine.assignedCents)}',
+              context.l10n.flatsPaidAndShare(
+                formatCents(mine.paidCents),
+                formatCents(mine.assignedCents),
+              ),
               style: textTheme.bodyMedium?.copyWith(color: soft),
             ),
             const SizedBox(height: 2),
             Text(
-              'Total del piso: ${formatCents(summary!.totalCents)}',
+              context.l10n.flatsFlatTotal(formatCents(summary!.totalCents)),
               style: textTheme.bodySmall?.copyWith(color: soft),
             ),
           ],
@@ -598,7 +614,7 @@ class _NextActivity extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Nada pendiente en la agenda.',
+                context.l10n.flatsNothingScheduled,
                 style: textTheme.titleMedium,
               ),
             ),
@@ -658,8 +674,8 @@ class _Sections extends ConsumerWidget {
         : upcomingActivities(activities, DateTime.now()).length;
     final total = expenses?.fold<int>(0, (sum, e) => sum + e.amountCents);
 
-    String? count(int? n, String one, String many) =>
-        n == null ? null : '$n ${n == 1 ? one : many}';
+    final l10n = context.l10n;
+    String? pending(int? n) => n == null ? null : l10n.flatsPendingCount(n);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -668,29 +684,31 @@ class _Sections extends ConsumerWidget {
         children: [
           _SectionRow(
             icon: Icons.event_note_outlined,
-            title: 'Agenda',
-            summary: count(upcoming, 'pendiente', 'pendientes'),
+            title: l10n.flatsSectionSchedule,
+            summary: pending(upcoming),
             onTap: () => context.push('/flats/$flatId/agenda'),
           ),
           const Divider(height: 1, indent: 56),
           _SectionRow(
             icon: Icons.receipt_long_outlined,
-            title: 'Gastos',
+            title: l10n.flatsSectionExpenses,
             summary: total == null ? null : formatCents(total),
             onTap: () => context.push('/flats/$flatId/expenses'),
           ),
           const Divider(height: 1, indent: 56),
           _SectionRow(
             icon: Icons.folder_outlined,
-            title: 'Documentos',
-            summary: count(documents?.length, 'archivo', 'archivos'),
+            title: l10n.flatsSectionDocuments,
+            summary: documents == null
+                ? null
+                : l10n.flatsFileCount(documents.length),
             onTap: () => context.push('/flats/$flatId/documents'),
           ),
           const Divider(height: 1, indent: 56),
           _SectionRow(
             icon: Icons.build_outlined,
-            title: 'Averías',
-            summary: count(pendingIssues, 'pendiente', 'pendientes'),
+            title: l10n.flatsSectionIssues,
+            summary: pending(pendingIssues),
             onTap: () => context.push('/flats/$flatId/issues'),
           ),
         ],

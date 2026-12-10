@@ -1,40 +1,41 @@
+import '../../../l10n/l10n.dart';
+
 const maxFlatTitleLength = 80;
 const maxFlatAddressLength = 160;
 const maxFlatDescriptionLength = 500;
 
 String? validateFlatTitle(String? value) {
   final title = (value ?? '').trim();
-  if (title.isEmpty) return 'Introduce el nombre del piso o periodo.';
+  if (title.isEmpty) return currentL10n.flatsTitleRequired;
   if (title.length > maxFlatTitleLength) {
-    return 'El nombre no puede superar los $maxFlatTitleLength caracteres.';
+    return currentL10n.authNameTooLong(maxFlatTitleLength);
   }
   return null;
 }
 
 String? validateFlatAddress(String? value) {
   final address = (value ?? '').trim();
-  if (address.isEmpty) return 'Introduce la dirección.';
+  if (address.isEmpty) return currentL10n.flatsAddressRequired;
   if (address.length > maxFlatAddressLength) {
-    return 'La dirección no puede superar los $maxFlatAddressLength caracteres.';
+    return currentL10n.flatsAddressTooLong(maxFlatAddressLength);
   }
   return null;
 }
 
 String? validateStartDate(DateTime? start) =>
-    start == null ? 'Elige la fecha de inicio.' : null;
+    start == null ? currentL10n.flatsStartDateRequired : null;
 
 String? validateEndDate(DateTime? start, DateTime? end) {
-  if (end == null) return 'Elige la fecha de fin.';
+  if (end == null) return currentL10n.flatsEndDateRequired;
   if (start != null && end.isBefore(start)) {
-    return 'La fecha de fin no puede ser anterior a la de inicio.';
+    return currentL10n.coreErrorInvalidDates;
   }
   return null;
 }
 
 String? validateFlatDescription(String? value) {
   if ((value ?? '').trim().length > maxFlatDescriptionLength) {
-    return 'La descripción no puede superar los $maxFlatDescriptionLength '
-        'caracteres.';
+    return currentL10n.flatsDescriptionTooLong(maxFlatDescriptionLength);
   }
   return null;
 }

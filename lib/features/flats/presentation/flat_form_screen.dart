@@ -7,6 +7,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/flat.dart';
 import 'flat_cover.dart';
 import 'flat_validators.dart';
@@ -29,14 +30,14 @@ class FlatFormScreen extends ConsumerWidget {
         canEditCover: value.permissions.canEditFlat,
       ),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(title: const Text('Editar piso')),
+        appBar: AppBar(title: Text(context.l10n.flatsEditFlat)),
         body: ErrorView(
           error: error,
           onRetry: () => ref.invalidate(flatProvider(id)),
         ),
       ),
       _ => Scaffold(
-        appBar: AppBar(title: const Text('Editar piso')),
+        appBar: AppBar(title: Text(context.l10n.flatsEditFlat)),
         body: const Center(child: CircularProgressIndicator()),
       ),
     };
@@ -118,14 +119,16 @@ class _FlatFormState extends ConsumerState<_FlatForm> {
     return Form(
       key: _formKey,
       child: FormPage(
-        title: _isEditing ? 'Editar piso' : 'Nuevo piso',
+        title: _isEditing
+            ? context.l10n.flatsEditFlat
+            : context.l10n.flatsNewFlat,
         children: [
           if (widget.initial case final flat? when widget.canEditCover)
             _CoverSection(flat: flat),
           TextFormField(
             controller: _title,
-            decoration: const InputDecoration(
-              labelText: 'Nombre del piso o periodo',
+            decoration: InputDecoration(
+              labelText: context.l10n.flatsTitleLabel,
             ),
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
@@ -134,20 +137,22 @@ class _FlatFormState extends ConsumerState<_FlatForm> {
           ),
           TextFormField(
             controller: _address,
-            decoration: const InputDecoration(labelText: 'Dirección'),
+            decoration: InputDecoration(
+              labelText: context.l10n.flatsAddressLabel,
+            ),
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             maxLength: maxFlatAddressLength,
             validator: validateFlatAddress,
           ),
           DateField(
-            label: 'Fecha de inicio',
+            label: context.l10n.flatsStartDateLabel,
             value: _start,
             validator: validateStartDate,
             onChanged: (date) => setState(() => _start = date),
           ),
           DateField(
-            label: 'Fecha de fin',
+            label: context.l10n.flatsEndDateLabel,
             value: _end,
             firstDate: _start,
             validator: (end) => validateEndDate(_start, end),
@@ -155,8 +160,8 @@ class _FlatFormState extends ConsumerState<_FlatForm> {
           ),
           TextFormField(
             controller: _description,
-            decoration: const InputDecoration(
-              labelText: 'Descripción (opcional)',
+            decoration: InputDecoration(
+              labelText: context.l10n.flatsDescriptionLabel,
             ),
             textCapitalization: TextCapitalization.sentences,
             minLines: 2,
@@ -166,7 +171,9 @@ class _FlatFormState extends ConsumerState<_FlatForm> {
           ),
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
-            label: _isEditing ? 'Guardar cambios' : 'Crear piso',
+            label: _isEditing
+                ? context.l10n.flatsSaveChanges
+                : context.l10n.flatsCreateFlat,
             submitting: _saving,
             onPressed: _save,
           ),
@@ -218,16 +225,16 @@ class _CoverSectionState extends ConsumerState<_CoverSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Quitar la foto de portada?'),
-        content: const Text('Dejará de verse para todos los miembros.'),
+        title: Text(context.l10n.flatsRemoveCoverTitle),
+        content: Text(context.l10n.flatsRemoveCoverBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.coreCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Quitar'),
+            child: Text(context.l10n.flatsRemove),
           ),
         ],
       ),
@@ -259,7 +266,7 @@ class _CoverSectionState extends ConsumerState<_CoverSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Foto de portada', style: textTheme.titleMedium),
+        Text(context.l10n.flatsCoverPhoto, style: textTheme.titleMedium),
         const SizedBox(height: 8),
         if (hasCover) ...[
           FlatCoverImage(flat: widget.flat.withCoverPath(_coverPath)),
@@ -268,7 +275,12 @@ class _CoverSectionState extends ConsumerState<_CoverSection> {
         if (_progress case final progress?) ...[
           LinearProgressIndicator(value: progress),
           const SizedBox(height: 4),
-          Text(progress >= 1 ? 'Guardando…' : 'Subiendo foto…', style: muted),
+          Text(
+            progress >= 1
+                ? context.l10n.flatsSaving
+                : context.l10n.flatsUploadingPhoto,
+            style: muted,
+          ),
           const SizedBox(height: 8),
         ],
         if (_error != null) ...[
@@ -282,21 +294,22 @@ class _CoverSectionState extends ConsumerState<_CoverSection> {
             OutlinedButton.icon(
               onPressed: _busy ? null : _pick,
               icon: const Icon(Icons.add_a_photo_outlined),
-              label: Text(hasCover ? 'Cambiar foto' : 'Añadir foto'),
+              label: Text(
+                hasCover
+                    ? context.l10n.profileChangePhoto
+                    : context.l10n.flatsAddPhoto,
+              ),
             ),
             if (hasCover)
               TextButton.icon(
                 onPressed: _busy ? null : _remove,
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Quitar foto'),
+                label: Text(context.l10n.profileRemovePhoto),
               ),
           ],
         ),
         const SizedBox(height: 4),
-        Text(
-          'Se guarda al momento y la ven todos los miembros del piso.',
-          style: muted,
-        ),
+        Text(context.l10n.flatsCoverHint, style: muted),
       ],
     );
   }
