@@ -13,12 +13,17 @@ extension AppLocalizationsContext on BuildContext {
       AppLocalizations.of(this) ?? lookupAppLocalizations(const Locale('es'));
 }
 
+/// Whether the user picked English. Only the exact locale the language
+/// picker sets counts: intl fills in the system locale (often `en_US`) as
+/// soon as anything formats without one, and that must not switch the app.
+bool get isEnglishChosen => Intl.defaultLocale == 'en';
+
 /// The locale dates and amounts are formatted in: the app's language, or
 /// Spanish (Spain) until one is chosen.
-String get formatLocale => Intl.defaultLocale ?? 'es_ES';
+String get formatLocale => isEnglishChosen ? 'en' : 'es_ES';
 
 /// The texts in the app's language, for code that runs without a
 /// [BuildContext]: validators, error messages and labels built outside a
 /// widget. Spanish until a language is chosen.
 AppLocalizations get currentL10n =>
-    lookupAppLocalizations(Locale(formatLocale.split('_').first));
+    lookupAppLocalizations(Locale(isEnglishChosen ? 'en' : 'es'));

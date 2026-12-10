@@ -84,6 +84,13 @@ void main() {
     expect(currentL10n.languageTitle, 'Language');
   });
 
+  test('a system locale picked up elsewhere does not switch to English', () {
+    Intl.defaultLocale = 'en_US';
+
+    expect(currentL10n.languageTitle, 'Idioma');
+    expect(formatLocale, 'es_ES');
+  });
+
   testWidgets('without localizations the texts fall back to Spanish', (
     tester,
   ) async {
