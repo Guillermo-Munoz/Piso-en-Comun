@@ -16,6 +16,7 @@ void main() {
       'over_email_send_rate_limit': AuthFailure.rateLimited,
       'over_request_rate_limit': AuthFailure.rateLimited,
       'otp_expired': AuthFailure.invalidOrExpiredCode,
+      'user_banned': AuthFailure.accountBlocked,
       'session_expired': AuthFailure.sessionExpired,
       'refresh_token_not_found': AuthFailure.sessionExpired,
     };

@@ -7,6 +7,7 @@ enum AuthFailure {
   samePassword,
   invalidEmail,
   invalidOrExpiredCode,
+  accountBlocked,
   rateLimited,
   sessionExpired,
   network,

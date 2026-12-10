@@ -13,6 +13,7 @@ String authFailureMessage(AuthFailure failure) => switch (failure) {
   AuthFailure.invalidEmail => 'Ese correo no es válido.',
   AuthFailure.invalidOrExpiredCode =>
     'El código no es válido o ha caducado. Pide uno nuevo.',
+  AuthFailure.accountBlocked => 'Tu cuenta está bloqueada. Escribe a la administración de la app si crees que es un error.',
   AuthFailure.rateLimited =>
     'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.',
   AuthFailure.sessionExpired =>

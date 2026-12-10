@@ -15,6 +15,7 @@ const _failuresByCode = {
   'over_email_send_rate_limit': AuthFailure.rateLimited,
   'over_request_rate_limit': AuthFailure.rateLimited,
   'otp_expired': AuthFailure.invalidOrExpiredCode,
+  'user_banned': AuthFailure.accountBlocked,
 };
 
 AuthFailure authFailureFromException(AuthException error) {
