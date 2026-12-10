@@ -158,7 +158,7 @@ void main() {
     // 6. Every invoice, read-only.
     await section(tester, 'Facturas');
     expect(find.textContaining('no se pueden borrar'), findsOneWidget);
-    expect(find.textContaining('Compañero 1'), findsWidgets);
+    expect(find.textContaining('· Paula'), findsWidgets);
     await settle(tester, 3);
     await signOut(tester);
 
