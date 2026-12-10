@@ -20,9 +20,10 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 12. [Extras de pago con Stripe](#extras-de-pago-con-stripe)
 13. [Facturas](#facturas)
 14. [Panel de administración](#panel-de-administración)
-15. [Publicar en Google Play](#publicar-en-google-play)
-16. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
-17. [Guion de la demostración](#guion-de-la-demostración)
+15. [Idiomas](#idiomas)
+16. [Publicar en Google Play](#publicar-en-google-play)
+17. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
+18. [Guion de la demostración](#guion-de-la-demostración)
 
 ## Funcionalidades
 
@@ -35,10 +36,11 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 - **Gastos recurrentes (ampliación):** el propietario guarda plantillas mensuales (alquiler, internet, etc.) con importe, pagador, reparto y día del mes. En «Generar gastos del mes» revisa cada gasto antes de crearlo, puede desmarcar plantillas y ajustar el importe de ese mes sin cambiar la plantilla. Con reparto personalizado, al ajustar el importe se edita también la parte de cada persona, y solo deja generar cuando la suma coincide. Si dos peticiones generan el mismo mes a la vez, se crea un solo gasto por plantilla. Los gastos generados son gastos normales: aparecen en la lista, en el resumen y en el cierre del periodo.
 - **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €. Con «Compartir en PDF» genera un documento A4 con el mismo resumen y lo envía por cualquier aplicación del móvil (WhatsApp, correo, Archivos). Es un extra de pago.
 - **Estadísticas de gastos:** una tercera pestaña en «Gastos» con el total, un gráfico de barras del gasto por mes (los meses sin gastos aparecen a cero y al tocar una barra se ve el importe), el gasto por categoría de mayor a menor y lo que ha pagado cada miembro, con su color y su foto. Se calcula en la app a partir de los gastos que el miembro ya puede leer.
-- **Extras de pago:** 30 días de prueba gratis y después 1 € al mes con Stripe, en modo de prueba. Solo desbloquea los extras (hoy, el cierre del periodo); todo lo que pide el enunciado, y también los gastos recurrentes, las fotos, las averías y las animaciones, sigue siendo gratis. Ver [Extras de pago con Stripe](#extras-de-pago-con-stripe).
+- **Extras de pago:** 30 días de prueba gratis y después 1 € al mes con Stripe, en modo de prueba. Solo desbloquea los extras (hoy, el cierre del periodo); todo lo que pide el enunciado, y también los gastos recurrentes, las fotos, las averías y las animaciones, sigue siendo gratis. En el perfil, «Qué incluyen los Extras» separa lo incluido de lo que viene «Próximamente». Ver [Extras de pago con Stripe](#extras-de-pago-con-stripe).
 - **Facturas:** cada cobro de la suscripción genera una factura de Stripe (numeración correlativa y PDF). El usuario las ve en «Perfil › Mis facturas», las descarga en PDF y las recibe por correo al pagarse. Una factura emitida no se puede borrar ni cambiar (ver [Facturas](#facturas)).
 - **Panel de administración:** una entrada propia, solo para la cuenta de administración, con estadísticas, usuarios, pisos, facturas y un registro de actividad. Desde ahí se bloquea, desbloquea o elimina una cuenta y se archiva, reabre o elimina un piso (ver [Panel de administración](#panel-de-administración)).
 - **Portátil y tablet:** en ventanas anchas la bienvenida, «Mis pisos» (en cuadrícula), la ficha del piso (en dos columnas) y el resto de pantallas se reorganizan en lugar de estirarse; en el móvil se ven igual que siempre.
+- **Idiomas:** la app entera está en español y en inglés. Se elige en la bienvenida (botón con el globo y el idioma actual) o en «Perfil › Idioma»; el cambio es inmediato y se recuerda en el dispositivo. Las fechas y los importes siguen el idioma (ver [Idiomas](#idiomas)).
 - **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
 - **Portada y averías:** el propietario pone una foto de portada a cada piso, y los miembros avisan de averías con una foto opcional, las marcan como arregladas y programan la visita del técnico (ver [Fotos](#fotos-portada-del-piso-averías-y-perfil)).
 - **Splash y animaciones:** al abrir la app en frío, la pantalla de carga nativa de Android da paso a una animación de unos 1,3 s mientras la app se carga debajo: el icono se encoge mientras aparece el brillo de la paleta, las cuatro bolas P·E·C·€ llegan desde los bordes y se juntan en el centro (el € aterriza el último con un pequeño rebote), aparece «Piso en Común» y todo se funde con la app. Solo se reproduce en un arranque en frío, usa la paleta y el tema que eligió cada usuario, y un toque la salta. Con «Quitar animaciones» activado en el sistema se reduce a un fundido corto. En el resto de la app, las listas entran escalonadas, los importes cuentan hasta su nuevo valor y el balance y las actividades de la agenda «saltan» cuando cambian, también cuando el cambio lo hace otro miembro. Cada pantalla entra con una transición, y la foto del piso viaja de su tarjeta en «Mis pisos» a la ficha del piso. Con «Quitar animaciones», todo aparece directamente.
@@ -125,7 +127,7 @@ Para que la app se vea con uso real, Paula tiene cuatro pisos, cada uno con 4 o 
 ## Pruebas
 
 ```bash
-flutter test                                  # 466 pruebas de Dart y de widgets
+flutter test                                  # 509 pruebas de Dart y de widgets
 npx supabase test db --remote                 # 430 comprobaciones pgTAP contra el proyecto vinculado
 npx deno test --node-modules-dir=none supabase/functions/_shared/  # reglas de las Edge Functions (Stripe y correo)
 dart run tool/check_concurrent_accept.dart    # criterio 3 contra la nube (requiere los datos de demostración)
@@ -315,6 +317,15 @@ Configuración, una sola vez:
 
 Los extras (hoy, el cierre del periodo) cuestan 1 € al mes, con 30 días de prueba gratis la primera vez. Las funciones del enunciado nunca pasan por este pago, y tampoco los gastos recurrentes, las fotos, las averías ni las animaciones. Todo funciona en **modo de prueba**: no se cobra dinero real.
 
+**Qué incluyen los Extras y hoja de ruta**
+
+En el perfil, la tarjeta «Qué incluyen los Extras» distingue lo que la suscripción incluye hoy de lo planificado, marcado como «Próximamente» para que nadie pague por algo que todavía no existe:
+
+- **Incluido:** el cierre del periodo, con los saldos finales, las transferencias y el resumen en PDF.
+- **Próximamente:** escanear tickets (el gasto se rellena con la foto del ticket), recordatorios (turnos, facturas y deudas), liquidar deudas (registrar lo ya pagado y actualizar el saldo con su historial) y un solo pago por piso (paga una persona y todo el piso disfruta de los Extras).
+
+La idea de fondo: lo básico (repartir gastos, agenda y saldos) es gratis siempre, porque la app solo funciona si todo el piso la usa; se cobra la comodidad. Una suscripción por piso se acepta mejor que una por persona: 1 € al mes entre cuatro son 25 céntimos cada uno.
+
 **Cómo funciona**
 
 - `create-subscription-checkout` (Edge Function) abre Stripe Checkout en modo suscripción con el precio `STRIPE_PRICE_ID`. Usa un único cliente de Stripe por usuario, buscado por su id en Stripe, y decide con las suscripciones que Stripe tiene de ese cliente (no con la tabla, que se actualiza con el webhook): si hay una activa, en prueba, pendiente de pago o en pausa, responde 409 y no crea otra, así nadie paga dos veces. Añade `trial_period_days: 30` solo si el cliente nunca tuvo suscripción, así que la prueba se da una vez por cuenta.
@@ -392,6 +403,16 @@ Una entrada aparte para quien administra la app, no para los propietarios de cad
 - La ruta oculta no da acceso a nada por sí sola. El rol se guarda en `private.app_admins`, una tabla que la app no puede leer ni escribir, y cada función del panel empieza comprobando que quien llama es administrador (`not_app_admin` si no). Nadie puede hacerse administrador desde la app (`094_app_admin_test.sql`, `095_admin_dashboard_test.sql`, `096_admin_delete_user_test.sql`).
 - El registro de actividad lo escriben esas mismas funciones; no se puede falsificar desde la app.
 - Para dar el rol a una cuenta ya creada, en el editor SQL: `insert into private.app_admins (user_id) select id from auth.users where email = '<correo>';`.
+
+## Idiomas
+
+La app usa la internacionalización oficial de Flutter (`flutter gen-l10n`):
+
+- Los textos están en `lib/l10n/app_es.arb` (plantilla, español) y `lib/l10n/app_en.arb` (inglés), unos 590 mensajes. Los textos con datos usan marcadores ICU, y los que cuentan cosas, plurales ICU («1 gasto», «2 gastos»; «1 expense», «2 expenses»).
+- El idioma elegido se guarda en el dispositivo (`shared_preferences`, clave `app.language`); por defecto, español.
+- Los widgets leen `context.l10n`. El código sin `BuildContext` (validadores, mensajes de error, etiquetas) lee `currentL10n`, que sigue el idioma elegido.
+- Fechas e importes se formatean con el idioma: «1 sept 2026» y «1.234,56 €» en español, «Sep 1, 2026» y «€1,234.56» en inglés. Ningún formateador se crea sin idioma, porque intl tomaría el del sistema.
+- Los correos y los PDF de factura que generan las Edge Functions y Stripe siguen en español.
 
 ## Publicar en Google Play
 
