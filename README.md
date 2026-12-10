@@ -18,9 +18,11 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 10. [Documentos privados](#documentos-privados)
 11. [Fotos: portada del piso, averías y perfil](#fotos-portada-del-piso-averías-y-perfil)
 12. [Extras de pago con Stripe](#extras-de-pago-con-stripe)
-13. [Publicar en Google Play](#publicar-en-google-play)
-14. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
-15. [Guion de la demostración](#guion-de-la-demostración)
+13. [Facturas](#facturas)
+14. [Panel de administración](#panel-de-administración)
+15. [Publicar en Google Play](#publicar-en-google-play)
+16. [Decisiones y limitaciones conocidas](#decisiones-y-limitaciones-conocidas)
+17. [Guion de la demostración](#guion-de-la-demostración)
 
 ## Funcionalidades
 
@@ -34,6 +36,9 @@ Aplicación móvil en Flutter para organizar la convivencia en un piso compartid
 - **Cierre del periodo:** en un piso archivado, un resumen de solo lectura con el total gastado, el número de gastos, los saldos finales y las transferencias que dejan a todos en paz («Ana paga 42,00 € a Paula»). Se calcula a partir de los gastos: como el piso archivado no admite cambios, el resultado no varía. Propone como mucho una transferencia menos que miembros, y los saldos suman 0,00 €. Con «Compartir en PDF» genera un documento A4 con el mismo resumen y lo envía por cualquier aplicación del móvil (WhatsApp, correo, Archivos). Es un extra de pago.
 - **Estadísticas de gastos:** una tercera pestaña en «Gastos» con el total, un gráfico de barras del gasto por mes (los meses sin gastos aparecen a cero y al tocar una barra se ve el importe), el gasto por categoría de mayor a menor y lo que ha pagado cada miembro, con su color y su foto. Se calcula en la app a partir de los gastos que el miembro ya puede leer.
 - **Extras de pago:** 30 días de prueba gratis y después 1 € al mes con Stripe, en modo de prueba. Solo desbloquea los extras (hoy, el cierre del periodo); todo lo que pide el enunciado, y también los gastos recurrentes, las fotos, las averías y las animaciones, sigue siendo gratis. Ver [Extras de pago con Stripe](#extras-de-pago-con-stripe).
+- **Facturas:** cada cobro de la suscripción genera una factura de Stripe (numeración correlativa y PDF). El usuario las ve en «Perfil › Mis facturas», las descarga en PDF y las recibe por correo al pagarse. Una factura emitida no se puede borrar ni cambiar (ver [Facturas](#facturas)).
+- **Panel de administración:** una entrada propia, solo para la cuenta de administración, con estadísticas, usuarios, pisos, facturas y un registro de actividad. Desde ahí se bloquea, desbloquea o elimina una cuenta y se archiva, reabre o elimina un piso (ver [Panel de administración](#panel-de-administración)).
+- **Portátil y tablet:** en ventanas anchas la bienvenida, «Mis pisos» (en cuadrícula), la ficha del piso (en dos columnas) y el resto de pantallas se reorganizan en lugar de estirarse; en el móvil se ven igual que siempre.
 - **Documentos:** PDF, JPEG o PNG de hasta 10 MB en un bucket privado, con barra de progreso, reintento y enlaces de descarga firmados que caducan en 60 segundos.
 - **Portada y averías:** el propietario pone una foto de portada a cada piso, y los miembros avisan de averías con una foto opcional, las marcan como arregladas y programan la visita del técnico (ver [Fotos](#fotos-portada-del-piso-averías-y-perfil)).
 - **Splash y animaciones:** al abrir la app en frío, la pantalla de carga nativa de Android da paso a una animación de unos 1,3 s mientras la app se carga debajo: el icono se encoge mientras aparece el brillo de la paleta, las cuatro bolas P·E·C·€ llegan desde los bordes y se juntan en el centro (el € aterriza el último con un pequeño rebote), aparece «Piso en Común» y todo se funde con la app. Solo se reproduce en un arranque en frío, usa la paleta y el tema que eligió cada usuario, y un toque la salta. Con «Quitar animaciones» activado en el sistema se reduce a un fundido corto. En el resto de la app, las listas entran escalonadas, los importes cuentan hasta su nuevo valor y el balance y las actividades de la agenda «saltan» cuando cambian, también cuando el cambio lo hace otro miembro. Cada pantalla entra con una transición, y la foto del piso viaja de su tarjeta en «Mis pisos» a la ficha del piso. Con «Quitar animaciones», todo aparece directamente.
@@ -87,7 +92,7 @@ Los datos están en [`supabase/demo_data.sql`](supabase/demo_data.sql). Se puede
 
 El script crea las cuentas ya confirmadas, con contraseña, en `auth.users` y `auth.identities`. El perfil de cada una lo crea el trigger de registro.
 
-Contraseña de todas las cuentas: `PisoDemo-2026`.
+Contraseña de todas las cuentas: `Piso2026` (los scripts de abajo la restablecen).
 
 | Cuenta | Piso Lavapiés (demo) | Verano en Cádiz (Ana) |
 | :--- | :--- | :--- |
@@ -100,14 +105,30 @@ El piso compartido trae una agenda con limpieza, compra y reunión, y dos gastos
 
 El correo integrado de Supabase está pensado para pruebas y envía muy pocos mensajes por hora. Las cuentas de demostración ya están confirmadas y no necesitan correo.
 
+### Datos completos para la exposición
+
+Para que la app se vea con uso real, Paula tiene cuatro pisos, cada uno con 4 o 5 compañeros distintos (`companero1@example.com` … `companero18@example.com`), con agenda, gastos de varios meses, gastos recurrentes, averías con foto, documentos, portadas y fotos de perfil. Las fotos son de Wikimedia Commons con licencia CC0.
+
+1. Pegar [`supabase/rich_data_accounts.sql`](supabase/rich_data_accounts.sql) en el editor SQL. Crea las cuentas (o les restablece la contraseña `Piso2026`) y quita el antiguo «Piso Lavapiés».
+2. `node scripts/seed/seed.mjs --env env/profesor.json` llena los pisos entrando con cada cuenta por la API de la app (RPC, RLS y almacenamiento), igual que la app. Con `--dry-run` solo muestra el plan. Se puede repetir: un piso que ya tiene portada se salta.
+3. Facturas de prueba (opcional): con la clave secreta **de prueba** de Stripe en `STRIPE_SECRET_KEY`, `node scripts/seed/demo-invoices.mjs` da de alta la suscripción de Paula y de los compañeros 1 a 4 con la tarjeta de prueba, así Stripe emite una factura pagada de 1 € para cada uno. `--end-trials` termina además una prueba gratis en curso. El script rechaza cualquier clave que no sea de prueba.
+
+| Cuenta | Para qué sirve |
+| :--- | :--- |
+| `paula.demo@example.com` | Cuatro pisos: Malasaña (propietaria), Ruzafa (editora), Oviedo (archivado) y Tarifa (próximo) |
+| `companero1@example.com` … `companero18@example.com` | Compañeros de esos pisos; Compañero 6 es el propietario de Ruzafa |
+| `admin@example.com` | Panel de administración. Su contraseña no está en el repositorio: la entrega el autor |
+
 ## Pruebas
 
 ```bash
-flutter test                                  # 375 pruebas de Dart y de widgets
-npx supabase test db --remote                 # 325 comprobaciones pgTAP contra el proyecto vinculado
+flutter test                                  # 466 pruebas de Dart y de widgets
+npx supabase test db --remote                 # 430 comprobaciones pgTAP contra el proyecto vinculado
 npx deno test --node-modules-dir=none supabase/functions/_shared/  # reglas de las Edge Functions (Stripe y correo)
 dart run tool/check_concurrent_accept.dart    # criterio 3 contra la nube (requiere los datos de demostración)
 dart run tool/check_concurrent_generate.dart  # gastos recurrentes: dos generaciones simultáneas del mismo mes
+flutter test integration_test/admin_demo_test.dart -d <dispositivo> --dart-define-from-file=env/profesor.json "--dart-define=ADMIN_PASSWORD=<contraseña>"
+                                              # recorrido del panel de administración y de las facturas en un dispositivo real
 ```
 
 Los dos scripts de `tool/` leen la URL y la clave publicable de `env/dev.json`, o de las variables de entorno `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` si están definidas. `check_concurrent_generate.dart` crea una plantilla temporal en el piso de demostración, genera un mes lejano (2030-01) desde dos sesiones a la vez y lo borra todo al terminar.
@@ -322,16 +343,52 @@ Los extras (hoy, el cierre del periodo) cuestan 1 € al mes, con 30 días de pr
    npx supabase functions deploy send-invitation-email   # correo de invitaciones, no depende de Stripe
    ```
 
-5. En Stripe, *Desarrolladores › Webhooks › Añadir endpoint*, con la URL `https://<project-ref>.supabase.co/functions/v1/stripe-webhook` y los eventos `customer.subscription.created`, `.updated`, `.deleted`, `.paused`, `.resumed` y `.trial_will_end`. Copiar el secreto de firma (`whsec_…`) que muestra Stripe.
+5. En Stripe, *Desarrolladores › Webhooks › Añadir endpoint*, con la URL `https://<project-ref>.supabase.co/functions/v1/stripe-webhook` y los eventos `customer.subscription.created`, `.updated`, `.deleted`, `.paused`, `.resumed` y `.trial_will_end`, más los de facturas `invoice.finalized`, `invoice.paid`, `invoice.payment_succeeded`, `invoice.voided` e `invoice.marked_uncollectible`. Copiar el secreto de firma (`whsec_…`) que muestra Stripe.
 6. Guardar los secretos en el panel de Supabase, en *Edge Functions › Secrets* (mejor con una clave restringida con permisos de escritura en Checkout Sessions, Customers, Customer portal y Subscriptions, y de lectura en Prices):
    - `STRIPE_SECRET_KEY`: la clave secreta o restringida de prueba (`sk_test_…` o `rk_test_…`).
    - `STRIPE_PRICE_ID`: el `price_…` del paso 1.
    - `STRIPE_WEBHOOK_SECRET`: el `whsec_…` del paso 5.
    - `RESEND_API_KEY`: para el correo de invitaciones (`send-invitation-email`), una clave de Resend creada en *API Keys* con permiso *Sending access* para un dominio verificado en Resend. Sin ella la función responde 503 y la app pide compartir el código a mano.
    - `INVITE_EMAIL_FROM` (opcional): remitente del correo; por defecto `Piso en Común <invitaciones@mudev.es>`, y debe ser del dominio verificado.
+   - `INVOICE_EMAIL_FROM` (opcional): remitente del correo de las facturas; por defecto `Piso en Común <facturas@mudev.es>`.
 
    `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las pone Supabase en todas las funciones. Ninguna clave va en la app ni en el repositorio.
 7. Probar: en un piso archivado, «Ver el cierre del periodo» › «Empezar la prueba gratis», con la tarjeta de prueba `4242 4242 4242 4242`, una fecha futura y cualquier CVC.
+
+## Facturas
+
+Stripe emite las facturas de la suscripción: les da un número correlativo, calcula el importe y genera el PDF. La app guarda una copia de cada una en `public.invoices` para listarlas, descargarlas y enviarlas.
+
+**Cómo funciona**
+
+- `stripe-webhook` recibe los eventos `invoice.*`, vuelve a leer la factura en Stripe y la guarda (los borradores, sin número, no). El usuario sale de los metadatos de la suscripción o, si faltan, del cliente de Stripe guardado en `subscriptions`.
+- Cuando una factura se paga y tiene importe, el webhook la envía por correo con Resend, con el enlace al PDF y a la factura. Se envía una sola vez: el envío se reserva marcando `emailed_at` solo si estaba vacío, y Resend recibe una clave de idempotencia por factura. Si el envío falla, la reserva se libera y el webhook responde 500 para que Stripe lo reintente. La factura de 0 € de la prueba gratis no se envía, y tampoco las de dominios reservados como `example.com`, que no reciben correo.
+- En la app, «Perfil › Mis facturas» lista las del usuario, con «Descargar PDF» y el enlace a la página de Stripe. El panel de administración las lista todas.
+
+**Conservación (normativa española)**
+
+- Una factura emitida no se borra nunca: un trigger lo rechaza (`invoice_cannot_be_deleted`) también para la clave de servicio, y la clave de servicio ni siquiera tiene permiso de borrado. Tampoco se puede vaciar la tabla.
+- Su número, titular, moneda, importe, fecha y periodo no cambian (`invoice_is_immutable`). Solo cambian el estado del pago, los enlaces y la marca de envío.
+- El titular es un perfil, no una cuenta: al eliminar una cuenta, el perfil queda como «Cuenta eliminada» y sus facturas se conservan.
+- Cada usuario solo lee las suyas; nadie las crea ni las modifica desde la app (`097_invoices_test.sql`).
+- El registro legal es la factura original de Stripe. El dueño de la base de datos podría saltarse los triggers, como en cualquier base de datos; la app y sus claves, no.
+
+## Panel de administración
+
+Una entrada aparte para quien administra la app, no para los propietarios de cada piso.
+
+- Se entra por `/#/w-l-ha-ce` (en la web, `https://<host>/#/w-l-ha-ce`) o desde el inicio de sesión normal con la cuenta de administración. Esa cuenta solo ve el panel: no crea pisos ni usa la app como un miembro. Todo el panel usa la paleta naranja, sea cual sea la que eligió cada usuario, para que se note dónde se está.
+- **Resumen:** usuarios (y altas de los últimos 30 días frente a los 30 anteriores), pisos activos, próximos y archivados, gastos del mes, averías abiertas y cuentas bloqueadas, con gráficos de altas y de gasto de los últimos 12 meses.
+- **Usuarios:** búsqueda y filtros, y por cuenta «Bloquear», «Desbloquear» y «Eliminar cuenta», con confirmación. Bloquear impide iniciar sesión y abrir los pisos; eliminar hace lo mismo que cuando el usuario elimina su propia cuenta (ver [Eliminar la cuenta](#eliminar-la-cuenta)). No se puede bloquear ni eliminar otra cuenta de administración ni la propia.
+- **Pisos:** búsqueda y filtros, y «Archivar», «Reabrir» y «Eliminar», con confirmación.
+- **Facturas:** todas, con su titular, estado, si se envió por correo, el total cobrado y la descarga del PDF. No hay botón de borrar.
+- **Actividad:** cada acción de moderación con quién la hizo y cuándo («Bloqueó a Ana», «Eliminó la cuenta de Ana»).
+
+**Seguridad**
+
+- La ruta oculta no da acceso a nada por sí sola. El rol se guarda en `private.app_admins`, una tabla que la app no puede leer ni escribir, y cada función del panel empieza comprobando que quien llama es administrador (`not_app_admin` si no). Nadie puede hacerse administrador desde la app (`094_app_admin_test.sql`, `095_admin_dashboard_test.sql`, `096_admin_delete_user_test.sql`).
+- El registro de actividad lo escriben esas mismas funciones; no se puede falsificar desde la app.
+- Para dar el rol a una cuenta ya creada, en el editor SQL: `insert into private.app_admins (user_id) select id from auth.users where email = '<correo>';`.
 
 ## Publicar en Google Play
 
@@ -360,7 +417,7 @@ La versión release incluye el permiso `INTERNET` en el manifest principal (las 
 
 - **Nube sin entorno local.** Las migraciones se escribieron para poder aplicarse de nuevo sin error, porque un `db push` fallido no se deshace en el proyecto alojado.
 - **Miembros con gastos.** Las claves foráneas de los gastos impiden eliminar a un miembro que pagó o participa en alguno, para no romper el balance. La app no ofrece eliminar miembros; el enunciado solo pide cambiar roles.
-- **Archivos huérfanos.** Un archivo subido que nunca llegó a registrarse, o cuyo borrado del bucket falló tras eliminar su entrada, queda en el bucket privado. No aparece en la app ni es accesible para cuentas ajenas. Una limpieza periódica en el servidor queda como mejora.
+- **Archivos huérfanos.** Un archivo subido que nunca llegó a registrarse, o cuyo borrado del bucket falló tras eliminar su entrada, queda en el bucket privado. Lo mismo pasa con los archivos y la foto de perfil cuando el administrador elimina un piso o una cuenta, porque SQL no puede borrar archivos del almacenamiento en un proyecto alojado. No aparece en la app ni es accesible para cuentas ajenas. Una limpieza periódica en el servidor queda como mejora.
 - **Hora local.** Las fechas y horas de la agenda son de calendario y de reloj de Madrid, sin conversiones de zona horaria.
 - **Pruebas de dispositivo.** La entrega real de los avisos de tiempo real y la subida de archivos se comprueban en la demo con dos sesiones; las pruebas automáticas cubren la autorización, los triggers y la lógica del cliente.
 
