@@ -16,3 +16,9 @@ extension AppLocalizationsContext on BuildContext {
 /// The locale dates and amounts are formatted in: the app's language, or
 /// Spanish (Spain) until one is chosen.
 String get formatLocale => Intl.defaultLocale ?? 'es_ES';
+
+/// The texts in the app's language, for code that runs without a
+/// [BuildContext]: validators, error messages and labels built outside a
+/// widget. Spanish until a language is chosen.
+AppLocalizations get currentL10n =>
+    lookupAppLocalizations(Locale(formatLocale.split('_').first));

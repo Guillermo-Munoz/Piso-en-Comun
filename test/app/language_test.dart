@@ -75,6 +75,15 @@ void main() {
     expect(container.read(languageProvider), AppLanguage.en);
   });
 
+  test('texts outside widgets follow the chosen language', () async {
+    final container = await _container({});
+    expect(currentL10n.languageTitle, 'Idioma');
+
+    await container.read(languageProvider.notifier).set(AppLanguage.en);
+
+    expect(currentL10n.languageTitle, 'Language');
+  });
+
   testWidgets('without localizations the texts fall back to Spanish', (
     tester,
   ) async {
