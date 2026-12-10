@@ -1,0 +1,7 @@
+{
+  "@@locale": "es",
+  "languageTitle": "Idioma",
+  "@languageTitle": {
+    "description": "Title of the language picker and tooltip of its button."
+  }
+}

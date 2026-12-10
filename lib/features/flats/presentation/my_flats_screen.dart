@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatting/dates.dart';
 import '../../../app/appearance_sheet.dart';
+import '../../../app/language_sheet.dart';
 import '../../../app/theme.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/layout/adaptive_layout.dart';
@@ -26,6 +27,7 @@ class MyFlatsScreen extends ConsumerWidget {
         title: const Text('Mis pisos'),
         actions: [
           const AppearanceButton(),
+          const LanguageButton(),
           IconButton(
             tooltip: 'Unirme con código',
             icon: const Icon(Icons.group_add_outlined),

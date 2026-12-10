@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/widgets/glow.dart';
+import '../l10n/l10n.dart';
 import 'appearance.dart';
+import 'language.dart';
 import 'router.dart';
 import 'splash.dart';
 import 'theme.dart';
@@ -24,9 +25,9 @@ class PisoEnComunApp extends ConsumerWidget {
       theme: buildTheme(Brightness.light, appearance.palette),
       darkTheme: buildTheme(Brightness.dark, appearance.palette),
       themeMode: appearance.mode,
-      locale: const Locale('es', 'ES'),
-      supportedLocales: const [Locale('es', 'ES')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      locale: ref.watch(languageProvider).locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       // The splash plays above everything while the app opens underneath.
       builder: (context, child) => LaunchSplash(
         enabled: showSplash,

@@ -16,7 +16,8 @@ Future<void> main() async {
   final splashIcon = precacheSplashIcon();
 
   final env = Env.fromEnvironment();
-  await initializeDateFormatting('es_ES');
+  // Every locale, so dates follow whichever language the user picks.
+  await initializeDateFormatting();
   await Supabase.initialize(
     url: env.supabaseUrl,
     publishableKey: env.supabasePublishableKey,

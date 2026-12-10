@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/language_sheet.dart';
 import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/widgets/glow.dart';
 import 'google_sign_in_button.dart';
@@ -24,11 +25,27 @@ class WelcomeScreen extends StatelessWidget {
     final image = dark ? welcomeDarkImage : welcomeLightImage;
     return Scaffold(
       backgroundColor: dark ? _darkGround : _lightGround,
-      body: LayoutBuilder(
-        builder: (context, constraints) =>
-            windowSizeFor(constraints.maxWidth) == WindowSize.expanded
-            ? _WideWelcome(image: image)
-            : _NarrowWelcome(image: image),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, constraints) =>
+                  windowSizeFor(constraints.maxWidth) == WindowSize.expanded
+                  ? _WideWelcome(image: image)
+                  : _NarrowWelcome(image: image),
+            ),
+          ),
+          // Picking a language comes before anything else is read.
+          const SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: EdgeInsets.all(8),
+                child: LanguageButton(),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

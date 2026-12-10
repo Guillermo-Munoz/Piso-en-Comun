@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/language.dart';
+import '../../../app/language_sheet.dart';
 import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/photos/photo_picker.dart';
 import '../../../core/photos/photo_source_sheet.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/domain/auth_failure.dart';
 import '../../auth/presentation/auth_messages.dart';
 import '../../auth/presentation/auth_providers.dart';
@@ -161,6 +164,14 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             onPressed: _save,
           ),
           const Divider(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.translate),
+            title: Text(context.l10n.languageTitle),
+            subtitle: Text(ref.watch(languageProvider).nativeName),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => showLanguageSheet(context),
+          ),
           const SubscriptionTile(),
           ListTile(
             contentPadding: EdgeInsets.zero,
