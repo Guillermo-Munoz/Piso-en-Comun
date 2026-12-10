@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/password_field.dart';
@@ -19,8 +20,23 @@ import 'admin_users_view.dart';
 /// The app administrator's own entrance: a sign-in without a session, the
 /// dashboard for the admin, and a refusal for any other account. The server
 /// checks the role on every call; this screen only picks what to show.
-class AdminScreen extends ConsumerWidget {
+///
+/// The whole area wears the orange palette, whatever palette the user picked
+/// for the app, so the admin always knows where they are.
+class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: buildTheme(Theme.of(context).brightness, AppPalette.ember),
+      child: const _AdminGate(),
+    );
+  }
+}
+
+class _AdminGate extends ConsumerWidget {
+  const _AdminGate();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

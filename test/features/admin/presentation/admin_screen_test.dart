@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:piso_en_comun/app/theme.dart';
 import 'package:piso_en_comun/features/admin/presentation/admin_providers.dart';
 import 'package:piso_en_comun/features/admin/presentation/admin_screen.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
@@ -52,6 +53,27 @@ Future<void> _go(WidgetTester tester, String section) async {
 
 void main() {
   setUpAll(() => initializeDateFormatting('es_ES'));
+
+  testWidgets('the admin area is orange, unlike the rest of the app', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final orange = buildTheme(Brightness.light, AppPalette.ember);
+
+    final scheme = Theme.of(tester.element(find.text('Resumen').first))
+        .colorScheme;
+    expect(scheme.primary, orange.colorScheme.primary);
+  });
+
+  testWidgets('the admin sign-in is orange too', (tester) async {
+    await _pump(tester, status: const SignedOut());
+    final orange = buildTheme(Brightness.light, AppPalette.ember);
+
+    final scheme = Theme.of(
+      tester.element(find.text('Acceso de administración').first),
+    ).colorScheme;
+    expect(scheme.primary, orange.colorScheme.primary);
+  });
 
   group('access', () {
     testWidgets('without a session it asks for the admin credentials', (
