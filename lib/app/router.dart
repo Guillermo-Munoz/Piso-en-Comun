@@ -51,8 +51,9 @@ String? authRedirect(AuthStatus status, Uri location, {bool? isAdmin}) {
   final path = location.path;
   switch (status) {
     // The admin account only uses the dashboard.
+    // /forgot-password stays reachable: its recovery code signs in first.
     case SignedIn() when isAdmin == true:
-      return path == adminPath ? null : adminPath;
+      return path == adminPath || path == '/forgot-password' ? null : adminPath;
     case SignedIn():
       // /forgot-password is left alone: verifying the recovery code signs
       // the user in before the new password is saved.

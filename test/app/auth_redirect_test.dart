@@ -64,6 +64,11 @@ void main() {
       );
     }
     expect(authRedirect(signedIn, Uri.parse(adminPath), isAdmin: true), isNull);
+    expect(
+      authRedirect(signedIn, Uri.parse('/forgot-password'), isAdmin: true),
+      isNull,
+      reason: 'the recovery code signs the admin in before the new password',
+    );
   });
 
   test(
