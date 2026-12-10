@@ -108,17 +108,20 @@ const _plainLetters = {
   'ñ': 'n', 'ç': 'c',
 };
 
-/// "Piso Lavapiés" → "cierre-piso-lavapies.pdf": only letters, digits and
-/// dashes, so every app and file system accepts the name.
+/// "Piso Lavapiés" → "piso-lavapies": only letters, digits and dashes, so
+/// every app and file system accepts it in a file name.
+String fileNameSlug(String text) => text
+    .toLowerCase()
+    .split('')
+    .map((c) => _plainLetters[c] ?? c)
+    .join()
+    .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+    .replaceAll(RegExp(r'^-+|-+$'), '');
+
+/// "Piso Lavapiés" → "cierre-piso-lavapies.pdf".
 String closingFileName(String flatTitle, [AppLocalizations? l10n]) {
   final prefix = (l10n ?? currentL10n).expensesClosingFilePrefix;
-  final plain = flatTitle
-      .toLowerCase()
-      .split('')
-      .map((c) => _plainLetters[c] ?? c)
-      .join()
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-+|-+$'), '');
+  final plain = fileNameSlug(flatTitle);
   return plain.isEmpty ? '$prefix.pdf' : '$prefix-$plain.pdf';
 }
 

@@ -3637,6 +3637,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Paga una persona y todo el piso disfruta de los Extras.'**
   String get extrasPlanPerFlatBody;
+
+  /// No description provided for @expensesCsvExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar CSV'**
+  String get expensesCsvExport;
+
+  /// No description provided for @expensesCsvSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'CSV guardado.'**
+  String get expensesCsvSaved;
+
+  /// No description provided for @expensesCsvFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido guardar el CSV.'**
+  String get expensesCsvFailed;
+
+  /// No description provided for @expensesCsvFilePrefix.
+  ///
+  /// In es, this message translates to:
+  /// **'gastos'**
+  String get expensesCsvFilePrefix;
+
+  /// No description provided for @expensesCsvBalancesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen de saldos'**
+  String get expensesCsvBalancesTitle;
+
+  /// No description provided for @expensesCsvDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get expensesCsvDate;
+
+  /// No description provided for @expensesCsvConcept.
+  ///
+  /// In es, this message translates to:
+  /// **'Concepto'**
+  String get expensesCsvConcept;
+
+  /// No description provided for @expensesCsvCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get expensesCsvCategory;
+
+  /// No description provided for @expensesCsvAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe (€)'**
+  String get expensesCsvAmount;
+
+  /// No description provided for @expensesCsvPaidBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado por'**
+  String get expensesCsvPaidBy;
+
+  /// No description provided for @expensesCsvSplit.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparto'**
+  String get expensesCsvSplit;
+
+  /// No description provided for @expensesCsvParticipants.
+  ///
+  /// In es, this message translates to:
+  /// **'Participantes'**
+  String get expensesCsvParticipants;
+
+  /// No description provided for @expensesCsvMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembro'**
+  String get expensesCsvMember;
+
+  /// No description provided for @expensesCsvPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ha pagado (€)'**
+  String get expensesCsvPaid;
+
+  /// No description provided for @expensesCsvShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Le corresponde (€)'**
+  String get expensesCsvShare;
+
+  /// No description provided for @expensesCsvBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo (€)'**
+  String get expensesCsvBalance;
+
+  /// No description provided for @expensesCsvStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get expensesCsvStatus;
+
+  /// No description provided for @expensesCsvMustReceive.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe recibir'**
+  String get expensesCsvMustReceive;
+
+  /// No description provided for @expensesCsvMustPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe aportar'**
+  String get expensesCsvMustPay;
+
+  /// No description provided for @expensesCsvTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get expensesCsvTotal;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:piso_en_comun/features/expenses/domain/expense.dart';
 import 'package:piso_en_comun/features/expenses/domain/split.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expense_form_screen.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expense_stats_view.dart';
+import 'package:piso_en_comun/features/expenses/presentation/expenses_csv.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expenses_providers.dart';
 import 'package:piso_en_comun/features/expenses/presentation/expenses_screen.dart';
 import 'package:piso_en_comun/features/flats/domain/flat.dart';
@@ -57,6 +58,7 @@ Future<void> _pump(
   required String location,
   FlatRole role = FlatRole.owner,
   List<FlatMember>? members,
+  ExpensesCsvSaver? csvSaver,
 }) async {
   final router = GoRouter(
     initialLocation: '/expenses',
@@ -86,6 +88,8 @@ Future<void> _pump(
           ),
         ),
         expensesRepositoryProvider.overrideWithValue(expenses),
+        if (csvSaver != null)
+          expensesCsvSaverProvider.overrideWithValue(csvSaver),
       ],
       child: MaterialApp.router(routerConfig: router),
     ),
@@ -105,6 +109,19 @@ Future<void> _choosePayer(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text(name).last);
   await tester.pumpAndSettle();
+}
+
+class _RecordingCsvSaver implements ExpensesCsvSaver {
+  _RecordingCsvSaver({this.result = true});
+
+  final bool result;
+  final saved = <(String, String)>[];
+
+  @override
+  Future<bool> save(String csv, String fileName) async {
+    saved.add((csv, fileName));
+    return result;
+  }
 }
 
 void main() {
@@ -174,6 +191,63 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Al día'), findsNWidgets(3));
+  });
+
+  group('CSV export', () {
+    testWidgets('saves the expenses and the balances as a CSV file', (
+      tester,
+    ) async {
+      final saver = _RecordingCsvSaver();
+      await _pump(
+        tester,
+        FakeExpensesRepository([
+          _equal('e1', 'Factura de la luz', 9000, ['paula', 'ana', 'marcos']),
+        ]),
+        location: '/expenses',
+        csvSaver: saver,
+      );
+
+      await tester.tap(find.byTooltip('Exportar CSV'));
+      await tester.pumpAndSettle();
+
+      expect(saver.saved, hasLength(1));
+      final (csv, fileName) = saver.saved.single;
+      expect(fileName, 'gastos-piso-lavapies.csv');
+      expect(csv, contains('Factura de la luz;Facturas;90,00;Paula'));
+      expect(csv, contains('Resumen de saldos'));
+      expect(csv, contains('Paula;90,00;30,00;60,00;Debe recibir'));
+      expect(find.text('CSV guardado.'), findsOneWidget);
+    });
+
+    testWidgets('a reader can export too', (tester) async {
+      final saver = _RecordingCsvSaver();
+      await _pump(
+        tester,
+        FakeExpensesRepository(),
+        location: '/expenses',
+        role: FlatRole.reader,
+        csvSaver: saver,
+      );
+
+      await tester.tap(find.byTooltip('Exportar CSV'));
+      await tester.pumpAndSettle();
+
+      expect(saver.saved, hasLength(1));
+    });
+
+    testWidgets('cancelling the save dialog shows no message', (tester) async {
+      await _pump(
+        tester,
+        FakeExpensesRepository(),
+        location: '/expenses',
+        csvSaver: _RecordingCsvSaver(result: false),
+      );
+
+      await tester.tap(find.byTooltip('Exportar CSV'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CSV guardado.'), findsNothing);
+    });
   });
 
   testWidgets('a reader cannot add expenses', (tester) async {

@@ -17,6 +17,7 @@ import '../domain/balance.dart';
 import '../domain/expense.dart';
 import 'expense_labels.dart';
 import 'expense_stats_view.dart';
+import 'expenses_csv.dart';
 import 'expenses_providers.dart';
 
 /// Expenses of a flat: the list with filters and the balance summary.
@@ -35,6 +36,7 @@ class ExpensesScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.expensesTitle),
           actions: [
+            _CsvExportButton(flatId: flatId),
             if (permissions?.canManageRecurring ?? false)
               IconButton(
                 icon: const Icon(Icons.event_repeat),
@@ -104,6 +106,57 @@ class ExpensesScreen extends ConsumerWidget {
 Map<String, String?> _avatarPathsById(List<FlatMember> members) => {
   for (final member in members) member.userId: member.avatarPath,
 };
+
+/// Exports the expenses and the balance summary as a CSV file. Every member
+/// can do it: it only reads what they can already see.
+class _CsvExportButton extends ConsumerStatefulWidget {
+  const _CsvExportButton({required this.flatId});
+
+  final String flatId;
+
+  @override
+  ConsumerState<_CsvExportButton> createState() => _CsvExportButtonState();
+}
+
+class _CsvExportButtonState extends ConsumerState<_CsvExportButton> {
+  bool _busy = false;
+
+  Future<void> _export() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final flatId = widget.flatId;
+      final expenses = await ref.read(expensesProvider(flatId).future);
+      final summary = await ref.read(balanceProvider(flatId).future);
+      final members = await ref.read(flatMembersProvider(flatId).future);
+      final title = ref.read(flatProvider(flatId)).value?.flat.title ?? '';
+      final csv = buildExpensesCsv(
+        expenses: expenses,
+        namesById: _namesById(members),
+        summary: summary,
+        l10n: l10n,
+      );
+      final saved = await ref
+          .read(expensesCsvSaverProvider)
+          .save(csv, expensesCsvFileName(title, l10n));
+      if (saved) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.expensesCsvSaved)));
+      }
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.expensesCsvFailed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    icon: const Icon(Icons.file_download_outlined),
+    tooltip: context.l10n.expensesCsvExport,
+    onPressed: _busy ? null : _export,
+  );
+}
 
 Map<String, String> _namesById(List<FlatMember> members) => {
   for (final member in members) member.userId: member.displayName,

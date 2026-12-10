@@ -2177,4 +2177,64 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get extrasPlanPerFlatBody =>
       'Paga una persona y todo el piso disfruta de los Extras.';
+
+  @override
+  String get expensesCsvExport => 'Exportar CSV';
+
+  @override
+  String get expensesCsvSaved => 'CSV guardado.';
+
+  @override
+  String get expensesCsvFailed => 'No se ha podido guardar el CSV.';
+
+  @override
+  String get expensesCsvFilePrefix => 'gastos';
+
+  @override
+  String get expensesCsvBalancesTitle => 'Resumen de saldos';
+
+  @override
+  String get expensesCsvDate => 'Fecha';
+
+  @override
+  String get expensesCsvConcept => 'Concepto';
+
+  @override
+  String get expensesCsvCategory => 'Categoría';
+
+  @override
+  String get expensesCsvAmount => 'Importe (€)';
+
+  @override
+  String get expensesCsvPaidBy => 'Pagado por';
+
+  @override
+  String get expensesCsvSplit => 'Reparto';
+
+  @override
+  String get expensesCsvParticipants => 'Participantes';
+
+  @override
+  String get expensesCsvMember => 'Miembro';
+
+  @override
+  String get expensesCsvPaid => 'Ha pagado (€)';
+
+  @override
+  String get expensesCsvShare => 'Le corresponde (€)';
+
+  @override
+  String get expensesCsvBalance => 'Saldo (€)';
+
+  @override
+  String get expensesCsvStatus => 'Estado';
+
+  @override
+  String get expensesCsvMustReceive => 'Debe recibir';
+
+  @override
+  String get expensesCsvMustPay => 'Debe aportar';
+
+  @override
+  String get expensesCsvTotal => 'Total';
 }
