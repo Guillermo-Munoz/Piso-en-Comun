@@ -11,16 +11,24 @@ Future<void> showLanguageSheet(BuildContext context) =>
       builder: (_) => const LanguageSheet(),
     );
 
-/// App bar action that opens the language picker.
-class LanguageButton extends StatelessWidget {
+/// Opens the language picker: a filled pill with a globe and the current
+/// language's code, so it stands out over any background, such as the
+/// welcome illustration.
+class LanguageButton extends ConsumerWidget {
   const LanguageButton({super.key});
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: context.l10n.languageTitle,
-    icon: const Icon(Icons.translate),
-    onPressed: () => showLanguageSheet(context),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(languageProvider);
+    return Tooltip(
+      message: context.l10n.languageTitle,
+      child: FilledButton.tonalIcon(
+        onPressed: () => showLanguageSheet(context),
+        icon: const Icon(Icons.language),
+        label: Text(language.name.toUpperCase()),
+      ),
+    );
+  }
 }
 
 /// Lists the app's languages, each by its own name. A choice applies at

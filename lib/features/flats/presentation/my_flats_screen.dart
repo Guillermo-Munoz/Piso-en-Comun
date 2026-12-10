@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatting/dates.dart';
 import '../../../app/appearance_sheet.dart';
-import '../../../app/language_sheet.dart';
 import '../../../app/theme.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/layout/adaptive_layout.dart';
@@ -28,7 +27,6 @@ class MyFlatsScreen extends ConsumerWidget {
         title: Text(context.l10n.flatsMyFlatsTitle),
         actions: [
           const AppearanceButton(),
-          const LanguageButton(),
           IconButton(
             tooltip: context.l10n.flatsJoinWithCode,
             icon: const Icon(Icons.group_add_outlined),

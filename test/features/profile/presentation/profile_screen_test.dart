@@ -63,6 +63,23 @@ Future<void> _chooseFromGallery(WidgetTester tester) async {
 void main() {
   setUpAll(() => initializeDateFormatting('es_ES'));
 
+  testWidgets('the profile offers the language with the current one', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    final tile = find.widgetWithText(ListTile, 'Idioma');
+    expect(tile, findsOneWidget);
+    expect(
+      find.descendant(of: tile, matching: find.byIcon(Icons.language)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: tile, matching: find.text('Español')),
+      findsOneWidget,
+    );
+  });
+
   group('profile photo', () {
     testWidgets('without a photo the disc shows the initial and only the '
         'change action', (tester) async {

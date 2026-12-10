@@ -166,7 +166,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           const Divider(),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.translate),
+            leading: const Icon(Icons.language),
             title: Text(context.l10n.languageTitle),
             subtitle: Text(ref.watch(languageProvider).nativeName),
             trailing: const Icon(Icons.chevron_right),

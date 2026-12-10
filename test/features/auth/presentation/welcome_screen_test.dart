@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:piso_en_comun/app/language_sheet.dart';
 import 'package:piso_en_comun/core/widgets/glow.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_failure.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
@@ -54,6 +55,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pantalla de login'), findsOneWidget);
+  });
+
+  testWidgets('offers the language on a filled pill with a globe and the '
+      'current language', (tester) async {
+    await _pump(tester);
+
+    final button = find.byType(LanguageButton);
+    expect(button, findsOneWidget);
+    // A filled button keeps its own background over the illustration.
+    expect(
+      find.descendant(of: button, matching: find.byType(FilledButton)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: button, matching: find.byIcon(Icons.language)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: button, matching: find.text('ES')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the light theme shows the daytime illustration', (tester) async {

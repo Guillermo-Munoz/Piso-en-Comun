@@ -53,6 +53,8 @@ void main() {
     expect(find.text('New flat'), findsOneWidget);
     expect(find.text('Owner'), findsOneWidget);
     expect(find.byTooltip('Join with a code'), findsOneWidget);
+    // The language lives in the profile, not in the app bar.
+    expect(find.byTooltip('Language'), findsNothing);
   });
 
   group('with English chosen', () {
