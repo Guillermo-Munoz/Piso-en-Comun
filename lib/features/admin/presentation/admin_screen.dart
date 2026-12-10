@@ -1,137 +1,163 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/errors/error_messages.dart';
-import '../../../core/layout/adaptive_layout.dart';
-import '../../../core/widgets/async_content.dart';
-import '../domain/admin.dart';
+import '../../../core/errors/error_view.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/password_field.dart';
+import '../../../core/widgets/submit_button.dart';
+import '../../auth/domain/auth_failure.dart';
+import '../../auth/domain/auth_status.dart';
+import '../../auth/presentation/auth_messages.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../auth/presentation/validators.dart';
+import 'admin_activity_view.dart';
+import 'admin_flats_view.dart';
+import 'admin_overview_view.dart';
 import 'admin_providers.dart';
+import 'admin_users_view.dart';
 
-/// The app administrator's section: totals, every user and every flat, with
-/// blocking and flat moderation. The server refuses all of it to anyone else.
+/// The app administrator's own entrance: a sign-in without a session, the
+/// dashboard for the admin, and a refusal for any other account. The server
+/// checks the role on every call; this screen only picks what to show.
 class AdminScreen extends ConsumerWidget {
   const AdminScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(authStatusProvider) is SignedOut) return const _AdminLogin();
     final isAdmin = ref.watch(isAppAdminProvider);
     return switch (isAdmin) {
-      AsyncData(value: true) => const _AdminTabs(),
-      AsyncData() => Scaffold(
-        appBar: AppBar(title: const Text('Administración')),
-        body: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Esta sección es solo para la administración de la app.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      ),
-      _ => Scaffold(
-        appBar: AppBar(title: const Text('Administración')),
-        body: AsyncContent(
-          value: isAdmin,
+      AsyncData(value: true) => const AdminDashboard(),
+      AsyncData() => const _NotAdmin(),
+      AsyncError(:final error) => Scaffold(
+        body: ErrorView(
+          error: error,
           onRetry: () => ref.invalidate(isAppAdminProvider),
-          builder: (_) => const SizedBox.shrink(),
         ),
       ),
+      _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
     };
   }
 }
 
-class _AdminTabs extends StatelessWidget {
-  const _AdminTabs();
+class _AdminLogin extends ConsumerStatefulWidget {
+  const _AdminLogin();
 
   @override
-  Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Administración'),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(kTextTabBarHeight),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: readableContentWidth,
-                ),
-                child: const TabBar(
-                  tabs: [
-                    Tab(text: 'Resumen'),
-                    Tab(text: 'Usuarios'),
-                    Tab(text: 'Pisos'),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        body: const TabBarView(
-          children: [_OverviewTab(), _UsersTab(), _FlatsTab()],
-        ),
-      ),
-    );
-  }
+  ConsumerState<_AdminLogin> createState() => _AdminLoginState();
 }
 
-class _OverviewTab extends ConsumerWidget {
-  const _OverviewTab();
+class _AdminLoginState extends ConsumerState<_AdminLogin> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _submitting = false;
+  String? _error;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AsyncContent(
-      value: ref.watch(adminOverviewProvider),
-      onRetry: () => ref.invalidate(adminOverviewProvider),
-      builder: (overview) => ListView(
-        padding: centeredPadding(context, top: 20, bottom: 40),
-        children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _Stat('Usuarios', overview.users, Icons.people_outline),
-              _Stat('Bloqueados', overview.blockedUsers, Icons.block),
-              _Stat('Pisos', overview.flats, Icons.home_outlined),
-              _Stat(
-                'Archivados',
-                overview.archivedFlats,
-                Icons.inventory_2_outlined,
-              ),
-              _Stat('Gastos', overview.expenses, Icons.receipt_long_outlined),
-            ],
-          ),
-        ],
-      ),
-    );
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
   }
-}
 
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, this.icon);
-
-  final String label;
-  final int value;
-  final IconData icon;
+  Future<void> _submit() async {
+    if (_submitting || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .signIn(email: _email.text, password: _password.text);
+    } on AuthFailureException catch (e) {
+      if (mounted) setState(() => _error = authFailureMessage(e.failure));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      key: ValueKey('stat-$label'),
-      width: 160,
-      child: Card(
+    return AutofillGroup(
+      child: Form(
+        key: _formKey,
+        child: FormPage(
+          title: 'Acceso de administración',
+          showTitle: false,
+          children: [
+            Icon(
+              Icons.admin_panel_settings_outlined,
+              size: 48,
+              color: theme.colorScheme.primary,
+            ),
+            Text(
+              'Acceso de administración',
+              style: theme.textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            Text(
+              'Piso en Común',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            TextFormField(
+              key: const Key('admin-email'),
+              controller: _email,
+              decoration: const InputDecoration(labelText: 'Correo'),
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              textInputAction: TextInputAction.next,
+              validator: validateEmail,
+            ),
+            PasswordField(
+              key: const Key('admin-password'),
+              controller: _password,
+              labelText: 'Contraseña',
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              validator: validatePasswordPresent,
+            ),
+            if (_error != null) FormErrorText(_error!),
+            SubmitButton(
+              label: 'Entrar',
+              submitting: _submitting,
+              onPressed: _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NotAdmin extends ConsumerWidget {
+  const _NotAdmin();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
             children: [
-              Icon(icon, color: theme.colorScheme.primary),
-              const SizedBox(height: 12),
-              Text('$value', style: theme.textTheme.headlineMedium),
-              Text(label, style: theme.textTheme.bodyMedium),
+              const Text(
+                'Esta cuenta no es de administración.',
+                textAlign: TextAlign.center,
+              ),
+              OutlinedButton.icon(
+                onPressed: () => ref.read(authControllerProvider).signOut(),
+                icon: const Icon(Icons.logout),
+                label: const Text('Cerrar sesión'),
+              ),
             ],
           ),
         ),
@@ -140,234 +166,147 @@ class _Stat extends StatelessWidget {
   }
 }
 
-/// Runs a moderation action, refreshes the lists and the totals, and shows
-/// the server's reason when it refuses.
-Future<void> _moderate(
-  BuildContext context,
-  WidgetRef ref,
-  Future<void> Function() action,
-) async {
-  final messenger = ScaffoldMessenger.of(context);
-  try {
-    await action();
-  } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
-  } finally {
-    ref
-      ..invalidate(adminUsersProvider)
-      ..invalidate(adminFlatsProvider)
-      ..invalidate(adminOverviewProvider);
-  }
+enum _Section {
+  overview('Resumen', Icons.space_dashboard_outlined, Icons.space_dashboard),
+  users('Usuarios', Icons.people_outline, Icons.people),
+  flats('Pisos', Icons.home_outlined, Icons.home),
+  activity('Actividad', Icons.history, Icons.history);
+
+  const _Section(this.label, this.icon, this.selectedIcon);
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
 }
 
-Future<bool> _confirm(
-  BuildContext context, {
-  required String title,
-  required String message,
-  required String action,
-  bool destructive = false,
-}) async {
-  final colors = Theme.of(context).colorScheme;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          style: destructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: colors.error,
-                  foregroundColor: colors.onError,
-                )
-              : null,
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(action),
-        ),
-      ],
+/// Sidebar on wide windows, bottom bar on phones, one section at a time.
+class AdminDashboard extends ConsumerStatefulWidget {
+  const AdminDashboard({super.key});
+
+  @override
+  ConsumerState<AdminDashboard> createState() => _AdminDashboardState();
+}
+
+class _AdminDashboardState extends ConsumerState<AdminDashboard> {
+  _Section _section = _Section.overview;
+
+  void _reload() => ref
+    ..invalidate(adminStatsProvider)
+    ..invalidate(adminUsersProvider)
+    ..invalidate(adminFlatsProvider)
+    ..invalidate(adminAuditLogProvider);
+
+  void _signOut() => ref.read(authControllerProvider).signOut();
+
+  Widget _body() => switch (_section) {
+    _Section.overview => AdminOverviewView(
+      onOpenActivity: () => setState(() => _section = _Section.activity),
     ),
-  );
-  return confirmed ?? false;
-}
-
-class _UsersTab extends ConsumerWidget {
-  const _UsersTab();
+    _Section.users => const AdminUsersView(),
+    _Section.flats => const AdminFlatsView(),
+    _Section.activity => const AdminActivityView(),
+  };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AsyncContent(
-      value: ref.watch(adminUsersProvider),
-      onRetry: () => ref.invalidate(adminUsersProvider),
-      builder: (users) => ListView(
-        padding: centeredPadding(context, side: 0, top: 8, bottom: 40),
-        children: [for (final user in users) _UserTile(user)],
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final theme = Theme.of(context);
+    final actions = [
+      IconButton(
+        tooltip: 'Actualizar',
+        onPressed: _reload,
+        icon: const Icon(Icons.refresh),
       ),
-    );
-  }
-}
-
-class _UserTile extends ConsumerWidget {
-  const _UserTile(this.user);
-
-  final AdminUser user;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
-    final flats = user.flatCount == 1 ? '1 piso' : '${user.flatCount} pisos';
-    return ListTile(
-      leading: Icon(
-        user.isBlocked ? Icons.block : Icons.person_outline,
-        color: user.isBlocked ? colors.error : null,
+      IconButton(
+        tooltip: 'Cerrar sesión',
+        onPressed: _signOut,
+        icon: const Icon(Icons.logout),
       ),
-      title: Text(user.displayName),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('${user.email} · $flats'),
-          if (user.isBlocked)
-            Text('Bloqueado', style: TextStyle(color: colors.error)),
-        ],
-      ),
-      trailing: user.isAdmin
-          ? const Chip(label: Text('Admin'))
-          : TextButton(
-              onPressed: () => _toggleBlock(context, ref),
-              child: Text(user.isBlocked ? 'Desbloquear' : 'Bloquear'),
-            ),
-    );
-  }
+    ];
 
-  Future<void> _toggleBlock(BuildContext context, WidgetRef ref) async {
-    final repo = ref.read(adminRepositoryProvider);
-    if (user.isBlocked) {
-      return _moderate(
-        context,
-        ref,
-        () => repo.setUserBlocked(user.id, blocked: false),
+    if (width < 840) {
+      return Scaffold(
+        appBar: AppBar(title: Text(_section.label), actions: actions),
+        body: _body(),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _section.index,
+          onDestinationSelected: (i) =>
+              setState(() => _section = _Section.values[i]),
+          destinations: [
+            for (final s in _Section.values)
+              NavigationDestination(
+                icon: Icon(s.icon),
+                selectedIcon: Icon(s.selectedIcon),
+                label: s.label,
+              ),
+          ],
+        ),
       );
     }
-    final confirmed = await _confirm(
-      context,
-      title: '¿Bloquear a ${user.displayName}?',
-      message:
-          'No podrá iniciar sesión ni abrir sus pisos hasta que lo '
-          'desbloquees. Sus datos se conservan.',
-      action: 'Bloquear',
-      destructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-    await _moderate(
-      context,
-      ref,
-      () => repo.setUserBlocked(user.id, blocked: true),
-    );
-  }
-}
 
-class _FlatsTab extends ConsumerWidget {
-  const _FlatsTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AsyncContent(
-      value: ref.watch(adminFlatsProvider),
-      onRetry: () => ref.invalidate(adminFlatsProvider),
-      builder: (flats) => ListView(
-        padding: centeredPadding(context, side: 0, top: 8, bottom: 40),
-        children: [for (final flat in flats) _FlatTile(flat)],
-      ),
-    );
-  }
-}
-
-enum _FlatAction { archive, reopen, delete }
-
-class _FlatTile extends ConsumerWidget {
-  const _FlatTile(this.flat);
-
-  final AdminFlat flat;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
-    final owner = flat.ownerName ?? 'sin dueño';
-    final members = flat.memberCount == 1
-        ? '1 miembro'
-        : '${flat.memberCount} miembros';
-    return ListTile(
-      leading: Icon(
-        flat.isArchived ? Icons.inventory_2_outlined : Icons.home_outlined,
-      ),
-      title: Text(flat.title),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Dueño: $owner · $members'),
-          if (flat.isArchived)
-            Text('Archivado', style: TextStyle(color: colors.onSurfaceVariant)),
-        ],
-      ),
-      trailing: PopupMenuButton<_FlatAction>(
-        tooltip: 'Acciones',
-        onSelected: (action) => _run(context, ref, action),
-        itemBuilder: (context) => [
-          if (flat.isArchived)
-            const PopupMenuItem(
-              value: _FlatAction.reopen,
-              child: Text('Reabrir'),
-            )
-          else
-            const PopupMenuItem(
-              value: _FlatAction.archive,
-              child: Text('Archivar'),
+    final extended = width >= 1200;
+    return Scaffold(
+      body: SafeArea(
+        child: Row(
+          children: [
+            NavigationRail(
+              extended: extended,
+              minExtendedWidth: 220,
+              selectedIndex: _section.index,
+              onDestinationSelected: (i) =>
+                  setState(() => _section = _Section.values[i]),
+              leading: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: extended
+                    ? SizedBox(
+                        width: 188,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Piso en Común',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              'Administración',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Icon(
+                        Icons.admin_panel_settings_outlined,
+                        color: theme.colorScheme.primary,
+                      ),
+              ),
+              trailing: Expanded(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: actions,
+                    ),
+                  ),
+                ),
+              ),
+              destinations: [
+                for (final s in _Section.values)
+                  NavigationRailDestination(
+                    icon: Icon(s.icon),
+                    selectedIcon: Icon(s.selectedIcon),
+                    label: Text(s.label),
+                  ),
+              ],
             ),
-          PopupMenuItem(
-            value: _FlatAction.delete,
-            child: Text('Eliminar', style: TextStyle(color: colors.error)),
-          ),
-        ],
+            const VerticalDivider(width: 1),
+            Expanded(child: _body()),
+          ],
+        ),
       ),
     );
-  }
-
-  Future<void> _run(
-    BuildContext context,
-    WidgetRef ref,
-    _FlatAction action,
-  ) async {
-    final repo = ref.read(adminRepositoryProvider);
-    switch (action) {
-      case _FlatAction.archive:
-        await _moderate(
-          context,
-          ref,
-          () => repo.setFlatArchived(flat.id, archived: true),
-        );
-      case _FlatAction.reopen:
-        await _moderate(
-          context,
-          ref,
-          () => repo.setFlatArchived(flat.id, archived: false),
-        );
-      case _FlatAction.delete:
-        final confirmed = await _confirm(
-          context,
-          title: '¿Eliminar «${flat.title}»?',
-          message:
-              'Se borran el piso, sus miembros, gastos, agenda, averías '
-              'y documentos. No se puede deshacer.',
-          action: 'Eliminar',
-          destructive: true,
-        );
-        if (!confirmed || !context.mounted) return;
-        await _moderate(context, ref, () => repo.deleteFlat(flat.id));
-    }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:piso_en_comun/features/admin/presentation/admin_providers.dart';
 import 'package:piso_en_comun/features/admin/presentation/admin_screen.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
@@ -10,169 +11,308 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../../auth/fake_auth_repository.dart';
 import '../fake_admin_repository.dart';
 
-Future<FakeAdminRepository> _pump(
+const _admin = SignedIn(AppUser(id: 'admin', email: 'admin@test.local'));
+
+Future<(FakeAdminRepository, FakeAuthRepository)> _pump(
   WidgetTester tester, {
   bool admin = true,
+  AuthStatus status = _admin,
+  Size size = const Size(400, 900),
 }) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final repo = FakeAdminRepository(
     admin: admin,
-    users: [adminUser, anaUser],
-    flats: [malasana],
+    users: [adminUser, anaUser, marcosUser],
+    flats: [malasana, oviedo],
   );
+  final auth = FakeAuthRepository(status);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        authRepositoryProvider.overrideWithValue(
-          FakeAuthRepository(
-            const SignedIn(AppUser(id: 'admin', email: 'admin@test.local')),
-          ),
-        ),
+        authRepositoryProvider.overrideWithValue(auth),
         adminRepositoryProvider.overrideWithValue(repo),
       ],
       child: const MaterialApp(home: AdminScreen()),
     ),
   );
   await tester.pumpAndSettle();
-  return repo;
+  return (repo, auth);
 }
 
-Future<void> _openTab(WidgetTester tester, String tab) async {
-  await tester.tap(find.widgetWithText(Tab, tab));
+/// Opens a section from the navigation bar or rail.
+Future<void> _go(WidgetTester tester, String section) async {
+  final nav = find.byWidgetPredicate(
+    (w) => w is NavigationBar || w is NavigationRail,
+  );
+  await tester.tap(find.descendant(of: nav, matching: find.text(section)));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets(
-    'someone who is not the admin is told the section is not theirs',
-    (tester) async {
-      await _pump(tester, admin: false);
+  setUpAll(() => initializeDateFormatting('es_ES'));
 
+  group('access', () {
+    testWidgets('without a session it asks for the admin credentials', (
+      tester,
+    ) async {
+      final (_, auth) = await _pump(tester, status: const SignedOut());
+
+      expect(find.text('Acceso de administración'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@test.local',
+      );
+      await tester.enterText(
+        find.byKey(const Key('admin-password')),
+        'secreto',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+      await tester.pumpAndSettle();
+
+      expect(auth.signInCalls, 1);
+    });
+
+    testWidgets('an ordinary account is told it is not an admin account', (
+      tester,
+    ) async {
+      final (_, auth) = await _pump(tester, admin: false);
+
+      expect(find.text('Esta cuenta no es de administración.'), findsOneWidget);
+      expect(find.text('Resumen'), findsNothing);
+      await tester.tap(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      expect(auth.currentStatus, isA<SignedOut>());
+    });
+
+    testWidgets('the admin can sign out from the dashboard', (tester) async {
+      final (_, auth) = await _pump(tester);
+
+      await tester.tap(find.byTooltip('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      expect(auth.currentStatus, isA<SignedOut>());
+    });
+  });
+
+  group('overview', () {
+    testWidgets('shows the totals with their trend', (tester) async {
+      await _pump(tester);
+
+      Finder kpi(String label) => find.byKey(ValueKey('kpi-$label'));
       expect(
-        find.text('Esta sección es solo para la administración de la app.'),
+        find.descendant(of: kpi('Usuarios'), matching: find.text('3')),
         findsOneWidget,
       );
-      expect(find.widgetWithText(Tab, 'Usuarios'), findsNothing);
-    },
-  );
+      expect(
+        find.descendant(
+          of: kpi('Usuarios'),
+          matching: find.text('6 nuevos en 30 días · +50 %'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: kpi('Pisos'),
+          matching: find.text('3 activos · 1 próximo · 1 archivado'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: kpi('Gastos este mes'),
+          matching: find.text('−10 % frente al mes anterior'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: kpi('Averías abiertas'), matching: find.text('2')),
+        findsOneWidget,
+      );
+    });
 
-  testWidgets('the overview counts users, flats and expenses', (tester) async {
-    await _pump(tester);
+    testWidgets('charts the signups and expenses of the last months', (
+      tester,
+    ) async {
+      await _pump(tester);
 
-    Finder stat(String label, String value) => find.descendant(
-      of: find.byKey(ValueKey('stat-$label')),
-      matching: find.text(value),
-    );
-    expect(stat('Usuarios', '2'), findsOneWidget);
-    expect(stat('Bloqueados', '0'), findsOneWidget);
-    expect(stat('Pisos', '1'), findsOneWidget);
-    expect(stat('Archivados', '0'), findsOneWidget);
-    expect(stat('Gastos', '42'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Altas por mes'), 200);
+      expect(find.text('Altas por mes'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Gastos por mes'), 200);
+      expect(find.text('Gastos por mes'), findsOneWidget);
+    });
   });
 
-  testWidgets('the admin blocks a user after confirming, then unblocks them', (
-    tester,
-  ) async {
-    final repo = await _pump(tester);
-    await _openTab(tester, 'Usuarios');
+  group('users', () {
+    testWidgets('search finds users by name or email', (tester) async {
+      await _pump(tester);
+      await _go(tester, 'Usuarios');
 
-    expect(find.text('ana@test.local · 2 pisos'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Bloquear'));
-    await tester.pumpAndSettle();
-    expect(find.text('¿Bloquear a Ana?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Bloquear'));
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'marcos@');
+      await tester.pumpAndSettle();
 
-    expect(repo.user('ana').isBlocked, isTrue);
-    expect(find.text('Bloqueado'), findsOneWidget);
+      expect(find.text('Marcos'), findsOneWidget);
+      expect(find.text('Ana'), findsNothing);
+    });
 
-    await tester.tap(find.widgetWithText(TextButton, 'Desbloquear'));
-    await tester.pumpAndSettle();
-    expect(repo.user('ana').isBlocked, isFalse);
-    expect(find.text('Bloqueado'), findsNothing);
+    testWidgets('the blocked filter shows only blocked accounts', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _go(tester, 'Usuarios');
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Bloqueados (1)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Marcos'), findsOneWidget);
+      expect(find.text('Ana'), findsNothing);
+    });
+
+    testWidgets('blocking asks first, and unblocking does not', (tester) async {
+      final (repo, _) = await _pump(tester);
+      await _go(tester, 'Usuarios');
+
+      final ana = find.ancestor(
+        of: find.text('Ana'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(of: ana, matching: find.text('Bloquear')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('¿Bloquear a Ana?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Bloquear'));
+      await tester.pumpAndSettle();
+      expect(repo.user('ana').isBlocked, isTrue);
+
+      await tester.tap(
+        find.descendant(of: ana, matching: find.text('Desbloquear')),
+      );
+      await tester.pumpAndSettle();
+      expect(repo.user('ana').isBlocked, isFalse);
+    });
+
+    testWidgets('an admin account offers no block action', (tester) async {
+      await _pump(tester);
+      await _go(tester, 'Usuarios');
+
+      final tile = find.ancestor(
+        of: find.text('Dueño de la app'),
+        matching: find.byType(ListTile),
+      );
+      expect(
+        find.descendant(of: tile, matching: find.text('Bloquear')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: tile, matching: find.text('Admin')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a refused action explains why', (tester) async {
+      final (repo, _) = await _pump(tester);
+      repo.actionError = const PostgrestException(
+        message: 'cannot_block_admin',
+      );
+      await _go(tester, 'Usuarios');
+
+      final ana = find.ancestor(
+        of: find.text('Ana'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(of: ana, matching: find.text('Bloquear')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Bloquear'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No se puede bloquear a otra cuenta de administración.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a laptop window lists users in a table', (tester) async {
+      await _pump(tester, size: const Size(1400, 900));
+      await _go(tester, 'Usuarios');
+
+      expect(find.byType(DataTable), findsOneWidget);
+      expect(find.text('Último acceso'), findsOneWidget);
+      expect(find.text('ana@test.local'), findsOneWidget);
+    });
   });
 
-  testWidgets('cancelling the confirmation leaves the user as they were', (
-    tester,
-  ) async {
-    final repo = await _pump(tester);
-    await _openTab(tester, 'Usuarios');
+  group('flats', () {
+    testWidgets('the archived filter shows only archived flats', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _go(tester, 'Pisos');
 
-    await tester.tap(find.widgetWithText(TextButton, 'Bloquear'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancelar'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Archivados (1)'));
+      await tester.pumpAndSettle();
 
-    expect(repo.user('ana').isBlocked, isFalse);
+      expect(find.text('Piso en Oviedo'), findsOneWidget);
+      expect(find.text('Piso Malasaña'), findsNothing);
+    });
+
+    testWidgets('the admin archives and reopens a flat', (tester) async {
+      final (repo, _) = await _pump(tester);
+      await _go(tester, 'Pisos');
+
+      final tile = find.ancestor(
+        of: find.text('Piso Malasaña'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(of: tile, matching: find.byTooltip('Acciones')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archivar'));
+      await tester.pumpAndSettle();
+      expect(repo.flat('malasana')!.isArchived, isTrue);
+
+      await tester.tap(
+        find.descendant(of: tile, matching: find.byTooltip('Acciones')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reabrir'));
+      await tester.pumpAndSettle();
+      expect(repo.flat('malasana')!.isArchived, isFalse);
+    });
+
+    testWidgets('the admin deletes a flat after confirming', (tester) async {
+      final (repo, _) = await _pump(tester);
+      await _go(tester, 'Pisos');
+
+      final tile = find.ancestor(
+        of: find.text('Piso Malasaña'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(of: tile, matching: find.byTooltip('Acciones')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Eliminar'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Eliminar «Piso Malasaña»?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+      await tester.pumpAndSettle();
+
+      expect(repo.flat('malasana'), isNull);
+      expect(find.text('Piso Malasaña'), findsNothing);
+    });
   });
 
-  testWidgets('the admin account cannot be blocked from the list', (
-    tester,
-  ) async {
-    await _pump(tester);
-    await _openTab(tester, 'Usuarios');
+  testWidgets('the activity log lists every moderation action', (tester) async {
+    final (repo, _) = await _pump(tester);
+    await repo.setUserBlocked('ana', blocked: true);
+    await repo.deleteFlat('malasana');
+    await _go(tester, 'Actividad');
 
-    final adminTile = find.ancestor(
-      of: find.text('Dueño de la app'),
-      matching: find.byType(ListTile),
-    );
-    expect(
-      find.descendant(of: adminTile, matching: find.text('Bloquear')),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: adminTile, matching: find.text('Admin')),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('the admin archives and reopens a flat', (tester) async {
-    final repo = await _pump(tester);
-    await _openTab(tester, 'Pisos');
-
-    expect(find.text('Dueño: Paula · 6 miembros'), findsOneWidget);
-    await tester.tap(find.byTooltip('Acciones'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Archivar'));
-    await tester.pumpAndSettle();
-    expect(repo.flat('malasana')!.isArchived, isTrue);
-    expect(find.text('Archivado'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Acciones'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Reabrir'));
-    await tester.pumpAndSettle();
-    expect(repo.flat('malasana')!.isArchived, isFalse);
-  });
-
-  testWidgets('the admin deletes a flat after confirming', (tester) async {
-    final repo = await _pump(tester);
-    await _openTab(tester, 'Pisos');
-
-    await tester.tap(find.byTooltip('Acciones'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Eliminar'));
-    await tester.pumpAndSettle();
-    expect(find.text('¿Eliminar «Piso Malasaña»?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
-    await tester.pumpAndSettle();
-
-    expect(repo.flat('malasana'), isNull);
-    expect(find.text('Piso Malasaña'), findsNothing);
-  });
-
-  testWidgets('a refused action explains why', (tester) async {
-    final repo = await _pump(tester);
-    repo.actionError = const PostgrestException(message: 'cannot_block_admin');
-    await _openTab(tester, 'Usuarios');
-
-    await tester.tap(find.widgetWithText(TextButton, 'Bloquear'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Bloquear'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('No se puede bloquear a otra cuenta de administración.'),
-      findsOneWidget,
-    );
+    expect(find.text('Bloqueó a Ana'), findsOneWidget);
+    expect(find.text('Eliminó «Piso Malasaña»'), findsOneWidget);
   });
 }

@@ -1,18 +1,21 @@
 import 'admin.dart';
 
 /// What the app administrator can see and do. The server checks the role on
-/// every call; the app only hides the section from everyone else.
+/// every call; the app only routes everyone else away from the dashboard.
 abstract interface class AdminRepository {
   /// Whether the signed-in user is the app administrator.
   Future<bool> isAdmin();
 
-  Future<AdminOverview> overview();
+  Future<AdminStats> stats();
 
   /// Every account that was not deleted, newest first.
   Future<List<AdminUser>> users();
 
   /// Every flat, newest first.
   Future<List<AdminFlat>> flats();
+
+  /// Moderation actions, newest first.
+  Future<List<AuditEntry>> auditLog();
 
   /// A blocked user can no longer sign in or open their flats.
   Future<void> setUserBlocked(String userId, {required bool blocked});

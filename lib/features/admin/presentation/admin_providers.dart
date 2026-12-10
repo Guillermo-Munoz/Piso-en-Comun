@@ -10,14 +10,15 @@ final adminRepositoryProvider = Provider<AdminRepository>(
   (ref) => SupabaseAdminRepository(Supabase.instance.client),
 );
 
-/// Whether the signed-in user is the app administrator.
-final isAppAdminProvider = FutureProvider.autoDispose<bool>((ref) {
-  ref.watch(currentUserProvider);
+/// Whether the signed-in user is the app administrator; false without a
+/// session, without asking the server.
+final isAppAdminProvider = FutureProvider.autoDispose<bool>((ref) async {
+  if (ref.watch(currentUserProvider) == null) return false;
   return ref.watch(adminRepositoryProvider).isAdmin();
 });
 
-final adminOverviewProvider = FutureProvider.autoDispose<AdminOverview>(
-  (ref) => ref.watch(adminRepositoryProvider).overview(),
+final adminStatsProvider = FutureProvider.autoDispose<AdminStats>(
+  (ref) => ref.watch(adminRepositoryProvider).stats(),
 );
 
 final adminUsersProvider = FutureProvider.autoDispose<List<AdminUser>>(
@@ -26,4 +27,8 @@ final adminUsersProvider = FutureProvider.autoDispose<List<AdminUser>>(
 
 final adminFlatsProvider = FutureProvider.autoDispose<List<AdminFlat>>(
   (ref) => ref.watch(adminRepositoryProvider).flats(),
+);
+
+final adminAuditLogProvider = FutureProvider.autoDispose<List<AuditEntry>>(
+  (ref) => ref.watch(adminRepositoryProvider).auditLog(),
 );

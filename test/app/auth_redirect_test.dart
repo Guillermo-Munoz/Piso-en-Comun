@@ -44,4 +44,39 @@ void main() {
       expect(authRedirect(signedOut, Uri.parse(path)), isNull, reason: path);
     }
   });
+
+  test('the admin route is reachable without a session', () {
+    expect(authRedirect(signedOut, Uri.parse(adminPath)), isNull);
+  });
+
+  test('the admin account only reaches the dashboard', () {
+    for (final path in [
+      '/flats',
+      '/flats/new',
+      '/join',
+      '/profile',
+      '/login',
+    ]) {
+      expect(
+        authRedirect(signedIn, Uri.parse(path), isAdmin: true),
+        adminPath,
+        reason: path,
+      );
+    }
+    expect(authRedirect(signedIn, Uri.parse(adminPath), isAdmin: true), isNull);
+  });
+
+  test(
+    'an ordinary account keeps its screens and may open the admin route',
+    () {
+      expect(
+        authRedirect(signedIn, Uri.parse('/flats'), isAdmin: false),
+        isNull,
+      );
+      expect(
+        authRedirect(signedIn, Uri.parse(adminPath), isAdmin: false),
+        isNull,
+      );
+    },
+  );
 }

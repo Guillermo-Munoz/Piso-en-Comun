@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/admin/presentation/admin_providers.dart';
+import '../features/admin/presentation/admin_screen.dart';
 import '../features/agenda/domain/activity.dart';
 import '../features/agenda/presentation/activity_form_screen.dart';
 import '../features/agenda/presentation/agenda_screen.dart';
@@ -30,15 +32,27 @@ import '../features/issues/presentation/issue_detail_screen.dart';
 import '../features/issues/presentation/issue_form_screen.dart';
 import '../features/issues/presentation/issues_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
-import '../features/admin/presentation/admin_screen.dart';
 
-const _publicPaths = {'/welcome', '/login', '/register', '/forgot-password'};
+/// The app administrator's sign-in and dashboard. Not linked from the app;
+/// the server, not this path, decides who is an admin.
+const adminPath = '/w-l-ha-ce';
+
+const _publicPaths = {
+  '/welcome',
+  '/login',
+  '/register',
+  '/forgot-password',
+  adminPath,
+};
 
 /// Where to send the user for [status] when they try to open [location], or
-/// null to let them through.
-String? authRedirect(AuthStatus status, Uri location) {
+/// null to let them through. [isAdmin] is null while the role is unknown.
+String? authRedirect(AuthStatus status, Uri location, {bool? isAdmin}) {
   final path = location.path;
   switch (status) {
+    // The admin account only uses the dashboard.
+    case SignedIn() when isAdmin == true:
+      return path == adminPath ? null : adminPath;
     case SignedIn():
       // /forgot-password is left alone: verifying the recovery code signs
       // the user in before the new password is saved.
@@ -71,11 +85,18 @@ ActivityFormScreen newActivityScreen(
 final routerProvider = Provider<GoRouter>((ref) {
   final status = ValueNotifier<AuthStatus>(ref.read(authStatusProvider));
   ref.listen(authStatusProvider, (_, next) => status.value = next);
+  final isAdmin = ValueNotifier<bool?>(null);
+  ref.listen(
+    isAppAdminProvider,
+    (_, next) => isAdmin.value = next.value,
+    fireImmediately: true,
+  );
 
   final router = GoRouter(
     initialLocation: '/flats',
-    refreshListenable: status,
-    redirect: (context, state) => authRedirect(status.value, state.uri),
+    refreshListenable: Listenable.merge([status, isAdmin]),
+    redirect: (context, state) =>
+        authRedirect(status.value, state.uri, isAdmin: isAdmin.value),
     routes: [
       GoRoute(
         path: '/welcome',
@@ -309,7 +330,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _page(state, const ProfileScreen()),
       ),
       GoRoute(
-        path: '/admin',
+        path: adminPath,
         pageBuilder: (context, state) => _page(state, const AdminScreen()),
       ),
     ],
@@ -318,6 +339,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(() {
     router.dispose();
     status.dispose();
+    isAdmin.dispose();
   });
   return router;
 });

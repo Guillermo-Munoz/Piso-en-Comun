@@ -13,15 +13,31 @@ class SupabaseAdminRepository implements AdminRepository {
       await _client.rpc<bool>('is_app_admin') == true;
 
   @override
-  Future<AdminOverview> overview() async {
-    final rows = await _client.rpc<List<dynamic>>('admin_overview');
-    final row = rows.first as Map<String, dynamic>;
-    return AdminOverview(
-      users: row['users'] as int,
-      blockedUsers: row['blocked_users'] as int,
-      flats: row['flats'] as int,
-      archivedFlats: row['archived_flats'] as int,
-      expenses: row['expenses'] as int,
+  Future<AdminStats> stats() async {
+    final row = await _client.rpc<Map<String, dynamic>>('admin_stats');
+    int n(String key) => (row[key] as num).toInt();
+    List<MonthValue> months(String key, String field) => [
+      for (final m in (row[key] as List).cast<Map<String, dynamic>>())
+        MonthValue(
+          DateTime.parse(m['month'] as String),
+          (m[field] as num).toInt(),
+        ),
+    ];
+    return AdminStats(
+      usersTotal: n('users_total'),
+      usersNew30d: n('users_new_30d'),
+      usersNewPrev30d: n('users_new_prev_30d'),
+      usersBlocked: n('users_blocked'),
+      flatsTotal: n('flats_total'),
+      flatsActive: n('flats_active'),
+      flatsUpcoming: n('flats_upcoming'),
+      flatsArchived: n('flats_archived'),
+      issuesOpen: n('issues_open'),
+      expensesTotal: n('expenses_total'),
+      expensesMonthCents: n('expenses_month_cents'),
+      expensesPrevMonthCents: n('expenses_prev_month_cents'),
+      signupsByMonth: months('signups_by_month', 'count'),
+      expensesByMonth: months('expenses_by_month', 'cents'),
     );
   }
 
@@ -34,7 +50,8 @@ class SupabaseAdminRepository implements AdminRepository {
           id: row['id'] as String,
           displayName: row['display_name'] as String,
           email: row['email'] as String? ?? '',
-          createdAt: DateTime.parse(row['created_at'] as String).toLocal(),
+          createdAt: _time(row['created_at'])!,
+          lastSignInAt: _time(row['last_sign_in_at']),
           isBlocked: row['blocked_at'] != null,
           isAdmin: row['is_admin'] as bool,
           flatCount: row['flat_count'] as int,
@@ -52,8 +69,26 @@ class SupabaseAdminRepository implements AdminRepository {
           title: row['title'] as String,
           ownerName: row['owner_name'] as String?,
           memberCount: row['member_count'] as int,
+          expenseCount: row['expense_count'] as int,
+          expenseCents: (row['expense_cents'] as num).toInt(),
+          startDate: DateTime.parse(row['start_date'] as String),
+          endDate: DateTime.parse(row['end_date'] as String),
           isArchived: row['archived_at'] != null,
-          createdAt: DateTime.parse(row['created_at'] as String).toLocal(),
+          createdAt: _time(row['created_at'])!,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<AuditEntry>> auditLog() async {
+    final rows = await _client.rpc<List<dynamic>>('admin_audit_log');
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        AuditEntry(
+          at: _time(row['created_at'])!,
+          actorName: row['actor_name'] as String?,
+          action: row['action'] as String,
+          targetLabel: row['target_label'] as String,
         ),
     ];
   }
@@ -75,4 +110,7 @@ class SupabaseAdminRepository implements AdminRepository {
   @override
   Future<void> deleteFlat(String flatId) =>
       _client.rpc<void>('admin_delete_flat', params: {'p_flat_id': flatId});
+
+  static DateTime? _time(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toLocal();
 }
