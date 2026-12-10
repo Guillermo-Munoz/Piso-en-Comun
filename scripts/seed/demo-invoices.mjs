@@ -6,6 +6,9 @@
 //   $env:STRIPE_SECRET_KEY = "sk_test_..."
 //   node scripts/seed/demo-invoices.mjs            # creates them
 //   node scripts/seed/demo-invoices.mjs --dry-run  # only lists the plan
+//   node scripts/seed/demo-invoices.mjs --end-trials
+//     # also ends a running free trial now, so Stripe charges the 1 € and
+//     # issues a paid invoice for that account too
 // Optional: $env:STRIPE_PRICE_ID = "price_..." (else the only active 1 €
 // monthly EUR price is used). Live keys are refused.
 import { readFileSync } from 'node:fs';
@@ -21,6 +24,7 @@ const PASSWORD = 'Piso2026';
 const LIVE_STATUSES = new Set(['trialing', 'active', 'past_due', 'unpaid', 'incomplete', 'paused']);
 
 const dryRun = process.argv.includes('--dry-run');
+const endTrials = process.argv.includes('--end-trials');
 const env = JSON.parse(readFileSync(new URL('../../env/profesor.json', import.meta.url)));
 
 async function userIdOf(email) {
@@ -83,6 +87,12 @@ const price = await priceId();
 for (const { email, id } of users) {
   const customer = await customerFor(id, email);
   const { data: subs } = await stripe('GET', `subscriptions?customer=${customer}&status=all&limit=100`);
+  const trialing = subs.find((s) => s.status === 'trialing');
+  if (trialing && endTrials) {
+    const ended = await stripe('POST', `subscriptions/${trialing.id}`, { trial_end: 'now' });
+    console.log(`${email}: trial ended, subscription ${ended.id} ${ended.status}`);
+    continue;
+  }
   if (subs.some((s) => LIVE_STATUSES.has(s.status))) {
     console.log(`${email}: already subscribed, skipped`);
     continue;
