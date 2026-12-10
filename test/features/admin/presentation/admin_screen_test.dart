@@ -192,6 +192,54 @@ void main() {
       expect(repo.user('ana').isBlocked, isFalse);
     });
 
+    testWidgets('deleting an account asks first and logs it', (tester) async {
+      final (repo, _) = await _pump(tester);
+      await _go(tester, 'Usuarios');
+
+      final ana = find.ancestor(
+        of: find.text('Ana'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(of: ana, matching: find.byTooltip('Eliminar cuenta')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('¿Eliminar la cuenta de Ana?'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
+      await tester.pumpAndSettle();
+      expect(repo.hasUser('ana'), isTrue);
+
+      await tester.tap(
+        find.descendant(of: ana, matching: find.byTooltip('Eliminar cuenta')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Eliminar cuenta'));
+      await tester.pumpAndSettle();
+
+      expect(repo.hasUser('ana'), isFalse);
+      expect(find.text('Ana'), findsNothing);
+
+      await _go(tester, 'Actividad');
+      expect(find.text('Eliminó la cuenta de Ana'), findsOneWidget);
+    });
+
+    testWidgets('an admin account cannot be deleted from the list', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _go(tester, 'Usuarios');
+
+      final tile = find.ancestor(
+        of: find.text('Dueño de la app'),
+        matching: find.byType(ListTile),
+      );
+      expect(
+        find.descendant(of: tile, matching: find.byTooltip('Eliminar cuenta')),
+        findsNothing,
+      );
+    });
+
     testWidgets('an admin account offers no block action', (tester) async {
       await _pump(tester);
       await _go(tester, 'Usuarios');

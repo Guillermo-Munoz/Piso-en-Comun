@@ -10,6 +10,7 @@ import 'admin_providers.dart';
 String describeAudit(AuditEntry entry) => switch (entry.action) {
   'block_user' => 'Bloqueó a ${entry.targetLabel}',
   'unblock_user' => 'Desbloqueó a ${entry.targetLabel}',
+  'delete_user' => 'Eliminó la cuenta de ${entry.targetLabel}',
   'archive_flat' => 'Archivó «${entry.targetLabel}»',
   'reopen_flat' => 'Reabrió «${entry.targetLabel}»',
   'delete_flat' => 'Eliminó «${entry.targetLabel}»',
@@ -19,6 +20,7 @@ String describeAudit(AuditEntry entry) => switch (entry.action) {
 IconData auditIcon(String action) => switch (action) {
   'block_user' => Icons.block,
   'unblock_user' => Icons.lock_open,
+  'delete_user' => Icons.person_remove_outlined,
   'archive_flat' => Icons.inventory_2_outlined,
   'reopen_flat' => Icons.unarchive_outlined,
   'delete_flat' => Icons.delete_outline,

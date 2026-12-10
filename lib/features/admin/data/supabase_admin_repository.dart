@@ -101,6 +101,10 @@ class SupabaseAdminRepository implements AdminRepository {
       );
 
   @override
+  Future<void> deleteUser(String userId) =>
+      _client.rpc<void>('admin_delete_user', params: {'p_user_id': userId});
+
+  @override
   Future<void> setFlatArchived(String flatId, {required bool archived}) =>
       _client.rpc<void>(
         'admin_set_flat_archived',

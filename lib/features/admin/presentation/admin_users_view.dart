@@ -109,6 +109,55 @@ Future<void> _toggleBlock(
   );
 }
 
+Future<void> _delete(
+  BuildContext context,
+  WidgetRef ref,
+  AdminUser user,
+) async {
+  final confirmed = await confirmAction(
+    context,
+    title: '¿Eliminar la cuenta de ${user.displayName}?',
+    message:
+        'No podrá volver a entrar. Los pisos que comparte se quedan con sus '
+        'compañeros y conservan sus gastos; los pisos donde está solo se '
+        'borran. No se puede deshacer.',
+    action: 'Eliminar cuenta',
+  );
+  if (!confirmed || !context.mounted) return;
+  await moderate(
+    context,
+    ref,
+    () => ref.read(adminRepositoryProvider).deleteUser(user.id),
+  );
+}
+
+/// Block or unblock, then delete. Admin accounts get neither.
+class _UserActions extends ConsumerWidget {
+  const _UserActions(this.user);
+
+  final AdminUser user;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (user.isAdmin) return const SizedBox.shrink();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextButton(
+          onPressed: () => _toggleBlock(context, ref, user),
+          child: Text(user.isBlocked ? 'Desbloquear' : 'Bloquear'),
+        ),
+        IconButton(
+          tooltip: 'Eliminar cuenta',
+          color: Theme.of(context).colorScheme.error,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => _delete(context, ref, user),
+        ),
+      ],
+    );
+  }
+}
+
 Widget _status(AdminUser user) => user.isAdmin
     ? const StatusLabel('Admin', tone: StatusTone.info)
     : user.isBlocked
@@ -136,12 +185,7 @@ class _UserTile extends ConsumerWidget {
           _status(user),
         ],
       ),
-      trailing: user.isAdmin
-          ? null
-          : TextButton(
-              onPressed: () => _toggleBlock(context, ref, user),
-              child: Text(user.isBlocked ? 'Desbloquear' : 'Bloquear'),
-            ),
+      trailing: user.isAdmin ? null : _UserActions(user),
     );
   }
 }
@@ -181,16 +225,7 @@ class _UsersTable extends ConsumerWidget {
                   ),
                 ),
                 DataCell(_status(user)),
-                DataCell(
-                  user.isAdmin
-                      ? const SizedBox.shrink()
-                      : TextButton(
-                          onPressed: () => _toggleBlock(context, ref, user),
-                          child: Text(
-                            user.isBlocked ? 'Desbloquear' : 'Bloquear',
-                          ),
-                        ),
-                ),
+                DataCell(_UserActions(user)),
               ],
             ),
         ],

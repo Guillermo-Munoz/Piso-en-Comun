@@ -59,6 +59,16 @@ class FakeAdminRepository implements AdminRepository {
     _audit(blocked ? 'block_user' : 'unblock_user', _users[i].displayName);
   }
 
+  bool hasUser(String id) => _users.any((u) => u.id == id);
+
+  @override
+  Future<void> deleteUser(String userId) async {
+    if (actionError case final error?) throw error;
+    final user = this.user(userId);
+    _users.remove(user);
+    _audit('delete_user', user.displayName);
+  }
+
   @override
   Future<void> setFlatArchived(String flatId, {required bool archived}) async {
     if (actionError case final error?) throw error;

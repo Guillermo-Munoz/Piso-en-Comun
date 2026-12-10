@@ -20,6 +20,10 @@ abstract interface class AdminRepository {
   /// A blocked user can no longer sign in or open their flats.
   Future<void> setUserBlocked(String userId, {required bool blocked});
 
+  /// Deletes the account as if its owner had: shared flats keep their data,
+  /// flats with no other member go with it.
+  Future<void> deleteUser(String userId);
+
   Future<void> setFlatArchived(String flatId, {required bool archived});
 
   /// Removes the flat and everything in it.
