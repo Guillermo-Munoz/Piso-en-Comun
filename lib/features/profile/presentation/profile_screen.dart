@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
@@ -161,6 +162,13 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           ),
           const Divider(),
           const SubscriptionTile(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('Mis facturas'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/invoices'),
+          ),
           OutlinedButton.icon(
             onPressed: _signingOut ? null : _signOut,
             icon: const Icon(Icons.logout),

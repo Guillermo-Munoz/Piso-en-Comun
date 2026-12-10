@@ -23,6 +23,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/flats/presentation/flat_detail_screen.dart';
+import '../features/invoices/presentation/invoices_screen.dart';
 import '../features/flats/presentation/flat_form_screen.dart';
 import '../features/flats/presentation/members_screen.dart';
 import '../features/flats/presentation/my_flats_screen.dart';
@@ -329,6 +330,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         pageBuilder: (context, state) => _page(state, const ProfileScreen()),
+      ),
+      GoRoute(
+        path: '/invoices',
+        pageBuilder: (context, state) => _page(state, const InvoicesScreen()),
       ),
       GoRoute(
         path: adminPath,

@@ -148,6 +148,12 @@ void main() {
     });
   });
 
+  testWidgets('the profile leads to the user\'s invoices', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('Mis facturas', skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('saving the name keeps the form on screen', (tester) async {
     await _pump(tester);
 
