@@ -145,6 +145,25 @@ void main() {
     );
   });
 
+  testWidgets('on a narrow phone each name stays on one line', (tester) async {
+    await _pump(tester, archived: true);
+    // A 360 dp phone with large text, like the demo device.
+    tester.view.physicalSize = const Size(360, 2400);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+
+    final lineHeight = tester.getSize(find.text('Saldos finales')).height;
+    for (final name in ['Ana', 'Marcos']) {
+      expect(
+        tester.getSize(find.text(name)).height,
+        lessThan(lineHeight * 1.5),
+        reason: '$name wrapped onto several lines',
+      );
+    }
+    expect(find.text('Debe aportar −42,00$_eur'), findsOneWidget);
+  });
+
   group('share as PDF', () {
     testWidgets('the closing is shared as a PDF named after the flat', (
       tester,

@@ -128,16 +128,27 @@ class _Closing extends ConsumerWidget {
                     avatarPath: avatars[member.memberId],
                     size: 36,
                   ),
-                  title: Text(name(member.memberId)),
-                  subtitle: Text(
-                    'Ha pagado ${formatCents(member.paidCents)} · '
-                    'Le corresponde ${formatCents(member.assignedCents)}',
+                  title: Text(
+                    name(member.memberId),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: Text(
-                    balanceLabel(member),
-                    style: textTheme.labelLarge?.copyWith(
-                      color: balanceColor(member.status, context),
-                    ),
+                  // The balance goes under the name, not beside it, so a
+                  // long amount never squeezes the name on a narrow phone.
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        balanceLabel(member),
+                        style: textTheme.labelLarge?.copyWith(
+                          color: balanceColor(member.status, context),
+                        ),
+                      ),
+                      Text(
+                        'Ha pagado ${formatCents(member.paidCents)} · '
+                        'Le corresponde ${formatCents(member.assignedCents)}',
+                      ),
+                    ],
                   ),
                 ),
               ),

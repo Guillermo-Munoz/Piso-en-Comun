@@ -131,6 +131,42 @@ void main() {
     expect(find.text('Debe aportar −30,00 €'), findsOneWidget);
   });
 
+  testWidgets('on a narrow phone each name stays on one line', (tester) async {
+    // A 360 dp phone with large text, like the demo device.
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      FakeExpensesRepository([
+        _equal('e1', 'Fianza', 120000, ['paula', 'ana', 'marcos']),
+      ]),
+      location: '/expenses',
+    );
+
+    await tester.tap(find.text('Resumen'));
+    await tester.pumpAndSettle();
+
+    // The list is lazy: check the cards this short screen has built.
+    expect(find.textContaining('Debe '), findsWidgets);
+    final lineHeight = tester.getSize(find.text('Total gastado')).height;
+    final shown = [
+      for (final name in ['Paula', 'Ana', 'Marcos'])
+        if (find.text(name).evaluate().isNotEmpty) name,
+    ];
+    expect(shown, isNotEmpty);
+    for (final name in shown) {
+      expect(
+        tester.getSize(find.text(name).first).height,
+        lessThan(lineHeight * 1.5),
+        reason: '$name wrapped onto several lines',
+      );
+    }
+  });
+
   testWidgets('a member with nothing pending shows "Al día"', (tester) async {
     await _pump(tester, FakeExpensesRepository(), location: '/expenses');
 

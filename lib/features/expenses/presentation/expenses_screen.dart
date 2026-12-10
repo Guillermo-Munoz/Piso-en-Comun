@@ -316,22 +316,44 @@ class _BalanceSummary extends ConsumerWidget {
                               size: 36,
                             ),
                             const SizedBox(width: 12),
+                            // Name above its status, so a long amount never
+                            // squeezes the name on a narrow phone.
                             Expanded(
-                              child: Text(
-                                names[member.memberId] ?? '…',
-                                style: textTheme.titleMedium,
-                              ),
-                            ),
-                            Icon(
-                              balanceIcon(member.status),
-                              size: 18,
-                              color: balanceColor(member.status, context),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              balanceLabel(member),
-                              style: textTheme.labelLarge?.copyWith(
-                                color: balanceColor(member.status, context),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    names[member.memberId] ?? '…',
+                                    style: textTheme.titleMedium,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        balanceIcon(member.status),
+                                        size: 18,
+                                        color: balanceColor(
+                                          member.status,
+                                          context,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          balanceLabel(member),
+                                          style: textTheme.labelLarge?.copyWith(
+                                            color: balanceColor(
+                                              member.status,
+                                              context,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
                           ],
