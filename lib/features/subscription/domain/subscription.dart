@@ -1,9 +1,8 @@
 /// Premium subscription: a 30-day trial, then 1 € per month, unlocking only
 /// the extras. Whether the user has access is decided by Supabase
-/// (`public.my_subscription()`); this file only turns that state into words.
+/// (`public.my_subscription()`); this file only models that state. The words
+/// for it live in `presentation/subscription_texts.dart`.
 library;
-
-import '../../../core/formatting/dates.dart';
 
 /// Stripe's subscription statuses.
 enum SubscriptionStatus {
@@ -53,64 +52,41 @@ class AlreadySubscribed implements Exception {
 
 enum PaywallAction { startTrial, subscribe, manage }
 
-/// What the extras show instead of their content when there is no access.
-class Paywall {
-  const Paywall({
-    required this.title,
-    required this.body,
-    required this.action,
-    required this.actionLabel,
-  });
+/// Why the extras are locked, which decides what the paywall offers. The
+/// words for each reason live in the presentation layer.
+enum PaywallReason {
+  /// The user never subscribed: the 30-day trial is on offer.
+  neverSubscribed(PaywallAction.startTrial),
 
-  final String title;
-  final String body;
+  /// The subscription is paused in Stripe.
+  paused(PaywallAction.manage),
+
+  /// Stripe could not charge the card.
+  paymentFailed(PaywallAction.manage),
+
+  /// The subscription ended without ever getting past its trial.
+  trialEnded(PaywallAction.subscribe),
+
+  /// A paid subscription ended.
+  subscriptionEnded(PaywallAction.subscribe);
+
+  const PaywallReason(this.action);
+
   final PaywallAction action;
-  final String actionLabel;
 }
 
-const _subscribeBody =
-    'Suscríbete por 1 € al mes para seguir usando los extras. '
-    'Puedes cancelar cuando quieras.';
-
-/// The paywall for [subscription]; null means the user never subscribed.
-Paywall paywallFor(Subscription? subscription) {
-  if (subscription == null) {
-    return const Paywall(
-      title: 'Prueba los extras gratis',
-      body:
-          'Los extras, como el cierre del periodo, son gratis durante 30 días. '
-          'Después cuestan 1 € al mes y puedes cancelar cuando quieras.',
-      action: PaywallAction.startTrial,
-      actionLabel: 'Empezar la prueba gratis',
-    );
-  }
-  switch (subscription.status) {
-    case SubscriptionStatus.paused:
-      return const Paywall(
-        title: 'La suscripción está en pausa',
-        body: 'Reanúdala en Stripe para volver a usar los extras.',
-        action: PaywallAction.manage,
-        actionLabel: 'Gestionar la suscripción',
-      );
-    case SubscriptionStatus.pastDue ||
-        SubscriptionStatus.unpaid ||
-        SubscriptionStatus.incomplete:
-      return const Paywall(
-        title: 'No se ha podido cobrar la suscripción',
-        body: 'Actualiza la tarjeta para volver a usar los extras.',
-        action: PaywallAction.manage,
-        actionLabel: 'Actualizar la tarjeta',
-      );
-    default:
-      return Paywall(
-        title: _endedDuringTrial(subscription)
-            ? 'Tu prueba ha terminado'
-            : 'Tu suscripción ha terminado',
-        body: _subscribeBody,
-        action: PaywallAction.subscribe,
-        actionLabel: 'Suscribirme por 1 € al mes',
-      );
-  }
+/// Why [subscription] gives no access; null means the user never
+/// subscribed.
+PaywallReason paywallReasonFor(Subscription? subscription) {
+  if (subscription == null) return PaywallReason.neverSubscribed;
+  return switch (subscription.status) {
+    SubscriptionStatus.paused => PaywallReason.paused,
+    SubscriptionStatus.pastDue ||
+    SubscriptionStatus.unpaid ||
+    SubscriptionStatus.incomplete => PaywallReason.paymentFailed,
+    _ when _endedDuringTrial(subscription) => PaywallReason.trialEnded,
+    _ => PaywallReason.subscriptionEnded,
+  };
 }
 
 /// A subscription that never got past its trial: its last period ended
@@ -120,18 +96,4 @@ bool _endedDuringTrial(Subscription subscription) {
   if (trialEnd == null) return false;
   final periodEnd = subscription.currentPeriodEnd;
   return periodEnd == null || !periodEnd.isAfter(trialEnd);
-}
-
-/// One line for the profile screen.
-String subscriptionSummary(Subscription? subscription) {
-  if (subscription == null) return 'Sin suscripción';
-  if (!subscription.hasAccess) return 'Inactiva';
-  return switch (subscription.status) {
-    SubscriptionStatus.trialing when subscription.trialEnd != null =>
-      'Prueba gratis hasta el ${formatDate(subscription.trialEnd!)}',
-    SubscriptionStatus.active when subscription.currentPeriodEnd != null =>
-      'Activa · 1 € al mes, se renueva el '
-          '${formatDate(subscription.currentPeriodEnd!)}',
-    _ => 'Activa',
-  };
 }

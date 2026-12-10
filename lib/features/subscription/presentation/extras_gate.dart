@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../../documents/presentation/documents_providers.dart';
 import '../domain/subscription.dart';
 import 'subscription_providers.dart';
+import 'subscription_texts.dart';
 
 /// Shows [child] only while the user's trial or subscription is active;
 /// otherwise a paywall that opens Stripe. The base features of the brief
@@ -45,7 +47,7 @@ class _ExtrasGateState extends ConsumerState<ExtrasGate> {
       onRetry: () => ref.invalidate(mySubscriptionProvider),
       builder: (subscription) => subscription?.hasAccess ?? false
           ? widget.child
-          : _PaywallView(paywall: paywallFor(subscription)),
+          : _PaywallView(paywall: paywallFor(subscription, context.l10n)),
     );
   }
 }
@@ -76,7 +78,7 @@ class _PaywallViewState extends ConsumerState<_PaywallView> {
       ref.invalidate(mySubscriptionProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ya tienes una suscripción.')),
+          SnackBar(content: Text(context.l10n.subscriptionAlreadySubscribed)),
         );
       }
     } catch (error) {
@@ -117,7 +119,7 @@ class _PaywallViewState extends ConsumerState<_PaywallView> {
               ),
               const SizedBox(height: 12),
               Text(
-                'El pago se hace en Stripe, en modo de prueba.',
+                context.l10n.subscriptionStripeNote,
                 style: textTheme.bodySmall,
                 textAlign: TextAlign.center,
               ),

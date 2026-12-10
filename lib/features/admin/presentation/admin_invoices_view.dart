@@ -4,15 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../l10n/l10n.dart';
 import '../../documents/presentation/documents_providers.dart';
 import '../../invoices/domain/invoice.dart';
+import '../../invoices/presentation/invoice_labels.dart';
 import '../domain/admin.dart';
 import 'admin_common.dart';
 import 'admin_providers.dart';
 
-String _state(AdminInvoice invoice) => invoice.emailedAt == null
-    ? invoice.status.label
-    : '${invoice.status.label} · enviada por correo';
+String _state(AdminInvoice invoice, AppLocalizations l10n) {
+  final status = invoiceStatusLabel(invoice.status, l10n);
+  return invoice.emailedAt == null ? status : l10n.adminInvoiceEmailed(status);
+}
 
 /// Every subscription invoice. There is no delete: Spanish rules keep
 /// issued invoices, and the database refuses it anyway.
@@ -40,6 +43,7 @@ class _AdminInvoicesViewState extends ConsumerState<AdminInvoicesView> {
       value: ref.watch(adminInvoicesProvider),
       onRetry: () => ref.invalidate(adminInvoicesProvider),
       builder: (invoices) {
+        final l10n = context.l10n;
         final shown = invoices.where(_matches).toList();
         final collected = invoices
             .where((i) => i.status == InvoiceStatus.paid)
@@ -50,19 +54,21 @@ class _AdminInvoicesViewState extends ConsumerState<AdminInvoicesView> {
             padding: adminPadding(context),
             children: [
               ListToolbar(
-                hint: 'Buscar por número, nombre o correo',
+                hint: l10n.adminInvoicesSearch,
                 onSearch: (q) => setState(() => _query = q),
                 filters: const [],
               ),
               const SizedBox(height: 8),
               Text(
-                '${invoices.length} facturas · cobrado ${formatCents(collected)}. '
-                'Las facturas emitidas no se pueden borrar.',
+                l10n.adminInvoicesSummary(
+                  invoices.length,
+                  formatCents(collected),
+                ),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
               if (shown.isEmpty)
-                const EmptyListMessage('No hay facturas.')
+                EmptyListMessage(l10n.adminNoInvoices)
               else
                 for (final invoice in shown) _InvoiceTile(invoice),
             ],
@@ -89,6 +95,7 @@ class _InvoiceTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final paid = invoice.status == InvoiceStatus.paid;
     final pdf = invoice.pdfUrl;
     final hosted = invoice.hostedUrl;
@@ -107,7 +114,7 @@ class _InvoiceTile extends ConsumerWidget {
             '${invoice.userEmail == null ? '' : ' · ${invoice.userEmail}'}',
           ),
           StatusLabel(
-            _state(invoice),
+            _state(invoice, l10n),
             tone: paid ? StatusTone.good : StatusTone.danger,
           ),
         ],
@@ -116,7 +123,7 @@ class _InvoiceTile extends ConsumerWidget {
       trailing: pdf == null
           ? null
           : IconButton(
-              tooltip: 'Descargar PDF',
+              tooltip: l10n.invoicesDownloadPdf,
               icon: const Icon(Icons.download_outlined),
               onPressed: () => _open(context, ref, pdf),
             ),

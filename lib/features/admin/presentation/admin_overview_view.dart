@@ -6,20 +6,24 @@ import 'package:intl/intl.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/admin.dart';
 import 'admin_activity_view.dart';
 import 'admin_common.dart';
 import 'admin_providers.dart';
 
-final _monthFormat = DateFormat('MMM', 'es_ES');
-final _longMonthFormat = DateFormat('MMMM y', 'es_ES');
+// Built on every use, so a language change applies at once.
+DateFormat get _monthFormat => DateFormat('MMM', formatLocale);
+DateFormat get _longMonthFormat => DateFormat('MMMM y', formatLocale);
 
-/// Change against the previous period, as «+50 %» or «−10 %»; null when the
-/// previous period was empty and a percentage would mean nothing.
-String? trendText(int current, int previous) {
+/// Change against the previous period, as «+50 %» or «−10 %» («+50%» in
+/// English); null when the previous period was empty and a percentage would
+/// mean nothing.
+String? trendText(int current, int previous, [AppLocalizations? l10n]) {
   if (previous == 0) return null;
+  final t = l10n ?? currentL10n;
   final pct = ((current - previous) / previous * 100).round();
-  return pct >= 0 ? '+$pct %' : '−${-pct} %';
+  return pct >= 0 ? t.adminTrendUp(pct) : t.adminTrendDown(-pct);
 }
 
 /// Totals with their trend, two monthly charts and the latest moderation.
@@ -34,19 +38,20 @@ class AdminOverviewView extends ConsumerWidget {
       value: ref.watch(adminStatsProvider),
       onRetry: () => ref.invalidate(adminStatsProvider),
       builder: (stats) {
+        final l10n = context.l10n;
         final width = MediaQuery.sizeOf(context).width;
         final twoCharts = width >= 1100;
         final signups = _ChartCard(
-          title: 'Altas por mes',
+          title: l10n.adminChartSignups,
           months: stats.signupsByMonth,
-          valueText: (v) => v == 1 ? '1 alta' : '$v altas',
+          valueText: l10n.adminSignupCount,
           axisText: (v) => '${v.round()}',
         );
         final expenses = _ChartCard(
-          title: 'Gastos por mes',
+          title: l10n.adminChartExpenses,
           months: stats.expensesByMonth,
           valueText: formatCents,
-          axisText: (v) => '${(v / 100).round()} €',
+          axisText: (v) => l10n.adminChartEuroAxis((v / 100).round()),
         );
         return RefreshIndicator(
           onRefresh: () => ref.refresh(adminStatsProvider.future),
@@ -57,7 +62,7 @@ class AdminOverviewView extends ConsumerWidget {
               // tile is left alone on a row.
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final kpis = _kpis(stats);
+                  final kpis = _kpis(stats, l10n);
                   final columns = ((constraints.maxWidth + 12) ~/ 192).clamp(
                     1,
                     kpis.length,
@@ -98,47 +103,48 @@ class AdminOverviewView extends ConsumerWidget {
     );
   }
 
-  List<Widget> _kpis(AdminStats s) {
-    String plural(int n, String one, String many) => n == 1 ? one : many;
-    final usersTrend = trendText(s.usersNew30d, s.usersNewPrev30d);
+  List<Widget> _kpis(AdminStats s, AppLocalizations l10n) {
+    final usersTrend = trendText(s.usersNew30d, s.usersNewPrev30d, l10n);
     final expensesTrend = trendText(
       s.expensesMonthCents,
       s.expensesPrevMonthCents,
+      l10n,
     );
     return [
       _Kpi(
-        label: 'Usuarios',
+        label: l10n.adminSectionUsers,
         value: '${s.usersTotal}',
         detail:
-            '${s.usersNew30d} ${plural(s.usersNew30d, 'nuevo', 'nuevos')} en '
-            '30 días${usersTrend == null ? '' : ' · $usersTrend'}',
+            '${l10n.adminKpiNewUsers(s.usersNew30d)}'
+            '${usersTrend == null ? '' : ' · $usersTrend'}',
       ),
       _Kpi(
-        label: 'Pisos',
+        label: l10n.adminSectionFlats,
         value: '${s.flatsTotal}',
-        detail:
-            '${s.flatsActive} ${plural(s.flatsActive, 'activo', 'activos')} · '
-            '${s.flatsUpcoming} ${plural(s.flatsUpcoming, 'próximo', 'próximos')} · '
-            '${s.flatsArchived} ${plural(s.flatsArchived, 'archivado', 'archivados')}',
+        detail: [
+          l10n.adminKpiFlatsActive(s.flatsActive),
+          l10n.adminKpiFlatsUpcoming(s.flatsUpcoming),
+          l10n.adminKpiFlatsArchived(s.flatsArchived),
+        ].join(' · '),
       ),
       _Kpi(
-        label: 'Gastos este mes',
+        label: l10n.adminKpiExpensesMonth,
         value: formatCents(s.expensesMonthCents),
         detail: expensesTrend == null
-            ? 'Sin gastos el mes anterior'
-            : '$expensesTrend frente al mes anterior',
+            ? l10n.adminKpiNoExpensesLastMonth
+            : l10n.adminKpiVsLastMonth(expensesTrend),
       ),
       _Kpi(
-        label: 'Averías abiertas',
+        label: l10n.adminKpiOpenIssues,
         value: '${s.issuesOpen}',
-        detail: '${s.expensesTotal} gastos registrados en total',
+        detail: l10n.adminKpiExpensesTotal(s.expensesTotal),
       ),
       _Kpi(
-        label: 'Cuentas bloqueadas',
+        label: l10n.adminKpiBlocked,
         value: '${s.usersBlocked}',
         detail: s.usersBlocked == 0
-            ? 'Nadie bloqueado'
-            : 'Sin acceso hasta que las desbloquees',
+            ? l10n.adminKpiNobodyBlocked
+            : l10n.adminKpiBlockedDetail,
       ),
     ];
   }
@@ -234,7 +240,7 @@ class _ChartCardState extends State<_ChartCard> {
           children: [
             Text(widget.title, style: theme.textTheme.titleMedium),
             Text(
-              'Últimos 12 meses',
+              context.l10n.adminChartLast12Months,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -353,6 +359,7 @@ class _RecentActivity extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final log = ref.watch(adminAuditLogProvider);
     return Card(
       margin: EdgeInsets.zero,
@@ -365,24 +372,27 @@ class _RecentActivity extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Actividad reciente',
+                    l10n.adminRecentActivity,
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
-                TextButton(onPressed: onOpenAll, child: const Text('Ver todo')),
+                TextButton(
+                  onPressed: onOpenAll,
+                  child: Text(l10n.adminViewAll),
+                ),
               ],
             ),
             switch (log) {
-              AsyncData(:final value) when value.isEmpty => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('Todavía no hay acciones de moderación.'),
+              AsyncData(:final value) when value.isEmpty => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(l10n.adminNoModeration),
               ),
               AsyncData(:final value) => Column(
                 children: [for (final e in value.take(5)) AuditTile(e)],
               ),
-              AsyncError() => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('No se ha podido cargar la actividad.'),
+              AsyncError() => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(l10n.adminActivityLoadFailed),
               ),
               _ => const Padding(
                 padding: EdgeInsets.all(12),

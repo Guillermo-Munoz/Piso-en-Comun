@@ -1665,4 +1665,476 @@ class AppLocalizationsEn extends AppLocalizations {
   String issuesDescriptionTooLong(int max) {
     return 'The description cannot be longer than $max characters.';
   }
+
+  @override
+  String get adminSignInTitle => 'Admin sign-in';
+
+  @override
+  String get adminNotAdmin => 'This is not an admin account.';
+
+  @override
+  String get adminSectionOverview => 'Overview';
+
+  @override
+  String get adminSectionUsers => 'Users';
+
+  @override
+  String get adminSectionFlats => 'Flats';
+
+  @override
+  String get adminSectionInvoices => 'Invoices';
+
+  @override
+  String get adminSectionActivity => 'Activity';
+
+  @override
+  String get adminRefresh => 'Refresh';
+
+  @override
+  String get adminSubtitle => 'Administration';
+
+  @override
+  String adminTrendUp(int percent) {
+    return '+$percent%';
+  }
+
+  @override
+  String adminTrendDown(int percent) {
+    return '−$percent%';
+  }
+
+  @override
+  String adminSignupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sign-ups',
+      one: '1 sign-up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminChartEuroAxis(int euros) {
+    return '€$euros';
+  }
+
+  @override
+  String get adminChartSignups => 'Sign-ups per month';
+
+  @override
+  String get adminChartExpenses => 'Expenses per month';
+
+  @override
+  String get adminChartLast12Months => 'Last 12 months';
+
+  @override
+  String adminKpiNewUsers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new in 30 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminKpiFlatsActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminKpiFlatsUpcoming(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count upcoming',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminKpiFlatsArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminKpiExpensesMonth => 'Expenses this month';
+
+  @override
+  String get adminKpiNoExpensesLastMonth => 'No expenses last month';
+
+  @override
+  String adminKpiVsLastMonth(String trend) {
+    return '$trend vs. last month';
+  }
+
+  @override
+  String get adminKpiOpenIssues => 'Open breakdowns';
+
+  @override
+  String adminKpiExpensesTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses recorded in total',
+      one: '1 expense recorded in total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminKpiBlocked => 'Blocked accounts';
+
+  @override
+  String get adminKpiNobodyBlocked => 'Nobody blocked';
+
+  @override
+  String get adminKpiBlockedDetail => 'No access until you unblock them';
+
+  @override
+  String get adminRecentActivity => 'Recent activity';
+
+  @override
+  String get adminViewAll => 'View all';
+
+  @override
+  String get adminNoModeration => 'No moderation actions yet.';
+
+  @override
+  String get adminActivityLoadFailed => 'The activity could not be loaded.';
+
+  @override
+  String adminAuditBlockUser(String name) {
+    return 'Blocked $name';
+  }
+
+  @override
+  String adminAuditUnblockUser(String name) {
+    return 'Unblocked $name';
+  }
+
+  @override
+  String adminAuditDeleteUser(String name) {
+    return 'Deleted $name\'s account';
+  }
+
+  @override
+  String adminAuditArchiveFlat(String name) {
+    return 'Archived “$name”';
+  }
+
+  @override
+  String adminAuditReopenFlat(String name) {
+    return 'Reopened “$name”';
+  }
+
+  @override
+  String adminAuditDeleteFlat(String name) {
+    return 'Deleted “$name”';
+  }
+
+  @override
+  String get adminDeletedAccount => 'Deleted account';
+
+  @override
+  String adminFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String adminFilterActive(int count) {
+    return 'Active ($count)';
+  }
+
+  @override
+  String adminFilterBlocked(int count) {
+    return 'Blocked ($count)';
+  }
+
+  @override
+  String adminFilterUpcoming(int count) {
+    return 'Upcoming ($count)';
+  }
+
+  @override
+  String adminFilterArchived(int count) {
+    return 'Archived ($count)';
+  }
+
+  @override
+  String get adminUsersSearch => 'Search by name or email';
+
+  @override
+  String get adminUsersNoMatch => 'No users match.';
+
+  @override
+  String adminBlockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get adminBlockBody =>
+      'They won\'t be able to sign in or open their flats until you unblock them. Their data is kept.';
+
+  @override
+  String get adminBlock => 'Block';
+
+  @override
+  String get adminUnblock => 'Unblock';
+
+  @override
+  String adminDeleteUserTitle(String name) {
+    return 'Delete $name\'s account?';
+  }
+
+  @override
+  String get adminDeleteUserBody =>
+      'They won\'t be able to sign in again. Flats they share stay with their flatmates and keep their expenses; flats where they are alone are deleted. This cannot be undone.';
+
+  @override
+  String get adminDeleteAccount => 'Delete account';
+
+  @override
+  String get adminStatusAdmin => 'Admin';
+
+  @override
+  String get adminStatusBlocked => 'Blocked';
+
+  @override
+  String get adminStatusActive => 'Active';
+
+  @override
+  String get adminStatusUpcoming => 'Upcoming';
+
+  @override
+  String get adminStatusArchived => 'Archived';
+
+  @override
+  String adminFlatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count flats',
+      one: '1 flat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminColumnName => 'Name';
+
+  @override
+  String get adminColumnJoined => 'Joined';
+
+  @override
+  String get adminColumnLastSignIn => 'Last sign-in';
+
+  @override
+  String get adminColumnStatus => 'Status';
+
+  @override
+  String get adminColumnFlat => 'Flat';
+
+  @override
+  String get adminColumnOwner => 'Owner';
+
+  @override
+  String get adminColumnMembers => 'Members';
+
+  @override
+  String get adminColumnExpenses => 'Expenses';
+
+  @override
+  String get adminColumnAmount => 'Amount';
+
+  @override
+  String get adminColumnPeriod => 'Period';
+
+  @override
+  String get adminNever => 'Never';
+
+  @override
+  String get adminFlatsSearch => 'Search by flat or owner';
+
+  @override
+  String get adminFlatsNoMatch => 'No flats match.';
+
+  @override
+  String adminDeleteFlatTitle(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get adminDeleteFlatBody =>
+      'The flat, its members, expenses, schedule, breakdowns and documents are deleted. This cannot be undone.';
+
+  @override
+  String get adminActions => 'Actions';
+
+  @override
+  String get adminReopen => 'Reopen';
+
+  @override
+  String get adminArchive => 'Archive';
+
+  @override
+  String get adminNoOwner => 'No owner';
+
+  @override
+  String adminInvoiceEmailed(String status) {
+    return '$status · emailed';
+  }
+
+  @override
+  String get adminInvoicesSearch => 'Search by number, name or email';
+
+  @override
+  String adminInvoicesSummary(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invoices',
+      one: '1 invoice',
+    );
+    return '$_temp0 · $amount collected. Issued invoices cannot be deleted.';
+  }
+
+  @override
+  String get adminNoInvoices => 'There are no invoices.';
+
+  @override
+  String get invoicesTitle => 'My invoices';
+
+  @override
+  String get invoicesIntro =>
+      'We email you each invoice when it is paid. Here are all of them.';
+
+  @override
+  String get invoicesEmpty =>
+      'You don\'t have any invoices yet. They will appear here when you pay for the Premium subscription.';
+
+  @override
+  String invoicesInvoiceNumber(String number) {
+    return 'Invoice $number';
+  }
+
+  @override
+  String get invoicesDownloadPdf => 'Download PDF';
+
+  @override
+  String get invoicesStatusOpen => 'Pending';
+
+  @override
+  String get invoicesStatusPaid => 'Paid';
+
+  @override
+  String get invoicesStatusVoid => 'Void';
+
+  @override
+  String get invoicesStatusUncollectible => 'Uncollectible';
+
+  @override
+  String get subscriptionTrialTitle => 'Try the extras for free';
+
+  @override
+  String get subscriptionTrialBody =>
+      'The extras, such as closing the period, are free for 30 days. After that they cost €1 a month and you can cancel whenever you like.';
+
+  @override
+  String get subscriptionTrialAction => 'Start the free trial';
+
+  @override
+  String get subscriptionPausedTitle => 'The subscription is paused';
+
+  @override
+  String get subscriptionPausedBody =>
+      'Resume it on Stripe to use the extras again.';
+
+  @override
+  String get subscriptionPausedAction => 'Manage the subscription';
+
+  @override
+  String get subscriptionPaymentFailedTitle =>
+      'The subscription could not be charged';
+
+  @override
+  String get subscriptionPaymentFailedBody =>
+      'Update your card to use the extras again.';
+
+  @override
+  String get subscriptionPaymentFailedAction => 'Update the card';
+
+  @override
+  String get subscriptionTrialEndedTitle => 'Your trial has ended';
+
+  @override
+  String get subscriptionEndedTitle => 'Your subscription has ended';
+
+  @override
+  String get subscriptionSubscribeBody =>
+      'Subscribe for €1 a month to keep using the extras. You can cancel whenever you like.';
+
+  @override
+  String get subscriptionSubscribeAction => 'Subscribe for €1 a month';
+
+  @override
+  String get subscriptionSummaryNone => 'No subscription';
+
+  @override
+  String get subscriptionSummaryInactive => 'Inactive';
+
+  @override
+  String subscriptionSummaryTrial(String date) {
+    return 'Free trial until $date';
+  }
+
+  @override
+  String subscriptionSummaryRenews(String date) {
+    return 'Active · €1 a month, renews on $date';
+  }
+
+  @override
+  String get subscriptionSummaryActive => 'Active';
+
+  @override
+  String get subscriptionAlreadySubscribed =>
+      'You already have a subscription.';
+
+  @override
+  String get subscriptionStripeNote =>
+      'Payment is made on Stripe, in test mode.';
+
+  @override
+  String get subscriptionTileTitle => 'Extras';
+
+  @override
+  String get subscriptionTryFree => 'Try it free';
+
+  @override
+  String get subscriptionSubscribe => 'Subscribe';
+
+  @override
+  String get subscriptionManage => 'Manage';
 }

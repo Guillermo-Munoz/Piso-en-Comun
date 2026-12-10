@@ -1660,4 +1660,477 @@ class AppLocalizationsEs extends AppLocalizations {
   String issuesDescriptionTooLong(int max) {
     return 'La descripción no puede superar los $max caracteres.';
   }
+
+  @override
+  String get adminSignInTitle => 'Acceso de administración';
+
+  @override
+  String get adminNotAdmin => 'Esta cuenta no es de administración.';
+
+  @override
+  String get adminSectionOverview => 'Resumen';
+
+  @override
+  String get adminSectionUsers => 'Usuarios';
+
+  @override
+  String get adminSectionFlats => 'Pisos';
+
+  @override
+  String get adminSectionInvoices => 'Facturas';
+
+  @override
+  String get adminSectionActivity => 'Actividad';
+
+  @override
+  String get adminRefresh => 'Actualizar';
+
+  @override
+  String get adminSubtitle => 'Administración';
+
+  @override
+  String adminTrendUp(int percent) {
+    return '+$percent %';
+  }
+
+  @override
+  String adminTrendDown(int percent) {
+    return '−$percent %';
+  }
+
+  @override
+  String adminSignupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count altas',
+      one: '1 alta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminChartEuroAxis(int euros) {
+    return '$euros €';
+  }
+
+  @override
+  String get adminChartSignups => 'Altas por mes';
+
+  @override
+  String get adminChartExpenses => 'Gastos por mes';
+
+  @override
+  String get adminChartLast12Months => 'Últimos 12 meses';
+
+  @override
+  String adminKpiNewUsers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuevos en 30 días',
+      one: '1 nuevo en 30 días',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminKpiFlatsActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activos',
+      one: '1 activo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminKpiFlatsUpcoming(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count próximos',
+      one: '1 próximo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminKpiFlatsArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivados',
+      one: '1 archivado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminKpiExpensesMonth => 'Gastos este mes';
+
+  @override
+  String get adminKpiNoExpensesLastMonth => 'Sin gastos el mes anterior';
+
+  @override
+  String adminKpiVsLastMonth(String trend) {
+    return '$trend frente al mes anterior';
+  }
+
+  @override
+  String get adminKpiOpenIssues => 'Averías abiertas';
+
+  @override
+  String adminKpiExpensesTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gastos registrados en total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminKpiBlocked => 'Cuentas bloqueadas';
+
+  @override
+  String get adminKpiNobodyBlocked => 'Nadie bloqueado';
+
+  @override
+  String get adminKpiBlockedDetail => 'Sin acceso hasta que las desbloquees';
+
+  @override
+  String get adminRecentActivity => 'Actividad reciente';
+
+  @override
+  String get adminViewAll => 'Ver todo';
+
+  @override
+  String get adminNoModeration => 'Todavía no hay acciones de moderación.';
+
+  @override
+  String get adminActivityLoadFailed => 'No se ha podido cargar la actividad.';
+
+  @override
+  String adminAuditBlockUser(String name) {
+    return 'Bloqueó a $name';
+  }
+
+  @override
+  String adminAuditUnblockUser(String name) {
+    return 'Desbloqueó a $name';
+  }
+
+  @override
+  String adminAuditDeleteUser(String name) {
+    return 'Eliminó la cuenta de $name';
+  }
+
+  @override
+  String adminAuditArchiveFlat(String name) {
+    return 'Archivó «$name»';
+  }
+
+  @override
+  String adminAuditReopenFlat(String name) {
+    return 'Reabrió «$name»';
+  }
+
+  @override
+  String adminAuditDeleteFlat(String name) {
+    return 'Eliminó «$name»';
+  }
+
+  @override
+  String get adminDeletedAccount => 'Cuenta eliminada';
+
+  @override
+  String adminFilterAll(int count) {
+    return 'Todos ($count)';
+  }
+
+  @override
+  String adminFilterActive(int count) {
+    return 'Activos ($count)';
+  }
+
+  @override
+  String adminFilterBlocked(int count) {
+    return 'Bloqueados ($count)';
+  }
+
+  @override
+  String adminFilterUpcoming(int count) {
+    return 'Próximos ($count)';
+  }
+
+  @override
+  String adminFilterArchived(int count) {
+    return 'Archivados ($count)';
+  }
+
+  @override
+  String get adminUsersSearch => 'Buscar por nombre o correo';
+
+  @override
+  String get adminUsersNoMatch => 'Ningún usuario coincide.';
+
+  @override
+  String adminBlockTitle(String name) {
+    return '¿Bloquear a $name?';
+  }
+
+  @override
+  String get adminBlockBody =>
+      'No podrá iniciar sesión ni abrir sus pisos hasta que lo desbloquees. Sus datos se conservan.';
+
+  @override
+  String get adminBlock => 'Bloquear';
+
+  @override
+  String get adminUnblock => 'Desbloquear';
+
+  @override
+  String adminDeleteUserTitle(String name) {
+    return '¿Eliminar la cuenta de $name?';
+  }
+
+  @override
+  String get adminDeleteUserBody =>
+      'No podrá volver a entrar. Los pisos que comparte se quedan con sus compañeros y conservan sus gastos; los pisos donde está solo se borran. No se puede deshacer.';
+
+  @override
+  String get adminDeleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get adminStatusAdmin => 'Admin';
+
+  @override
+  String get adminStatusBlocked => 'Bloqueado';
+
+  @override
+  String get adminStatusActive => 'Activo';
+
+  @override
+  String get adminStatusUpcoming => 'Próximo';
+
+  @override
+  String get adminStatusArchived => 'Archivado';
+
+  @override
+  String adminFlatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pisos',
+      one: '1 piso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miembros',
+      one: '1 miembro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminColumnName => 'Nombre';
+
+  @override
+  String get adminColumnJoined => 'Alta';
+
+  @override
+  String get adminColumnLastSignIn => 'Último acceso';
+
+  @override
+  String get adminColumnStatus => 'Estado';
+
+  @override
+  String get adminColumnFlat => 'Piso';
+
+  @override
+  String get adminColumnOwner => 'Dueño';
+
+  @override
+  String get adminColumnMembers => 'Miembros';
+
+  @override
+  String get adminColumnExpenses => 'Gastos';
+
+  @override
+  String get adminColumnAmount => 'Importe';
+
+  @override
+  String get adminColumnPeriod => 'Periodo';
+
+  @override
+  String get adminNever => 'Nunca';
+
+  @override
+  String get adminFlatsSearch => 'Buscar por piso o dueño';
+
+  @override
+  String get adminFlatsNoMatch => 'Ningún piso coincide.';
+
+  @override
+  String adminDeleteFlatTitle(String title) {
+    return '¿Eliminar «$title»?';
+  }
+
+  @override
+  String get adminDeleteFlatBody =>
+      'Se borran el piso, sus miembros, gastos, agenda, averías y documentos. No se puede deshacer.';
+
+  @override
+  String get adminActions => 'Acciones';
+
+  @override
+  String get adminReopen => 'Reabrir';
+
+  @override
+  String get adminArchive => 'Archivar';
+
+  @override
+  String get adminNoOwner => 'Sin dueño';
+
+  @override
+  String adminInvoiceEmailed(String status) {
+    return '$status · enviada por correo';
+  }
+
+  @override
+  String get adminInvoicesSearch => 'Buscar por número, nombre o correo';
+
+  @override
+  String adminInvoicesSummary(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count facturas',
+    );
+    return '$_temp0 · cobrado $amount. Las facturas emitidas no se pueden borrar.';
+  }
+
+  @override
+  String get adminNoInvoices => 'No hay facturas.';
+
+  @override
+  String get invoicesTitle => 'Mis facturas';
+
+  @override
+  String get invoicesIntro =>
+      'Te enviamos cada factura por correo cuando se paga. Aquí las tienes todas.';
+
+  @override
+  String get invoicesEmpty =>
+      'Todavía no tienes facturas. Aparecerán aquí cuando pagues la suscripción Premium.';
+
+  @override
+  String invoicesInvoiceNumber(String number) {
+    return 'Factura $number';
+  }
+
+  @override
+  String get invoicesDownloadPdf => 'Descargar PDF';
+
+  @override
+  String get invoicesStatusOpen => 'Pendiente';
+
+  @override
+  String get invoicesStatusPaid => 'Pagada';
+
+  @override
+  String get invoicesStatusVoid => 'Anulada';
+
+  @override
+  String get invoicesStatusUncollectible => 'Impagada';
+
+  @override
+  String get subscriptionTrialTitle => 'Prueba los extras gratis';
+
+  @override
+  String get subscriptionTrialBody =>
+      'Los extras, como el cierre del periodo, son gratis durante 30 días. Después cuestan 1 € al mes y puedes cancelar cuando quieras.';
+
+  @override
+  String get subscriptionTrialAction => 'Empezar la prueba gratis';
+
+  @override
+  String get subscriptionPausedTitle => 'La suscripción está en pausa';
+
+  @override
+  String get subscriptionPausedBody =>
+      'Reanúdala en Stripe para volver a usar los extras.';
+
+  @override
+  String get subscriptionPausedAction => 'Gestionar la suscripción';
+
+  @override
+  String get subscriptionPaymentFailedTitle =>
+      'No se ha podido cobrar la suscripción';
+
+  @override
+  String get subscriptionPaymentFailedBody =>
+      'Actualiza la tarjeta para volver a usar los extras.';
+
+  @override
+  String get subscriptionPaymentFailedAction => 'Actualizar la tarjeta';
+
+  @override
+  String get subscriptionTrialEndedTitle => 'Tu prueba ha terminado';
+
+  @override
+  String get subscriptionEndedTitle => 'Tu suscripción ha terminado';
+
+  @override
+  String get subscriptionSubscribeBody =>
+      'Suscríbete por 1 € al mes para seguir usando los extras. Puedes cancelar cuando quieras.';
+
+  @override
+  String get subscriptionSubscribeAction => 'Suscribirme por 1 € al mes';
+
+  @override
+  String get subscriptionSummaryNone => 'Sin suscripción';
+
+  @override
+  String get subscriptionSummaryInactive => 'Inactiva';
+
+  @override
+  String subscriptionSummaryTrial(String date) {
+    return 'Prueba gratis hasta el $date';
+  }
+
+  @override
+  String subscriptionSummaryRenews(String date) {
+    return 'Activa · 1 € al mes, se renueva el $date';
+  }
+
+  @override
+  String get subscriptionSummaryActive => 'Activa';
+
+  @override
+  String get subscriptionAlreadySubscribed => 'Ya tienes una suscripción.';
+
+  @override
+  String get subscriptionStripeNote =>
+      'El pago se hace en Stripe, en modo de prueba.';
+
+  @override
+  String get subscriptionTileTitle => 'Extras';
+
+  @override
+  String get subscriptionTryFree => 'Probar gratis';
+
+  @override
+  String get subscriptionSubscribe => 'Suscribirme';
+
+  @override
+  String get subscriptionManage => 'Gestionar';
 }

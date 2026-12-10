@@ -1,14 +1,13 @@
 /// A Premium subscription invoice issued by Stripe. Read-only in the app:
 /// issued invoices are never changed or deleted.
+///
+/// Its label in words lives in the presentation layer
+/// (`invoiceStatusLabel`), in the app's language.
 enum InvoiceStatus {
-  open('Pendiente'),
-  paid('Pagada'),
-  voided('Anulada'),
-  uncollectible('Impagada');
-
-  const InvoiceStatus(this.label);
-
-  final String label;
+  open,
+  paid,
+  voided,
+  uncollectible;
 
   static InvoiceStatus fromName(String name) => switch (name) {
     'paid' => paid,

@@ -4,11 +4,21 @@ import 'package:intl/intl.dart';
 
 import '../../../core/errors/error_view.dart';
 import '../../../core/money/money.dart';
+import '../../../l10n/l10n.dart';
 import '../../documents/presentation/documents_providers.dart';
 import '../domain/invoice.dart';
+import 'invoice_labels.dart';
 import 'invoice_providers.dart';
 
-final _date = DateFormat('dd/MM/yyyy');
+/// "01/12/2026" ("Dec 1, 2026" in English). Never formats without an
+/// explicit locale: that makes intl adopt the system locale as its default,
+/// which would switch the app to English. The Spanish form is all digits, so
+/// it needs no locale data.
+String _date(DateTime date) {
+  if (isEnglishChosen) return DateFormat('MMM d, y', formatLocale).format(date);
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(date.day)}/${two(date.month)}/${date.year}';
+}
 
 /// The user's Premium invoices: each one opens Stripe's page, and the
 /// download button opens its PDF.
@@ -17,9 +27,10 @@ class InvoicesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final invoices = ref.watch(myInvoicesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Mis facturas')),
+      appBar: AppBar(title: Text(l10n.invoicesTitle)),
       body: switch (invoices) {
         AsyncData(:final value) => RefreshIndicator(
           onRefresh: () => ref.refresh(myInvoicesProvider.future),
@@ -32,17 +43,15 @@ class InvoicesScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Text(
-                    'Te enviamos cada factura por correo cuando se paga. '
-                    'Aquí las tienes todas.',
+                    l10n.invoicesIntro,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 8),
                   if (value.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
                       child: Text(
-                        'Todavía no tienes facturas. Aparecerán aquí cuando '
-                        'pagues la suscripción Premium.',
+                        l10n.invoicesEmpty,
                         textAlign: TextAlign.center,
                       ),
                     )
@@ -79,6 +88,7 @@ class _InvoiceTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final paid = invoice.status == InvoiceStatus.paid;
     final hosted = invoice.hostedUrl;
@@ -86,17 +96,17 @@ class _InvoiceTile extends ConsumerWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.receipt_long_outlined),
-      title: Text('Factura ${invoice.number}'),
+      title: Text(l10n.invoicesInvoiceNumber(invoice.number)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '${_date.format(invoice.issuedAt)} · '
+            '${_date(invoice.issuedAt)} · '
             '${formatCents(invoice.totalCents)}',
           ),
           Text(
-            invoice.status.label,
+            invoiceStatusLabel(invoice.status, l10n),
             style: TextStyle(
               color: paid ? colors.primary : colors.error,
               fontWeight: FontWeight.w600,
@@ -108,7 +118,7 @@ class _InvoiceTile extends ConsumerWidget {
       trailing: pdf == null
           ? null
           : IconButton(
-              tooltip: 'Descargar PDF',
+              tooltip: l10n.invoicesDownloadPdf,
               icon: const Icon(Icons.download_outlined),
               onPressed: () => _open(context, ref, pdf),
             ),

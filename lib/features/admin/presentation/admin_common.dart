@@ -3,10 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/errors/error_messages.dart';
+import '../../../l10n/l10n.dart';
 import 'admin_providers.dart';
 
-final adminDateFormat = DateFormat('d MMM y', 'es_ES');
-final adminDateTimeFormat = DateFormat("d MMM y, HH:mm", 'es_ES');
+/// "1 sept 2026" ("Sep 1, 2026" in English), in the app's language at the
+/// time of the call.
+DateFormat get adminDateFormat =>
+    DateFormat(isEnglishChosen ? 'MMM d, y' : 'd MMM y', formatLocale);
+
+/// "1 sept 2026, 09:30" ("Sep 1, 2026, 09:30" in English).
+DateFormat get adminDateTimeFormat => DateFormat(
+  isEnglishChosen ? 'MMM d, y, HH:mm' : 'd MMM y, HH:mm',
+  formatLocale,
+);
 
 /// Space around a dashboard section, wider on large windows.
 EdgeInsets adminPadding(BuildContext context) {
@@ -51,7 +60,7 @@ Future<bool> confirmAction(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancelar'),
+          child: Text(context.l10n.coreCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(

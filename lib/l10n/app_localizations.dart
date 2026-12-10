@@ -2863,6 +2863,702 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La descripción no puede superar los {max} caracteres.'**
   String issuesDescriptionTooLong(int max);
+
+  /// No description provided for @adminSignInTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso de administración'**
+  String get adminSignInTitle;
+
+  /// No description provided for @adminNotAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta no es de administración.'**
+  String get adminNotAdmin;
+
+  /// No description provided for @adminSectionOverview.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get adminSectionOverview;
+
+  /// No description provided for @adminSectionUsers.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios'**
+  String get adminSectionUsers;
+
+  /// No description provided for @adminSectionFlats.
+  ///
+  /// In es, this message translates to:
+  /// **'Pisos'**
+  String get adminSectionFlats;
+
+  /// No description provided for @adminSectionInvoices.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturas'**
+  String get adminSectionInvoices;
+
+  /// No description provided for @adminSectionActivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad'**
+  String get adminSectionActivity;
+
+  /// No description provided for @adminRefresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get adminRefresh;
+
+  /// No description provided for @adminSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Administración'**
+  String get adminSubtitle;
+
+  /// No description provided for @adminTrendUp.
+  ///
+  /// In es, this message translates to:
+  /// **'+{percent} %'**
+  String adminTrendUp(int percent);
+
+  /// No description provided for @adminTrendDown.
+  ///
+  /// In es, this message translates to:
+  /// **'−{percent} %'**
+  String adminTrendDown(int percent);
+
+  /// No description provided for @adminSignupCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 alta} other{{count} altas}}'**
+  String adminSignupCount(int count);
+
+  /// No description provided for @adminChartEuroAxis.
+  ///
+  /// In es, this message translates to:
+  /// **'{euros} €'**
+  String adminChartEuroAxis(int euros);
+
+  /// No description provided for @adminChartSignups.
+  ///
+  /// In es, this message translates to:
+  /// **'Altas por mes'**
+  String get adminChartSignups;
+
+  /// No description provided for @adminChartExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos por mes'**
+  String get adminChartExpenses;
+
+  /// No description provided for @adminChartLast12Months.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 12 meses'**
+  String get adminChartLast12Months;
+
+  /// No description provided for @adminKpiNewUsers.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 nuevo en 30 días} other{{count} nuevos en 30 días}}'**
+  String adminKpiNewUsers(int count);
+
+  /// No description provided for @adminKpiFlatsActive.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 activo} other{{count} activos}}'**
+  String adminKpiFlatsActive(int count);
+
+  /// No description provided for @adminKpiFlatsUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 próximo} other{{count} próximos}}'**
+  String adminKpiFlatsUpcoming(int count);
+
+  /// No description provided for @adminKpiFlatsArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 archivado} other{{count} archivados}}'**
+  String adminKpiFlatsArchived(int count);
+
+  /// No description provided for @adminKpiExpensesMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos este mes'**
+  String get adminKpiExpensesMonth;
+
+  /// No description provided for @adminKpiNoExpensesLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin gastos el mes anterior'**
+  String get adminKpiNoExpensesLastMonth;
+
+  /// No description provided for @adminKpiVsLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'{trend} frente al mes anterior'**
+  String adminKpiVsLastMonth(String trend);
+
+  /// No description provided for @adminKpiOpenIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'Averías abiertas'**
+  String get adminKpiOpenIssues;
+
+  /// No description provided for @adminKpiExpensesTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, other{{count} gastos registrados en total}}'**
+  String adminKpiExpensesTotal(int count);
+
+  /// No description provided for @adminKpiBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentas bloqueadas'**
+  String get adminKpiBlocked;
+
+  /// No description provided for @adminKpiNobodyBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie bloqueado'**
+  String get adminKpiNobodyBlocked;
+
+  /// No description provided for @adminKpiBlockedDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin acceso hasta que las desbloquees'**
+  String get adminKpiBlockedDetail;
+
+  /// No description provided for @adminRecentActivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad reciente'**
+  String get adminRecentActivity;
+
+  /// No description provided for @adminViewAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo'**
+  String get adminViewAll;
+
+  /// No description provided for @adminNoModeration.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay acciones de moderación.'**
+  String get adminNoModeration;
+
+  /// No description provided for @adminActivityLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar la actividad.'**
+  String get adminActivityLoadFailed;
+
+  /// No description provided for @adminAuditBlockUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueó a {name}'**
+  String adminAuditBlockUser(String name);
+
+  /// No description provided for @adminAuditUnblockUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueó a {name}'**
+  String adminAuditUnblockUser(String name);
+
+  /// No description provided for @adminAuditDeleteUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminó la cuenta de {name}'**
+  String adminAuditDeleteUser(String name);
+
+  /// No description provided for @adminAuditArchiveFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivó «{name}»'**
+  String adminAuditArchiveFlat(String name);
+
+  /// No description provided for @adminAuditReopenFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Reabrió «{name}»'**
+  String adminAuditReopenFlat(String name);
+
+  /// No description provided for @adminAuditDeleteFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminó «{name}»'**
+  String adminAuditDeleteFlat(String name);
+
+  /// No description provided for @adminDeletedAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta eliminada'**
+  String get adminDeletedAccount;
+
+  /// No description provided for @adminFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos ({count})'**
+  String adminFilterAll(int count);
+
+  /// No description provided for @adminFilterActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activos ({count})'**
+  String adminFilterActive(int count);
+
+  /// No description provided for @adminFilterBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueados ({count})'**
+  String adminFilterBlocked(int count);
+
+  /// No description provided for @adminFilterUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos ({count})'**
+  String adminFilterUpcoming(int count);
+
+  /// No description provided for @adminFilterArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivados ({count})'**
+  String adminFilterArchived(int count);
+
+  /// No description provided for @adminUsersSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre o correo'**
+  String get adminUsersSearch;
+
+  /// No description provided for @adminUsersNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún usuario coincide.'**
+  String get adminUsersNoMatch;
+
+  /// No description provided for @adminBlockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Bloquear a {name}?'**
+  String adminBlockTitle(String name);
+
+  /// No description provided for @adminBlockBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No podrá iniciar sesión ni abrir sus pisos hasta que lo desbloquees. Sus datos se conservan.'**
+  String get adminBlockBody;
+
+  /// No description provided for @adminBlock.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get adminBlock;
+
+  /// No description provided for @adminUnblock.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get adminUnblock;
+
+  /// No description provided for @adminDeleteUserTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar la cuenta de {name}?'**
+  String adminDeleteUserTitle(String name);
+
+  /// No description provided for @adminDeleteUserBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No podrá volver a entrar. Los pisos que comparte se quedan con sus compañeros y conservan sus gastos; los pisos donde está solo se borran. No se puede deshacer.'**
+  String get adminDeleteUserBody;
+
+  /// No description provided for @adminDeleteAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get adminDeleteAccount;
+
+  /// No description provided for @adminStatusAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Admin'**
+  String get adminStatusAdmin;
+
+  /// No description provided for @adminStatusBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado'**
+  String get adminStatusBlocked;
+
+  /// No description provided for @adminStatusActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get adminStatusActive;
+
+  /// No description provided for @adminStatusUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo'**
+  String get adminStatusUpcoming;
+
+  /// No description provided for @adminStatusArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivado'**
+  String get adminStatusArchived;
+
+  /// No description provided for @adminFlatCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 piso} other{{count} pisos}}'**
+  String adminFlatCount(int count);
+
+  /// No description provided for @adminMemberCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 miembro} other{{count} miembros}}'**
+  String adminMemberCount(int count);
+
+  /// No description provided for @adminColumnName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get adminColumnName;
+
+  /// No description provided for @adminColumnJoined.
+  ///
+  /// In es, this message translates to:
+  /// **'Alta'**
+  String get adminColumnJoined;
+
+  /// No description provided for @adminColumnLastSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Último acceso'**
+  String get adminColumnLastSignIn;
+
+  /// No description provided for @adminColumnStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get adminColumnStatus;
+
+  /// No description provided for @adminColumnFlat.
+  ///
+  /// In es, this message translates to:
+  /// **'Piso'**
+  String get adminColumnFlat;
+
+  /// No description provided for @adminColumnOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Dueño'**
+  String get adminColumnOwner;
+
+  /// No description provided for @adminColumnMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros'**
+  String get adminColumnMembers;
+
+  /// No description provided for @adminColumnExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get adminColumnExpenses;
+
+  /// No description provided for @adminColumnAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe'**
+  String get adminColumnAmount;
+
+  /// No description provided for @adminColumnPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get adminColumnPeriod;
+
+  /// No description provided for @adminNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get adminNever;
+
+  /// No description provided for @adminFlatsSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por piso o dueño'**
+  String get adminFlatsSearch;
+
+  /// No description provided for @adminFlatsNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún piso coincide.'**
+  String get adminFlatsNoMatch;
+
+  /// No description provided for @adminDeleteFlatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar «{title}»?'**
+  String adminDeleteFlatTitle(String title);
+
+  /// No description provided for @adminDeleteFlatBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borran el piso, sus miembros, gastos, agenda, averías y documentos. No se puede deshacer.'**
+  String get adminDeleteFlatBody;
+
+  /// No description provided for @adminActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones'**
+  String get adminActions;
+
+  /// No description provided for @adminReopen.
+  ///
+  /// In es, this message translates to:
+  /// **'Reabrir'**
+  String get adminReopen;
+
+  /// No description provided for @adminArchive.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar'**
+  String get adminArchive;
+
+  /// No description provided for @adminNoOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin dueño'**
+  String get adminNoOwner;
+
+  /// No description provided for @adminInvoiceEmailed.
+  ///
+  /// In es, this message translates to:
+  /// **'{status} · enviada por correo'**
+  String adminInvoiceEmailed(String status);
+
+  /// No description provided for @adminInvoicesSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por número, nombre o correo'**
+  String get adminInvoicesSearch;
+
+  /// No description provided for @adminInvoicesSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, other{{count} facturas}} · cobrado {amount}. Las facturas emitidas no se pueden borrar.'**
+  String adminInvoicesSummary(int count, String amount);
+
+  /// No description provided for @adminNoInvoices.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay facturas.'**
+  String get adminNoInvoices;
+
+  /// No description provided for @invoicesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis facturas'**
+  String get invoicesTitle;
+
+  /// No description provided for @invoicesIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos cada factura por correo cuando se paga. Aquí las tienes todas.'**
+  String get invoicesIntro;
+
+  /// No description provided for @invoicesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes facturas. Aparecerán aquí cuando pagues la suscripción Premium.'**
+  String get invoicesEmpty;
+
+  /// No description provided for @invoicesInvoiceNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura {number}'**
+  String invoicesInvoiceNumber(String number);
+
+  /// No description provided for @invoicesDownloadPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar PDF'**
+  String get invoicesDownloadPdf;
+
+  /// No description provided for @invoicesStatusOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get invoicesStatusOpen;
+
+  /// No description provided for @invoicesStatusPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagada'**
+  String get invoicesStatusPaid;
+
+  /// No description provided for @invoicesStatusVoid.
+  ///
+  /// In es, this message translates to:
+  /// **'Anulada'**
+  String get invoicesStatusVoid;
+
+  /// No description provided for @invoicesStatusUncollectible.
+  ///
+  /// In es, this message translates to:
+  /// **'Impagada'**
+  String get invoicesStatusUncollectible;
+
+  /// No description provided for @subscriptionTrialTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba los extras gratis'**
+  String get subscriptionTrialTitle;
+
+  /// No description provided for @subscriptionTrialBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los extras, como el cierre del periodo, son gratis durante 30 días. Después cuestan 1 € al mes y puedes cancelar cuando quieras.'**
+  String get subscriptionTrialBody;
+
+  /// No description provided for @subscriptionTrialAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar la prueba gratis'**
+  String get subscriptionTrialAction;
+
+  /// No description provided for @subscriptionPausedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La suscripción está en pausa'**
+  String get subscriptionPausedTitle;
+
+  /// No description provided for @subscriptionPausedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Reanúdala en Stripe para volver a usar los extras.'**
+  String get subscriptionPausedBody;
+
+  /// No description provided for @subscriptionPausedAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestionar la suscripción'**
+  String get subscriptionPausedAction;
+
+  /// No description provided for @subscriptionPaymentFailedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cobrar la suscripción'**
+  String get subscriptionPaymentFailedTitle;
+
+  /// No description provided for @subscriptionPaymentFailedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza la tarjeta para volver a usar los extras.'**
+  String get subscriptionPaymentFailedBody;
+
+  /// No description provided for @subscriptionPaymentFailedAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar la tarjeta'**
+  String get subscriptionPaymentFailedAction;
+
+  /// No description provided for @subscriptionTrialEndedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu prueba ha terminado'**
+  String get subscriptionTrialEndedTitle;
+
+  /// No description provided for @subscriptionEndedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu suscripción ha terminado'**
+  String get subscriptionEndedTitle;
+
+  /// No description provided for @subscriptionSubscribeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscríbete por 1 € al mes para seguir usando los extras. Puedes cancelar cuando quieras.'**
+  String get subscriptionSubscribeBody;
+
+  /// No description provided for @subscriptionSubscribeAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscribirme por 1 € al mes'**
+  String get subscriptionSubscribeAction;
+
+  /// No description provided for @subscriptionSummaryNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin suscripción'**
+  String get subscriptionSummaryNone;
+
+  /// No description provided for @subscriptionSummaryInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactiva'**
+  String get subscriptionSummaryInactive;
+
+  /// No description provided for @subscriptionSummaryTrial.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba gratis hasta el {date}'**
+  String subscriptionSummaryTrial(String date);
+
+  /// No description provided for @subscriptionSummaryRenews.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa · 1 € al mes, se renueva el {date}'**
+  String subscriptionSummaryRenews(String date);
+
+  /// No description provided for @subscriptionSummaryActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa'**
+  String get subscriptionSummaryActive;
+
+  /// No description provided for @subscriptionAlreadySubscribed.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes una suscripción.'**
+  String get subscriptionAlreadySubscribed;
+
+  /// No description provided for @subscriptionStripeNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago se hace en Stripe, en modo de prueba.'**
+  String get subscriptionStripeNote;
+
+  /// No description provided for @subscriptionTileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Extras'**
+  String get subscriptionTileTitle;
+
+  /// No description provided for @subscriptionTryFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar gratis'**
+  String get subscriptionTryFree;
+
+  /// No description provided for @subscriptionSubscribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscribirme'**
+  String get subscriptionSubscribe;
+
+  /// No description provided for @subscriptionManage.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestionar'**
+  String get subscriptionManage;
 }
 
 class _AppLocalizationsDelegate

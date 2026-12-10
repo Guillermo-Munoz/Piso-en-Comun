@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/admin.dart';
 import 'admin_common.dart';
 import 'admin_providers.dart';
@@ -28,6 +29,7 @@ class _AdminFlatsViewState extends ConsumerState<AdminFlatsView> {
       value: ref.watch(adminFlatsProvider),
       onRetry: () => ref.invalidate(adminFlatsProvider),
       builder: (flats) {
+        final l10n = context.l10n;
         int count(AdminFlatState s) =>
             flats.where((f) => f.stateOn(today) == s).length;
         bool matches(AdminFlat f) {
@@ -59,27 +61,27 @@ class _AdminFlatsViewState extends ConsumerState<AdminFlatsView> {
             padding: adminPadding(context),
             children: [
               ListToolbar(
-                hint: 'Buscar por piso o dueño',
+                hint: l10n.adminFlatsSearch,
                 onSearch: (q) => setState(() => _query = q),
                 filters: [
-                  chip(_FlatFilter.all, 'Todos (${flats.length})'),
+                  chip(_FlatFilter.all, l10n.adminFilterAll(flats.length)),
                   chip(
                     _FlatFilter.active,
-                    'Activos (${count(AdminFlatState.active)})',
+                    l10n.adminFilterActive(count(AdminFlatState.active)),
                   ),
                   chip(
                     _FlatFilter.upcoming,
-                    'Próximos (${count(AdminFlatState.upcoming)})',
+                    l10n.adminFilterUpcoming(count(AdminFlatState.upcoming)),
                   ),
                   chip(
                     _FlatFilter.archived,
-                    'Archivados (${count(AdminFlatState.archived)})',
+                    l10n.adminFilterArchived(count(AdminFlatState.archived)),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               if (shown.isEmpty)
-                const EmptyListMessage('Ningún piso coincide.')
+                EmptyListMessage(l10n.adminFlatsNoMatch)
               else if (wide)
                 _FlatsTable(shown, today: today)
               else
@@ -92,17 +94,18 @@ class _AdminFlatsViewState extends ConsumerState<AdminFlatsView> {
   }
 }
 
-Widget _status(AdminFlat flat, DateTime today) => switch (flat.stateOn(today)) {
-  AdminFlatState.active => const StatusLabel('Activo', tone: StatusTone.good),
-  AdminFlatState.upcoming => const StatusLabel(
-    'Próximo',
-    tone: StatusTone.info,
-  ),
-  AdminFlatState.archived => const StatusLabel('Archivado'),
-};
-
-String _members(int n) => n == 1 ? '1 miembro' : '$n miembros';
-String _expenses(int n) => n == 1 ? '1 gasto' : '$n gastos';
+Widget _status(AdminFlat flat, DateTime today, AppLocalizations l10n) =>
+    switch (flat.stateOn(today)) {
+      AdminFlatState.active => StatusLabel(
+        l10n.adminStatusActive,
+        tone: StatusTone.good,
+      ),
+      AdminFlatState.upcoming => StatusLabel(
+        l10n.adminStatusUpcoming,
+        tone: StatusTone.info,
+      ),
+      AdminFlatState.archived => StatusLabel(l10n.adminStatusArchived),
+    };
 
 enum _FlatAction { archive, reopen, delete }
 
@@ -117,6 +120,7 @@ class _FlatMenu extends ConsumerWidget {
     _FlatAction action,
   ) async {
     final repo = ref.read(adminRepositoryProvider);
+    final l10n = context.l10n;
     switch (action) {
       case _FlatAction.archive:
         await moderate(
@@ -133,11 +137,9 @@ class _FlatMenu extends ConsumerWidget {
       case _FlatAction.delete:
         final confirmed = await confirmAction(
           context,
-          title: '¿Eliminar «${flat.title}»?',
-          message:
-              'Se borran el piso, sus miembros, gastos, agenda, averías y '
-              'documentos. No se puede deshacer.',
-          action: 'Eliminar',
+          title: l10n.adminDeleteFlatTitle(flat.title),
+          message: l10n.adminDeleteFlatBody,
+          action: l10n.coreDelete,
         );
         if (!confirmed || !context.mounted) return;
         await moderate(context, ref, () => repo.deleteFlat(flat.id));
@@ -147,20 +149,24 @@ class _FlatMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return PopupMenuButton<_FlatAction>(
-      tooltip: 'Acciones',
+      tooltip: l10n.adminActions,
       onSelected: (action) => _run(context, ref, action),
       itemBuilder: (context) => [
         if (flat.isArchived)
-          const PopupMenuItem(value: _FlatAction.reopen, child: Text('Reabrir'))
+          PopupMenuItem(
+            value: _FlatAction.reopen,
+            child: Text(l10n.adminReopen),
+          )
         else
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _FlatAction.archive,
-            child: Text('Archivar'),
+            child: Text(l10n.adminArchive),
           ),
         PopupMenuItem(
           value: _FlatAction.delete,
-          child: Text('Eliminar', style: TextStyle(color: colors.error)),
+          child: Text(l10n.coreDelete, style: TextStyle(color: colors.error)),
         ),
       ],
     );
@@ -175,6 +181,7 @@ class _FlatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(flat.title),
@@ -184,10 +191,11 @@ class _FlatTile extends StatelessWidget {
         spacing: 4,
         children: [
           Text(
-            '${flat.ownerName ?? 'Sin dueño'} · ${_members(flat.memberCount)} '
-            '· ${_expenses(flat.expenseCount)}',
+            '${flat.ownerName ?? l10n.adminNoOwner} · '
+            '${l10n.adminMemberCount(flat.memberCount)} '
+            '· ${l10n.expensesStatsExpenseCount(flat.expenseCount)}',
           ),
-          _status(flat, today),
+          _status(flat, today, l10n),
         ],
       ),
       trailing: _FlatMenu(flat),
@@ -203,35 +211,37 @@ class _FlatsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final dates = adminDateFormat;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
-        columns: const [
-          DataColumn(label: Text('Piso')),
-          DataColumn(label: Text('Dueño')),
-          DataColumn(label: Text('Miembros'), numeric: true),
-          DataColumn(label: Text('Gastos'), numeric: true),
-          DataColumn(label: Text('Importe'), numeric: true),
-          DataColumn(label: Text('Periodo')),
-          DataColumn(label: Text('Estado')),
-          DataColumn(label: Text('')),
+        columns: [
+          DataColumn(label: Text(l10n.adminColumnFlat)),
+          DataColumn(label: Text(l10n.adminColumnOwner)),
+          DataColumn(label: Text(l10n.adminColumnMembers), numeric: true),
+          DataColumn(label: Text(l10n.adminColumnExpenses), numeric: true),
+          DataColumn(label: Text(l10n.adminColumnAmount), numeric: true),
+          DataColumn(label: Text(l10n.adminColumnPeriod)),
+          DataColumn(label: Text(l10n.adminColumnStatus)),
+          const DataColumn(label: Text('')),
         ],
         rows: [
           for (final flat in flats)
             DataRow(
               cells: [
                 DataCell(Text(flat.title)),
-                DataCell(Text(flat.ownerName ?? 'Sin dueño')),
+                DataCell(Text(flat.ownerName ?? l10n.adminNoOwner)),
                 DataCell(Text('${flat.memberCount}')),
                 DataCell(Text('${flat.expenseCount}')),
                 DataCell(Text(formatCents(flat.expenseCents))),
                 DataCell(
                   Text(
-                    '${adminDateFormat.format(flat.startDate)} – '
-                    '${adminDateFormat.format(flat.endDate)}',
+                    '${dates.format(flat.startDate)} – '
+                    '${dates.format(flat.endDate)}',
                   ),
                 ),
-                DataCell(_status(flat, today)),
+                DataCell(_status(flat, today, l10n)),
                 DataCell(_FlatMenu(flat)),
               ],
             ),

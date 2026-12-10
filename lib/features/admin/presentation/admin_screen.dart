@@ -7,6 +7,7 @@ import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/domain/auth_failure.dart';
 import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_messages.dart';
@@ -100,11 +101,12 @@ class _AdminLoginState extends ConsumerState<_AdminLogin> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return AutofillGroup(
       child: Form(
         key: _formKey,
         child: FormPage(
-          title: 'Acceso de administración',
+          title: l10n.adminSignInTitle,
           showTitle: false,
           children: [
             Icon(
@@ -113,7 +115,7 @@ class _AdminLoginState extends ConsumerState<_AdminLogin> {
               color: theme.colorScheme.primary,
             ),
             Text(
-              'Acceso de administración',
+              l10n.adminSignInTitle,
               style: theme.textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
@@ -127,7 +129,7 @@ class _AdminLoginState extends ConsumerState<_AdminLogin> {
             TextFormField(
               key: const Key('admin-email'),
               controller: _email,
-              decoration: const InputDecoration(labelText: 'Correo'),
+              decoration: InputDecoration(labelText: l10n.authEmailLabel),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
@@ -136,7 +138,7 @@ class _AdminLoginState extends ConsumerState<_AdminLogin> {
             PasswordField(
               key: const Key('admin-password'),
               controller: _password,
-              labelText: 'Contraseña',
+              labelText: l10n.authPasswordLabel,
               autofillHints: const [AutofillHints.password],
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submit(),
@@ -144,7 +146,7 @@ class _AdminLoginState extends ConsumerState<_AdminLogin> {
             ),
             if (_error != null) FormErrorText(_error!),
             SubmitButton(
-              label: 'Entrar',
+              label: l10n.authSignIn,
               submitting: _submitting,
               onPressed: _submit,
             ),
@@ -168,14 +170,11 @@ class _NotAdmin extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 16,
             children: [
-              const Text(
-                'Esta cuenta no es de administración.',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l10n.adminNotAdmin, textAlign: TextAlign.center),
               OutlinedButton.icon(
                 onPressed: () => ref.read(authControllerProvider).signOut(),
                 icon: const Icon(Icons.logout),
-                label: const Text('Cerrar sesión'),
+                label: Text(context.l10n.profileSignOut),
               ),
             ],
           ),
@@ -186,17 +185,24 @@ class _NotAdmin extends ConsumerWidget {
 }
 
 enum _Section {
-  overview('Resumen', Icons.space_dashboard_outlined, Icons.space_dashboard),
-  users('Usuarios', Icons.people_outline, Icons.people),
-  flats('Pisos', Icons.home_outlined, Icons.home),
-  invoices('Facturas', Icons.receipt_long_outlined, Icons.receipt_long),
-  activity('Actividad', Icons.history, Icons.history);
+  overview(Icons.space_dashboard_outlined, Icons.space_dashboard),
+  users(Icons.people_outline, Icons.people),
+  flats(Icons.home_outlined, Icons.home),
+  invoices(Icons.receipt_long_outlined, Icons.receipt_long),
+  activity(Icons.history, Icons.history);
 
-  const _Section(this.label, this.icon, this.selectedIcon);
+  const _Section(this.icon, this.selectedIcon);
 
-  final String label;
   final IconData icon;
   final IconData selectedIcon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    overview => l10n.adminSectionOverview,
+    users => l10n.adminSectionUsers,
+    flats => l10n.adminSectionFlats,
+    invoices => l10n.adminSectionInvoices,
+    activity => l10n.adminSectionActivity,
+  };
 }
 
 /// Sidebar on wide windows, bottom bar on phones, one section at a time.
@@ -233,14 +239,15 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final actions = [
       IconButton(
-        tooltip: 'Actualizar',
+        tooltip: l10n.adminRefresh,
         onPressed: _reload,
         icon: const Icon(Icons.refresh),
       ),
       IconButton(
-        tooltip: 'Cerrar sesión',
+        tooltip: l10n.profileSignOut,
         onPressed: _signOut,
         icon: const Icon(Icons.logout),
       ),
@@ -248,7 +255,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
 
     if (width < 840) {
       return Scaffold(
-        appBar: AppBar(title: Text(_section.label), actions: actions),
+        appBar: AppBar(title: Text(_section.label(l10n)), actions: actions),
         body: _body(),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _section.index,
@@ -259,7 +266,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               NavigationDestination(
                 icon: Icon(s.icon),
                 selectedIcon: Icon(s.selectedIcon),
-                label: s.label,
+                label: s.label(l10n),
               ),
           ],
         ),
@@ -290,7 +297,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                               style: theme.textTheme.titleMedium,
                             ),
                             Text(
-                              'Administración',
+                              l10n.adminSubtitle,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -320,7 +327,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   NavigationRailDestination(
                     icon: Icon(s.icon),
                     selectedIcon: Icon(s.selectedIcon),
-                    label: Text(s.label),
+                    label: Text(s.label(l10n)),
                   ),
               ],
             ),

@@ -2,20 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/async_content.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/admin.dart';
 import 'admin_common.dart';
 import 'admin_providers.dart';
 
 /// What happened, in words: «Bloqueó a Ana», «Eliminó «Piso Malasaña»».
-String describeAudit(AuditEntry entry) => switch (entry.action) {
-  'block_user' => 'Bloqueó a ${entry.targetLabel}',
-  'unblock_user' => 'Desbloqueó a ${entry.targetLabel}',
-  'delete_user' => 'Eliminó la cuenta de ${entry.targetLabel}',
-  'archive_flat' => 'Archivó «${entry.targetLabel}»',
-  'reopen_flat' => 'Reabrió «${entry.targetLabel}»',
-  'delete_flat' => 'Eliminó «${entry.targetLabel}»',
-  _ => entry.action,
-};
+String describeAudit(AuditEntry entry, [AppLocalizations? l10n]) {
+  final t = l10n ?? currentL10n;
+  final target = entry.targetLabel;
+  return switch (entry.action) {
+    'block_user' => t.adminAuditBlockUser(target),
+    'unblock_user' => t.adminAuditUnblockUser(target),
+    'delete_user' => t.adminAuditDeleteUser(target),
+    'archive_flat' => t.adminAuditArchiveFlat(target),
+    'reopen_flat' => t.adminAuditReopenFlat(target),
+    'delete_flat' => t.adminAuditDeleteFlat(target),
+    _ => entry.action,
+  };
+}
 
 IconData auditIcon(String action) => switch (action) {
   'block_user' => Icons.block,
@@ -35,12 +40,13 @@ class AuditTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(auditIcon(entry.action)),
-      title: Text(describeAudit(entry)),
+      title: Text(describeAudit(entry, l10n)),
       subtitle: Text(
-        '${entry.actorName ?? 'Cuenta eliminada'} · '
+        '${entry.actorName ?? l10n.adminDeletedAccount} · '
         '${adminDateTimeFormat.format(entry.at)}',
       ),
     );
@@ -62,7 +68,7 @@ class AdminActivityView extends ConsumerWidget {
           padding: adminPadding(context),
           children: [
             if (entries.isEmpty)
-              const EmptyListMessage('Todavía no hay acciones de moderación.')
+              EmptyListMessage(context.l10n.adminNoModeration)
             else
               for (final entry in entries) AuditTile(entry),
           ],

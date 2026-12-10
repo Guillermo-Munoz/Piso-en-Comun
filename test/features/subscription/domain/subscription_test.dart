@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:piso_en_comun/features/subscription/domain/subscription.dart';
+import 'package:piso_en_comun/features/subscription/presentation/subscription_texts.dart';
 
 Subscription _sub(
   SubscriptionStatus status, {

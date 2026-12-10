@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/error_messages.dart';
+import '../../../l10n/l10n.dart';
 import '../../documents/presentation/documents_providers.dart';
 import '../domain/subscription.dart';
 import 'subscription_providers.dart';
+import 'subscription_texts.dart';
 
 /// "Extras" row of the profile: the subscription state and, once the user
 /// has one, a link to Stripe's portal to cancel or change the card. While
@@ -42,6 +44,7 @@ class _SubscriptionTileState extends ConsumerState<SubscriptionTile> {
     if (_opening) return;
     setState(() => _opening = true);
     final messenger = ScaffoldMessenger.of(context);
+    final alreadySubscribed = context.l10n.subscriptionAlreadySubscribed;
     try {
       final repository = ref.read(subscriptionRepositoryProvider);
       final url = action == PaywallAction.manage
@@ -50,9 +53,7 @@ class _SubscriptionTileState extends ConsumerState<SubscriptionTile> {
       await ref.read(urlOpenerProvider).open(url);
     } on AlreadySubscribed {
       ref.invalidate(mySubscriptionProvider);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Ya tienes una suscripción.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(alreadySubscribed)));
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
     } finally {
@@ -62,6 +63,7 @@ class _SubscriptionTileState extends ConsumerState<SubscriptionTile> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(mySubscriptionProvider);
     if (state is! AsyncData<Subscription?>) return const SizedBox.shrink();
     final subscription = state.value;
@@ -70,17 +72,17 @@ class _SubscriptionTileState extends ConsumerState<SubscriptionTile> {
     // again or fix the card), so the extras can be unlocked from here.
     final action = subscription != null && subscription.hasAccess
         ? PaywallAction.manage
-        : paywallFor(subscription).action;
+        : paywallReasonFor(subscription).action;
     final label = switch (action) {
-      PaywallAction.startTrial => 'Probar gratis',
-      PaywallAction.subscribe => 'Suscribirme',
-      PaywallAction.manage => 'Gestionar',
+      PaywallAction.startTrial => l10n.subscriptionTryFree,
+      PaywallAction.subscribe => l10n.subscriptionSubscribe,
+      PaywallAction.manage => l10n.subscriptionManage,
     };
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.workspace_premium_outlined),
-      title: const Text('Extras'),
-      subtitle: Text(subscriptionSummary(subscription)),
+      title: Text(l10n.subscriptionTileTitle),
+      subtitle: Text(subscriptionSummary(subscription, l10n)),
       trailing: TextButton(
         onPressed: _opening ? null : () => _open(action),
         child: Text(label),

@@ -905,5 +905,277 @@
     "placeholders": {
       "max": {"type": "int"}
     }
-  }
+  },
+  "adminSignInTitle": "Acceso de administración",
+  "adminNotAdmin": "Esta cuenta no es de administración.",
+  "adminSectionOverview": "Resumen",
+  "adminSectionUsers": "Usuarios",
+  "adminSectionFlats": "Pisos",
+  "adminSectionInvoices": "Facturas",
+  "adminSectionActivity": "Actividad",
+  "adminRefresh": "Actualizar",
+  "adminSubtitle": "Administración",
+  "adminTrendUp": "+{percent} %",
+  "@adminTrendUp": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "adminTrendDown": "−{percent} %",
+  "@adminTrendDown": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "adminSignupCount": "{count, plural, =1{1 alta} other{{count} altas}}",
+  "@adminSignupCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminChartEuroAxis": "{euros} €",
+  "@adminChartEuroAxis": {
+    "placeholders": {
+      "euros": {"type": "int"}
+    }
+  },
+  "adminChartSignups": "Altas por mes",
+  "adminChartExpenses": "Gastos por mes",
+  "adminChartLast12Months": "Últimos 12 meses",
+  "adminKpiNewUsers": "{count, plural, =1{1 nuevo en 30 días} other{{count} nuevos en 30 días}}",
+  "@adminKpiNewUsers": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminKpiFlatsActive": "{count, plural, =1{1 activo} other{{count} activos}}",
+  "@adminKpiFlatsActive": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminKpiFlatsUpcoming": "{count, plural, =1{1 próximo} other{{count} próximos}}",
+  "@adminKpiFlatsUpcoming": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminKpiFlatsArchived": "{count, plural, =1{1 archivado} other{{count} archivados}}",
+  "@adminKpiFlatsArchived": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminKpiExpensesMonth": "Gastos este mes",
+  "adminKpiNoExpensesLastMonth": "Sin gastos el mes anterior",
+  "adminKpiVsLastMonth": "{trend} frente al mes anterior",
+  "@adminKpiVsLastMonth": {
+    "placeholders": {
+      "trend": {"type": "String"}
+    }
+  },
+  "adminKpiOpenIssues": "Averías abiertas",
+  "adminKpiExpensesTotal": "{count, plural, other{{count} gastos registrados en total}}",
+  "@adminKpiExpensesTotal": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminKpiBlocked": "Cuentas bloqueadas",
+  "adminKpiNobodyBlocked": "Nadie bloqueado",
+  "adminKpiBlockedDetail": "Sin acceso hasta que las desbloquees",
+  "adminRecentActivity": "Actividad reciente",
+  "adminViewAll": "Ver todo",
+  "adminNoModeration": "Todavía no hay acciones de moderación.",
+  "adminActivityLoadFailed": "No se ha podido cargar la actividad.",
+  "adminAuditBlockUser": "Bloqueó a {name}",
+  "@adminAuditBlockUser": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminAuditUnblockUser": "Desbloqueó a {name}",
+  "@adminAuditUnblockUser": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminAuditDeleteUser": "Eliminó la cuenta de {name}",
+  "@adminAuditDeleteUser": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminAuditArchiveFlat": "Archivó «{name}»",
+  "@adminAuditArchiveFlat": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminAuditReopenFlat": "Reabrió «{name}»",
+  "@adminAuditReopenFlat": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminAuditDeleteFlat": "Eliminó «{name}»",
+  "@adminAuditDeleteFlat": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminDeletedAccount": "Cuenta eliminada",
+  "adminFilterAll": "Todos ({count})",
+  "@adminFilterAll": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminFilterActive": "Activos ({count})",
+  "@adminFilterActive": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminFilterBlocked": "Bloqueados ({count})",
+  "@adminFilterBlocked": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminFilterUpcoming": "Próximos ({count})",
+  "@adminFilterUpcoming": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminFilterArchived": "Archivados ({count})",
+  "@adminFilterArchived": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminUsersSearch": "Buscar por nombre o correo",
+  "adminUsersNoMatch": "Ningún usuario coincide.",
+  "adminBlockTitle": "¿Bloquear a {name}?",
+  "@adminBlockTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminBlockBody": "No podrá iniciar sesión ni abrir sus pisos hasta que lo desbloquees. Sus datos se conservan.",
+  "adminBlock": "Bloquear",
+  "adminUnblock": "Desbloquear",
+  "adminDeleteUserTitle": "¿Eliminar la cuenta de {name}?",
+  "@adminDeleteUserTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminDeleteUserBody": "No podrá volver a entrar. Los pisos que comparte se quedan con sus compañeros y conservan sus gastos; los pisos donde está solo se borran. No se puede deshacer.",
+  "adminDeleteAccount": "Eliminar cuenta",
+  "adminStatusAdmin": "Admin",
+  "adminStatusBlocked": "Bloqueado",
+  "adminStatusActive": "Activo",
+  "adminStatusUpcoming": "Próximo",
+  "adminStatusArchived": "Archivado",
+  "adminFlatCount": "{count, plural, =1{1 piso} other{{count} pisos}}",
+  "@adminFlatCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminMemberCount": "{count, plural, =1{1 miembro} other{{count} miembros}}",
+  "@adminMemberCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminColumnName": "Nombre",
+  "adminColumnJoined": "Alta",
+  "adminColumnLastSignIn": "Último acceso",
+  "adminColumnStatus": "Estado",
+  "adminColumnFlat": "Piso",
+  "adminColumnOwner": "Dueño",
+  "adminColumnMembers": "Miembros",
+  "adminColumnExpenses": "Gastos",
+  "adminColumnAmount": "Importe",
+  "adminColumnPeriod": "Periodo",
+  "adminNever": "Nunca",
+  "adminFlatsSearch": "Buscar por piso o dueño",
+  "adminFlatsNoMatch": "Ningún piso coincide.",
+  "adminDeleteFlatTitle": "¿Eliminar «{title}»?",
+  "@adminDeleteFlatTitle": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "adminDeleteFlatBody": "Se borran el piso, sus miembros, gastos, agenda, averías y documentos. No se puede deshacer.",
+  "adminActions": "Acciones",
+  "adminReopen": "Reabrir",
+  "adminArchive": "Archivar",
+  "adminNoOwner": "Sin dueño",
+  "adminInvoiceEmailed": "{status} · enviada por correo",
+  "@adminInvoiceEmailed": {
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "adminInvoicesSearch": "Buscar por número, nombre o correo",
+  "adminInvoicesSummary": "{count, plural, other{{count} facturas}} · cobrado {amount}. Las facturas emitidas no se pueden borrar.",
+  "@adminInvoicesSummary": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "adminNoInvoices": "No hay facturas.",
+  "invoicesTitle": "Mis facturas",
+  "invoicesIntro": "Te enviamos cada factura por correo cuando se paga. Aquí las tienes todas.",
+  "invoicesEmpty": "Todavía no tienes facturas. Aparecerán aquí cuando pagues la suscripción Premium.",
+  "invoicesInvoiceNumber": "Factura {number}",
+  "@invoicesInvoiceNumber": {
+    "placeholders": {
+      "number": {"type": "String"}
+    }
+  },
+  "invoicesDownloadPdf": "Descargar PDF",
+  "invoicesStatusOpen": "Pendiente",
+  "invoicesStatusPaid": "Pagada",
+  "invoicesStatusVoid": "Anulada",
+  "invoicesStatusUncollectible": "Impagada",
+  "subscriptionTrialTitle": "Prueba los extras gratis",
+  "subscriptionTrialBody": "Los extras, como el cierre del periodo, son gratis durante 30 días. Después cuestan 1 € al mes y puedes cancelar cuando quieras.",
+  "subscriptionTrialAction": "Empezar la prueba gratis",
+  "subscriptionPausedTitle": "La suscripción está en pausa",
+  "subscriptionPausedBody": "Reanúdala en Stripe para volver a usar los extras.",
+  "subscriptionPausedAction": "Gestionar la suscripción",
+  "subscriptionPaymentFailedTitle": "No se ha podido cobrar la suscripción",
+  "subscriptionPaymentFailedBody": "Actualiza la tarjeta para volver a usar los extras.",
+  "subscriptionPaymentFailedAction": "Actualizar la tarjeta",
+  "subscriptionTrialEndedTitle": "Tu prueba ha terminado",
+  "subscriptionEndedTitle": "Tu suscripción ha terminado",
+  "subscriptionSubscribeBody": "Suscríbete por 1 € al mes para seguir usando los extras. Puedes cancelar cuando quieras.",
+  "subscriptionSubscribeAction": "Suscribirme por 1 € al mes",
+  "subscriptionSummaryNone": "Sin suscripción",
+  "subscriptionSummaryInactive": "Inactiva",
+  "subscriptionSummaryTrial": "Prueba gratis hasta el {date}",
+  "@subscriptionSummaryTrial": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "subscriptionSummaryRenews": "Activa · 1 € al mes, se renueva el {date}",
+  "@subscriptionSummaryRenews": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "subscriptionSummaryActive": "Activa",
+  "subscriptionAlreadySubscribed": "Ya tienes una suscripción.",
+  "subscriptionStripeNote": "El pago se hace en Stripe, en modo de prueba.",
+  "subscriptionTileTitle": "Extras",
+  "subscriptionTryFree": "Probar gratis",
+  "subscriptionSubscribe": "Suscribirme",
+  "subscriptionManage": "Gestionar"
 }
