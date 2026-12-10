@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// A photo from a private bucket, shown through a signed [url].
 ///
 /// While [url] is null (still being signed) or the image loads, it shows a
@@ -38,7 +40,7 @@ class RemotePhoto extends StatelessWidget {
           child: Icon(
             Icons.broken_image_outlined,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
-            semanticLabel: 'No se ha podido cargar la foto',
+            semanticLabel: context.l10n.corePhotoLoadFailed,
           ),
         ),
       ),

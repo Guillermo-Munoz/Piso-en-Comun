@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/language_sheet.dart';
 import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import 'google_sign_in_button.dart';
 
 const welcomeLightImage = 'assets/images/welcome_light.png';
@@ -160,8 +161,7 @@ class _Intro extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'La agenda, los gastos y los documentos del piso, '
-          'en un solo sitio.',
+          context.l10n.authTagline,
           style: textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -174,7 +174,7 @@ class _Intro extends StatelessWidget {
           child: GlowButton(
             onPressed: () => context.push('/login'),
             icon: Icons.arrow_forward,
-            label: 'Inicio',
+            label: context.l10n.authWelcomeStart,
           ),
         ),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../domain/auth_failure.dart';
 import 'auth_messages.dart';
 import 'auth_providers.dart';
@@ -59,7 +60,7 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const _GoogleMark(),
-          label: const Text('Continuar con Google'),
+          label: Text(context.l10n.authContinueWithGoogle),
         ),
       ),
     );

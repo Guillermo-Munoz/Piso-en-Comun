@@ -1,25 +1,24 @@
+import '../../../l10n/l10n.dart';
 import '../domain/auth_failure.dart';
 
-String authFailureMessage(AuthFailure failure) => switch (failure) {
-  AuthFailure.invalidCredentials =>
-    'El correo o la contraseña no son correctos.',
-  AuthFailure.emailNotConfirmed =>
-    'Confirma tu correo con el enlace que te enviamos antes de entrar.',
-  AuthFailure.emailAlreadyRegistered => 'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.',
-  AuthFailure.weakPassword =>
-    'La contraseña es demasiado débil. Prueba con una más larga.',
-  AuthFailure.samePassword =>
-    'La nueva contraseña debe ser distinta de la anterior.',
-  AuthFailure.invalidEmail => 'Ese correo no es válido.',
-  AuthFailure.invalidOrExpiredCode =>
-    'El código no es válido o ha caducado. Pide uno nuevo.',
-  AuthFailure.accountBlocked => 'Tu cuenta está bloqueada. Escribe a la administración de la app si crees que es un error.',
-  AuthFailure.rateLimited =>
-    'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.',
-  AuthFailure.sessionExpired =>
-    'Tu sesión ha caducado. Vuelve a iniciar sesión.',
-  AuthFailure.network =>
-    'No hay conexión. Comprueba tu red y vuelve a intentarlo.',
-  AuthFailure.googleFailed => 'No se ha podido entrar con Google. Vuelve a intentarlo o entra con tu correo.',
-  AuthFailure.unknown => 'Algo ha fallado. Inténtalo de nuevo.',
-};
+/// The message for a failed sign-in, sign-up or recovery step, in the app's
+/// language.
+String authFailureMessage(AuthFailure failure) {
+  final l10n = currentL10n;
+  return switch (failure) {
+    AuthFailure.invalidCredentials => l10n.authFailureInvalidCredentials,
+    AuthFailure.emailNotConfirmed => l10n.authFailureEmailNotConfirmed,
+    AuthFailure.emailAlreadyRegistered =>
+      l10n.authFailureEmailAlreadyRegistered,
+    AuthFailure.weakPassword => l10n.authFailureWeakPassword,
+    AuthFailure.samePassword => l10n.authFailureSamePassword,
+    AuthFailure.invalidEmail => l10n.coreErrorInvalidEmail,
+    AuthFailure.invalidOrExpiredCode => l10n.authFailureInvalidOrExpiredCode,
+    AuthFailure.accountBlocked => l10n.authFailureAccountBlocked,
+    AuthFailure.rateLimited => l10n.authFailureRateLimited,
+    AuthFailure.sessionExpired => l10n.coreErrorSessionExpired,
+    AuthFailure.network => l10n.coreErrorNoConnection,
+    AuthFailure.googleFailed => l10n.authFailureGoogleFailed,
+    AuthFailure.unknown => l10n.coreErrorUnknown,
+  };
+}

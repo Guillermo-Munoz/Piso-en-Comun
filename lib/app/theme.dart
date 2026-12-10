@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/widgets/glow.dart';
 import '../features/agenda/domain/activity.dart';
 import '../features/flats/domain/flat.dart';
+import '../l10n/l10n.dart';
 
 /// The one family used across the app, from display to body text.
 const appFont = 'Outfit';
@@ -12,7 +13,6 @@ const appFont = 'Outfit';
 /// colours and member colours stay the same.
 enum AppPalette {
   aurora(
-    label: 'Aurora',
     accent: [Color(0xFF7C3AED), Color(0xFFC026D3), Color(0xFFF472B6)],
     dark: _PaletteTone(
       primary: Color(0xFFD38BFF),
@@ -34,7 +34,6 @@ enum AppPalette {
     ),
   ),
   ocean(
-    label: 'Océano',
     accent: [Color(0xFF2563EB), Color(0xFF0EA5E9), Color(0xFF22D3EE)],
     dark: _PaletteTone(
       primary: Color(0xFF7CC4FF),
@@ -56,7 +55,6 @@ enum AppPalette {
     ),
   ),
   ember(
-    label: 'Brasa',
     accent: [Color(0xFFF43F5E), Color(0xFFF97316), Color(0xFFFBBF24)],
     dark: _PaletteTone(
       primary: Color(0xFFFF9E7A),
@@ -78,7 +76,6 @@ enum AppPalette {
     ),
   ),
   jade(
-    label: 'Jade',
     accent: [Color(0xFF059669), Color(0xFF10B981), Color(0xFFA3E635)],
     dark: _PaletteTone(
       primary: Color(0xFF6EE7B7),
@@ -101,13 +98,22 @@ enum AppPalette {
   );
 
   const AppPalette({
-    required this.label,
     required this.accent,
     required this.dark,
     required this.light,
   });
 
-  final String label;
+  /// The palette's name in the app's language, for code without a
+  /// [BuildContext]; widgets use [labelIn].
+  String get label => labelIn(currentL10n);
+
+  /// The palette's name in [l10n]'s language.
+  String labelIn(AppLocalizations l10n) => switch (this) {
+    aurora => l10n.appPaletteAurora,
+    ocean => l10n.appPaletteOcean,
+    ember => l10n.appPaletteEmber,
+    jade => l10n.appPaletteJade,
+  };
 
   /// The palette's signature gradient, left to right.
   final List<Color> accent;

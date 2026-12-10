@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/appearance.dart';
-import '../../../core/errors/error_view.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/auth_failure.dart';
 import 'auth_messages.dart';
 import 'brand_header.dart';
@@ -75,22 +75,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: Form(
         key: _formKey,
         child: FormPage(
-          title: 'Iniciar sesión',
+          title: context.l10n.authLoginTitle,
           showTitle: false,
           children: [
             if (widget.sessionExpired)
               Card(
                 color: Theme.of(context).colorScheme.secondaryContainer,
-                child: const ListTile(
-                  leading: Icon(Icons.lock_clock),
-                  title: Text(sessionExpiredMessage),
+                child: ListTile(
+                  leading: const Icon(Icons.lock_clock),
+                  title: Text(context.l10n.coreErrorSessionExpired),
                 ),
               ),
             const BrandHeader(),
             TextFormField(
               key: const Key('email'),
               controller: _email,
-              decoration: const InputDecoration(labelText: 'Correo'),
+              decoration: InputDecoration(
+                labelText: context.l10n.authEmailLabel,
+              ),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
@@ -99,7 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             PasswordField(
               key: const Key('password'),
               controller: _password,
-              labelText: 'Contraseña',
+              labelText: context.l10n.authPasswordLabel,
               autofillHints: const [AutofillHints.password],
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submit(),
@@ -108,29 +110,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             CheckboxListTile(
               value: _remember,
               onChanged: (value) => setState(() => _remember = value ?? false),
-              title: const Text('Recordarme'),
-              subtitle: const Text(
-                'Guarda tu correo en este móvil y deja que Android guarde la '
-                'contraseña en su gestor.',
-              ),
+              title: Text(context.l10n.authRememberMe),
+              subtitle: Text(context.l10n.authRememberMeHint),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
             ),
             if (_error != null) FormErrorText(_error!),
             SubmitButton(
               key: const Key('submit'),
-              label: 'Entrar',
+              label: context.l10n.authSignIn,
               submitting: _submitting,
               onPressed: _submit,
             ),
             const GoogleSignInButton(),
             TextButton(
               onPressed: () => context.push('/forgot-password'),
-              child: const Text('¿Has olvidado la contraseña?'),
+              child: Text(context.l10n.authForgotPassword),
             ),
             OutlinedButton(
               onPressed: () => context.push('/register'),
-              child: const Text('Crear una cuenta'),
+              child: Text(context.l10n.authCreateAccountLink),
             ),
           ],
         ),

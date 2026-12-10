@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// A password form field with an eye button that shows or hides what was
 /// typed, so a long password can be checked before sending it.
 class PasswordField extends StatefulWidget {
@@ -42,7 +44,9 @@ class _PasswordFieldState extends State<PasswordField> {
         labelText: widget.labelText,
         helperText: widget.helperText,
         suffixIcon: IconButton(
-          tooltip: _obscured ? 'Mostrar contraseña' : 'Ocultar contraseña',
+          tooltip: _obscured
+              ? context.l10n.corePasswordShow
+              : context.l10n.corePasswordHide,
           icon: Icon(
             _obscured
                 ? Icons.visibility_outlined

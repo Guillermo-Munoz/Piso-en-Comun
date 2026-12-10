@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 
 /// The app's welcome: four magnets drop onto the door one after another and
 /// settle with a bounce above the name. Still when animations are off.
@@ -79,7 +80,7 @@ class _BrandHeaderState extends State<BrandHeader>
         ),
         const SizedBox(height: 6),
         Text(
-          'La agenda, los gastos y los documentos del piso, en un solo sitio.',
+          context.l10n.authTagline,
           style: textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../errors/error_view.dart';
 
 /// Shows an [AsyncValue] with its loading and error states. When a reload
@@ -62,13 +63,12 @@ class StaleDataBanner extends StatelessWidget {
         child: ListTile(
           leading: Icon(Icons.sync_problem, color: colors.onErrorContainer),
           title: Text(
-            'No se han podido cargar los últimos cambios. '
-            '${userMessageFor(error)}',
+            context.l10n.coreRefreshFailed(userMessageFor(error)),
             style: TextStyle(color: colors.onErrorContainer),
           ),
           trailing: TextButton(
             onPressed: onRetry,
-            child: const Text('Reintentar'),
+            child: Text(context.l10n.coreRetry),
           ),
         ),
       ),

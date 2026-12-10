@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_providers.dart';
+import '../../l10n/l10n.dart';
 import 'error_messages.dart';
 import 'session_errors.dart';
 
@@ -42,10 +43,13 @@ class ErrorView extends ConsumerWidget {
                     if (context.mounted) context.go('/login?expired=1');
                   }
                 },
-                child: const Text('Volver a iniciar sesión'),
+                child: Text(context.l10n.coreSignInAgain),
               )
             else
-              FilledButton(onPressed: onRetry, child: const Text('Reintentar')),
+              FilledButton(
+                onPressed: onRetry,
+                child: Text(context.l10n.coreRetry),
+              ),
           ],
         ),
       ),

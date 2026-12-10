@@ -32,14 +32,14 @@ class ProfileScreen extends ConsumerWidget {
     return switch (profile) {
       AsyncValue(value: final Profile value) => _ProfileForm(profile: value),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(title: const Text('Perfil')),
+        appBar: AppBar(title: Text(context.l10n.profileTitle)),
         body: ErrorView(
           error: error,
           onRetry: () => ref.invalidate(currentProfileProvider),
         ),
       ),
       _ => Scaffold(
-        appBar: AppBar(title: const Text('Perfil')),
+        appBar: AppBar(title: Text(context.l10n.profileTitle)),
         body: const Center(child: CircularProgressIndicator()),
       ),
     };
@@ -82,7 +82,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       if (!mounted) return;
       ref.invalidate(currentProfileProvider);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Nombre guardado.')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.profileNameSaved)));
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     } finally {
@@ -136,20 +136,20 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     return Form(
       key: _formKey,
       child: FormPage(
-        title: 'Perfil',
+        title: context.l10n.profileTitle,
         children: [
           _ProfilePhoto(profile: widget.profile),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.alternate_email),
-            title: const Text('Correo'),
+            title: Text(context.l10n.authEmailLabel),
             subtitle: Text(email),
           ),
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(
-              labelText: 'Nombre visible',
-              helperText: 'Es el nombre que verán tus compañeros de piso.',
+            decoration: InputDecoration(
+              labelText: context.l10n.authDisplayNameLabel,
+              helperText: context.l10n.authDisplayNameHelper,
             ),
             textCapitalization: TextCapitalization.words,
             maxLength: maxDisplayNameLength,
@@ -159,7 +159,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           ),
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
-            label: 'Guardar nombre',
+            label: context.l10n.profileSaveName,
             submitting: _saving,
             onPressed: _save,
           ),
@@ -176,14 +176,14 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.receipt_long_outlined),
-            title: const Text('Mis facturas'),
+            title: Text(context.l10n.profileInvoices),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/invoices'),
           ),
           OutlinedButton.icon(
             onPressed: _signingOut ? null : _signOut,
             icon: const Icon(Icons.logout),
-            label: const Text('Cerrar sesión'),
+            label: Text(context.l10n.profileSignOut),
           ),
           TextButton.icon(
             onPressed: _deleting ? null : _deleteAccount,
@@ -196,7 +196,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.delete_forever_outlined),
-            label: const Text('Eliminar cuenta'),
+            label: Text(context.l10n.profileDeleteAccount),
           ),
         ],
       ),
@@ -231,6 +231,7 @@ class _ProfilePhotoState extends ConsumerState<_ProfilePhoto> {
   Future<void> _change() async {
     if (_busy) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       final source = await showPhotoSourceSheet(context);
       if (source == null || !mounted) return;
@@ -247,7 +248,7 @@ class _ProfilePhotoState extends ConsumerState<_ProfilePhoto> {
             },
           );
       _refresh();
-      messenger.showSnackBar(const SnackBar(content: Text('Foto cambiada.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.profilePhotoChanged)));
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
     } finally {
@@ -258,11 +259,12 @@ class _ProfilePhotoState extends ConsumerState<_ProfilePhoto> {
   Future<void> _remove() async {
     if (_busy) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     setState(() => _removing = true);
     try {
       await ref.read(profileRepositoryProvider).removePhoto();
       _refresh();
-      messenger.showSnackBar(const SnackBar(content: Text('Foto quitada.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.profilePhotoRemoved)));
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(userMessageFor(error))));
     } finally {
@@ -295,7 +297,7 @@ class _ProfilePhotoState extends ConsumerState<_ProfilePhoto> {
             TextButton.icon(
               onPressed: _busy ? null : _change,
               icon: const Icon(Icons.add_a_photo_outlined),
-              label: const Text('Cambiar foto'),
+              label: Text(context.l10n.profileChangePhoto),
             ),
             if (hasPhoto)
               TextButton.icon(
@@ -306,12 +308,12 @@ class _ProfilePhotoState extends ConsumerState<_ProfilePhoto> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.no_photography_outlined),
-                label: const Text('Quitar foto'),
+                label: Text(context.l10n.profileRemovePhoto),
               ),
           ],
         ),
         Text(
-          'Solo la ven tus compañeros de piso.',
+          context.l10n.profilePhotoVisibility,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -326,23 +328,14 @@ class _DeleteAccountDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AlertDialog(
-      title: const Text('¿Eliminar tu cuenta?'),
-      content: const SingleChildScrollView(
-        child: Text(
-          'Se borrarán tu correo, tu contraseña, tu nombre y tu foto.\n\n'
-          'Los pisos en los que estás solo se eliminarán con todo su '
-          'contenido.\n\n'
-          'En los pisos compartidos, tus gastos, actividades y documentos se '
-          'quedan para que los balances de tus compañeros no cambien, y '
-          'aparecerás como «Cuenta eliminada». Si eres el propietario, el '
-          'rol pasa a otro miembro.\n\n'
-          'Esta acción no se puede deshacer.',
-        ),
+      title: Text(context.l10n.profileDeleteTitle),
+      content: SingleChildScrollView(
+        child: Text(context.l10n.profileDeleteBody),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancelar'),
+          child: Text(context.l10n.coreCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -350,7 +343,7 @@ class _DeleteAccountDialog extends StatelessWidget {
             foregroundColor: colors.onError,
           ),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Eliminar'),
+          child: Text(context.l10n.coreDelete),
         ),
       ],
     );

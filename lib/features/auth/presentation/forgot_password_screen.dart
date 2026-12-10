@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/auth_failure.dart';
 import 'auth_messages.dart';
 import 'auth_providers.dart';
@@ -80,7 +81,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Contraseña actualizada.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.authPasswordUpdated)));
       context.go('/flats');
     });
   }
@@ -91,14 +92,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       return Form(
         key: _emailForm,
         child: FormPage(
-          title: 'Recuperar contraseña',
+          title: context.l10n.authRecoverTitle,
           children: [
-            const Text(
-              'Te enviaremos un código por correo para elegir una contraseña nueva.',
-            ),
+            Text(context.l10n.authRecoverIntro),
             TextFormField(
               controller: _email,
-              decoration: const InputDecoration(labelText: 'Correo'),
+              decoration: InputDecoration(
+                labelText: context.l10n.authEmailLabel,
+              ),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.done,
@@ -107,7 +108,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
             if (_error != null) FormErrorText(_error!),
             SubmitButton(
-              label: 'Enviar código',
+              label: context.l10n.authSendCode,
               submitting: _submitting,
               onPressed: _sendCode,
             ),
@@ -119,12 +120,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return Form(
       key: _resetForm,
       child: FormPage(
-        title: 'Nueva contraseña',
+        title: context.l10n.authNewPasswordTitle,
         children: [
-          Text('Hemos enviado un código a ${_email.text.trim()}.'),
+          Text(context.l10n.authCodeSentTo(_email.text.trim())),
           TextFormField(
             controller: _code,
-            decoration: const InputDecoration(labelText: 'Código del correo'),
+            decoration: InputDecoration(labelText: context.l10n.authCodeLabel),
             keyboardType: TextInputType.number,
             autofillHints: const [AutofillHints.oneTimeCode],
             textInputAction: TextInputAction.next,
@@ -132,15 +133,15 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
           PasswordField(
             controller: _password,
-            labelText: 'Contraseña nueva',
-            helperText: 'Al menos $minPasswordLength caracteres.',
+            labelText: context.l10n.authNewPasswordLabel,
+            helperText: context.l10n.authPasswordHelper(minPasswordLength),
             autofillHints: const [AutofillHints.newPassword],
             textInputAction: TextInputAction.next,
             validator: validateNewPassword,
           ),
           PasswordField(
             controller: _confirmation,
-            labelText: 'Repite la contraseña',
+            labelText: context.l10n.authRepeatPassword,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _resetPassword(),
             validator: (value) =>
@@ -148,7 +149,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
-            label: 'Cambiar contraseña',
+            label: context.l10n.authChangePassword,
             submitting: _submitting,
             onPressed: _resetPassword,
           ),
@@ -160,7 +161,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     _codeVerified = false;
                     _error = null;
                   }),
-            child: const Text('No me ha llegado: volver a enviar'),
+            child: Text(context.l10n.authResendCode),
           ),
         ],
       ),

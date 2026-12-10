@@ -3,5 +3,195 @@
   "languageTitle": "Idioma",
   "@languageTitle": {
     "description": "Title of the language picker and tooltip of its button."
-  }
+  },
+
+  "appAppearanceTitle": "Apariencia",
+  "@appAppearanceTitle": {
+    "description": "Title of the appearance picker and tooltip of its button."
+  },
+  "appAppearanceMode": "Modo",
+  "@appAppearanceMode": {
+    "description": "Section of the appearance picker: light, dark or system mode."
+  },
+  "appAppearanceLight": "Claro",
+  "appAppearanceDark": "Oscuro",
+  "appAppearanceSystem": "Sistema",
+  "appAppearancePalette": "Paleta",
+  "@appAppearancePalette": {
+    "description": "Section of the appearance picker with the accent colour palettes."
+  },
+  "appPaletteSemantics": "Paleta {name}",
+  "@appPaletteSemantics": {
+    "description": "Screen reader label of a palette swatch.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "appPaletteAurora": "Aurora",
+  "appPaletteOcean": "Océano",
+  "appPaletteEmber": "Brasa",
+  "appPaletteJade": "Jade",
+
+  "coreRetry": "Reintentar",
+  "coreCancel": "Cancelar",
+  "coreDelete": "Eliminar",
+  "coreSignInAgain": "Volver a iniciar sesión",
+  "coreRefreshFailed": "No se han podido cargar los últimos cambios. {message}",
+  "@coreRefreshFailed": {
+    "description": "Banner shown when a reload fails while older data stays on screen.",
+    "placeholders": {
+      "message": {"type": "String"}
+    }
+  },
+  "corePhotoTake": "Hacer una foto",
+  "corePhotoFromGallery": "Elegir de la galería",
+  "corePhotoLoadFailed": "No se ha podido cargar la foto",
+  "corePasswordShow": "Mostrar contraseña",
+  "corePasswordHide": "Ocultar contraseña",
+
+  "coreErrorSessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+  "coreErrorNotFound": "No existe o ya no tienes acceso.",
+  "coreErrorNoConnection": "No hay conexión. Comprueba tu red y vuelve a intentarlo.",
+  "coreErrorFileTooLarge": "El archivo supera los 10 MB.",
+  "coreErrorFileType": "Solo se admiten archivos PDF, JPEG o PNG.",
+  "coreErrorFileFailed": "No se ha podido completar la operación con el archivo. Inténtalo de nuevo.",
+  "coreErrorInvalidData": "Algún dato no cumple las reglas, por ejemplo un texto demasiado largo. Revísalo y vuelve a intentarlo.",
+  "coreErrorNoPermission": "No tienes permiso para hacer este cambio.",
+  "coreErrorNotSaved": "No se ha podido guardar: puede que ya no tengas permiso o que el piso se haya archivado. Vuelve a cargar la pantalla.",
+  "coreErrorUnknown": "Algo ha fallado. Inténtalo de nuevo.",
+  "coreErrorNotAppAdmin": "Esta acción es solo para la administración de la app.",
+  "coreErrorCannotBlockSelf": "No puedes bloquear tu propia cuenta.",
+  "coreErrorCannotBlockAdmin": "No se puede bloquear a otra cuenta de administración.",
+  "coreErrorCannotDeleteSelf": "No puedes eliminar tu propia cuenta desde aquí.",
+  "coreErrorCannotDeleteAdmin": "No se puede eliminar otra cuenta de administración.",
+  "coreErrorUserNotFound": "Esa cuenta ya no existe.",
+  "coreErrorFlatNotFound": "Ese piso ya no existe.",
+  "coreErrorFlatArchived": "El piso está archivado: solo se puede consultar.",
+  "coreErrorInvalidDates": "La fecha de fin no puede ser anterior a la de inicio.",
+  "coreErrorInvitationNotFound": "El código no es válido. Revísalo o pide uno nuevo.",
+  "coreErrorInvitationWrongAccount": "Esta invitación es para otra cuenta. Inicia sesión con el correo al que se envió.",
+  "coreErrorInvitationUsed": "Esta invitación ya se ha usado.",
+  "coreErrorInvitationRevoked": "El propietario ha revocado esta invitación.",
+  "coreErrorInvitationExpired": "Esta invitación ha caducado. Pide una nueva al propietario del piso.",
+  "coreErrorAlreadyMember": "Esa persona ya es miembro del piso.",
+  "coreErrorEmailNotConfirmed": "Confirma tu correo con el enlace que te enviamos antes de unirte a un piso.",
+  "coreErrorInvalidEmail": "Ese correo no es válido.",
+  "coreErrorInvalidRole": "Solo se puede invitar como editor o lector.",
+  "coreErrorMemberNotFound": "Ese miembro ya no está en el piso.",
+  "coreErrorActivityOutsidePeriod": "El día está fuera del periodo del piso.",
+  "coreErrorInvalidAmount": "El importe debe ser mayor que cero.",
+  "coreErrorSplitEmpty": "Elige al menos una persona para el reparto.",
+  "coreErrorSplitDuplicate": "Una persona aparece dos veces en el reparto.",
+  "coreErrorSplitNegative": "Ningún importe del reparto puede ser negativo.",
+  "coreErrorSplitSumMismatch": "El reparto no suma el total del gasto.",
+  "coreErrorPayerNotMember": "Quien pagó ya no es miembro del piso.",
+  "coreErrorParticipantNotMember": "Alguien del reparto ya no es miembro del piso.",
+  "coreErrorNotExpenseAuthor": "Solo puedes cambiar los gastos que registraste.",
+  "coreErrorExpenseNotFound": "Este gasto ya no existe.",
+  "coreErrorExpenseIdTaken": "Ese gasto ya existe. Vuelve a cargar la pantalla y revisa la lista.",
+  "coreErrorInvalidDayOfMonth": "Elige un día del mes entre el 1 y el 28.",
+  "coreErrorInvalidMonth": "El mes elegido no es válido.",
+  "coreErrorItemsEmpty": "Marca al menos un gasto para generar.",
+  "coreErrorTemplateNotFound": "Esta plantilla ya no existe.",
+  "coreErrorDocumentFileMissing": "El archivo no llegó a subirse entero. Vuelve a intentarlo.",
+  "coreErrorDocumentNotFound": "Este documento ya no existe.",
+  "coreErrorPhotoUploadFailed": "La foto no se ha subido bien. Vuelve a intentarlo.",
+  "coreErrorNotDocumentAuthor": "Solo puedes eliminar los documentos que subiste.",
+  "coreErrorIssuePhotoMissing": "La foto no llegó a subirse entera. Vuelve a intentarlo.",
+  "coreErrorIssueNotFound": "Esta avería ya no existe.",
+  "coreErrorNotIssueAuthor": "Solo puedes eliminar las averías que avisaste.",
+  "coreErrorFlatDatesExcludeActivities": "Hay actividades fuera de las nuevas fechas. Muévelas o bórralas antes de cambiar el periodo.",
+
+  "authTagline": "La agenda, los gastos y los documentos del piso, en un solo sitio.",
+  "authWelcomeStart": "Inicio",
+  "@authWelcomeStart": {
+    "description": "Welcome screen button that opens the sign-in form."
+  },
+  "authContinueWithGoogle": "Continuar con Google",
+  "authLoginTitle": "Iniciar sesión",
+  "authEmailLabel": "Correo",
+  "authPasswordLabel": "Contraseña",
+  "authRememberMe": "Recordarme",
+  "authRememberMeHint": "Guarda tu correo en este móvil y deja que Android guarde la contraseña en su gestor.",
+  "authSignIn": "Entrar",
+  "authForgotPassword": "¿Has olvidado la contraseña?",
+  "authCreateAccountLink": "Crear una cuenta",
+  "authRegisterTitle": "Crear cuenta",
+  "authCheckEmailTitle": "Revisa tu correo",
+  "authConfirmationSent": "Te hemos enviado un enlace a {email} para confirmar la cuenta. Después, inicia sesión.",
+  "@authConfirmationSent": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "authGoToLogin": "Ir a iniciar sesión",
+  "authDisplayNameLabel": "Nombre visible",
+  "authDisplayNameHelper": "Es el nombre que verán tus compañeros de piso.",
+  "authPasswordHelper": "Al menos {min} caracteres.",
+  "@authPasswordHelper": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "authRepeatPassword": "Repite la contraseña",
+  "authRecoverTitle": "Recuperar contraseña",
+  "authRecoverIntro": "Te enviaremos un código por correo para elegir una contraseña nueva.",
+  "authSendCode": "Enviar código",
+  "authNewPasswordTitle": "Nueva contraseña",
+  "authCodeSentTo": "Hemos enviado un código a {email}.",
+  "@authCodeSentTo": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "authCodeLabel": "Código del correo",
+  "authNewPasswordLabel": "Contraseña nueva",
+  "authChangePassword": "Cambiar contraseña",
+  "authResendCode": "No me ha llegado: volver a enviar",
+  "authPasswordUpdated": "Contraseña actualizada.",
+
+  "authEmailRequired": "Introduce tu correo.",
+  "authEmailInvalid": "Introduce un correo válido.",
+  "authPasswordRequired": "Introduce tu contraseña.",
+  "authNewPasswordRequired": "Introduce una contraseña.",
+  "authPasswordTooShort": "La contraseña debe tener al menos {min} caracteres.",
+  "@authPasswordTooShort": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "authPasswordsMismatch": "Las contraseñas no coinciden.",
+  "authNameRequired": "Introduce tu nombre.",
+  "authNameTooLong": "El nombre no puede superar los {max} caracteres.",
+  "@authNameTooLong": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "authCodeRequired": "Introduce el código del correo.",
+  "authCodeInvalid": "Revisa el código: son entre 6 y 10 números.",
+
+  "authFailureInvalidCredentials": "El correo o la contraseña no son correctos.",
+  "authFailureEmailNotConfirmed": "Confirma tu correo con el enlace que te enviamos antes de entrar.",
+  "authFailureEmailAlreadyRegistered": "Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.",
+  "authFailureWeakPassword": "La contraseña es demasiado débil. Prueba con una más larga.",
+  "authFailureSamePassword": "La nueva contraseña debe ser distinta de la anterior.",
+  "authFailureInvalidOrExpiredCode": "El código no es válido o ha caducado. Pide uno nuevo.",
+  "authFailureAccountBlocked": "Tu cuenta está bloqueada. Escribe a la administración de la app si crees que es un error.",
+  "authFailureRateLimited": "Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.",
+  "authFailureGoogleFailed": "No se ha podido entrar con Google. Vuelve a intentarlo o entra con tu correo.",
+
+  "profileTitle": "Perfil",
+  "profileNameSaved": "Nombre guardado.",
+  "profileSaveName": "Guardar nombre",
+  "profileInvoices": "Mis facturas",
+  "profileSignOut": "Cerrar sesión",
+  "profileDeleteAccount": "Eliminar cuenta",
+  "profilePhotoChanged": "Foto cambiada.",
+  "profilePhotoRemoved": "Foto quitada.",
+  "profileChangePhoto": "Cambiar foto",
+  "profileRemovePhoto": "Quitar foto",
+  "profilePhotoVisibility": "Solo la ven tus compañeros de piso.",
+  "profileDeleteTitle": "¿Eliminar tu cuenta?",
+  "profileDeleteBody": "Se borrarán tu correo, tu contraseña, tu nombre y tu foto.\n\nLos pisos en los que estás solo se eliminarán con todo su contenido.\n\nEn los pisos compartidos, tus gastos, actividades y documentos se quedan para que los balances de tus compañeros no cambien, y aparecerás como «Cuenta eliminada». Si eres el propietario, el rol pasa a otro miembro.\n\nEsta acción no se puede deshacer."
 }

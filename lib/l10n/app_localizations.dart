@@ -103,6 +103,810 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Idioma'**
   String get languageTitle;
+
+  /// Title of the appearance picker and tooltip of its button.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get appAppearanceTitle;
+
+  /// Section of the appearance picker: light, dark or system mode.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo'**
+  String get appAppearanceMode;
+
+  /// No description provided for @appAppearanceLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get appAppearanceLight;
+
+  /// No description provided for @appAppearanceDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get appAppearanceDark;
+
+  /// No description provided for @appAppearanceSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get appAppearanceSystem;
+
+  /// Section of the appearance picker with the accent colour palettes.
+  ///
+  /// In es, this message translates to:
+  /// **'Paleta'**
+  String get appAppearancePalette;
+
+  /// Screen reader label of a palette swatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Paleta {name}'**
+  String appPaletteSemantics(String name);
+
+  /// No description provided for @appPaletteAurora.
+  ///
+  /// In es, this message translates to:
+  /// **'Aurora'**
+  String get appPaletteAurora;
+
+  /// No description provided for @appPaletteOcean.
+  ///
+  /// In es, this message translates to:
+  /// **'Océano'**
+  String get appPaletteOcean;
+
+  /// No description provided for @appPaletteEmber.
+  ///
+  /// In es, this message translates to:
+  /// **'Brasa'**
+  String get appPaletteEmber;
+
+  /// No description provided for @appPaletteJade.
+  ///
+  /// In es, this message translates to:
+  /// **'Jade'**
+  String get appPaletteJade;
+
+  /// No description provided for @coreRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get coreRetry;
+
+  /// No description provided for @coreCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get coreCancel;
+
+  /// No description provided for @coreDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get coreDelete;
+
+  /// No description provided for @coreSignInAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a iniciar sesión'**
+  String get coreSignInAgain;
+
+  /// Banner shown when a reload fails while older data stays on screen.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido cargar los últimos cambios. {message}'**
+  String coreRefreshFailed(String message);
+
+  /// No description provided for @corePhotoTake.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer una foto'**
+  String get corePhotoTake;
+
+  /// No description provided for @corePhotoFromGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get corePhotoFromGallery;
+
+  /// No description provided for @corePhotoLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar la foto'**
+  String get corePhotoLoadFailed;
+
+  /// No description provided for @corePasswordShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get corePasswordShow;
+
+  /// No description provided for @corePasswordHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get corePasswordHide;
+
+  /// No description provided for @coreErrorSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión ha caducado. Vuelve a iniciar sesión.'**
+  String get coreErrorSessionExpired;
+
+  /// No description provided for @coreErrorNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No existe o ya no tienes acceso.'**
+  String get coreErrorNotFound;
+
+  /// No description provided for @coreErrorNoConnection.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión. Comprueba tu red y vuelve a intentarlo.'**
+  String get coreErrorNoConnection;
+
+  /// No description provided for @coreErrorFileTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo supera los 10 MB.'**
+  String get coreErrorFileTooLarge;
+
+  /// No description provided for @coreErrorFileType.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se admiten archivos PDF, JPEG o PNG.'**
+  String get coreErrorFileType;
+
+  /// No description provided for @coreErrorFileFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido completar la operación con el archivo. Inténtalo de nuevo.'**
+  String get coreErrorFileFailed;
+
+  /// No description provided for @coreErrorInvalidData.
+  ///
+  /// In es, this message translates to:
+  /// **'Algún dato no cumple las reglas, por ejemplo un texto demasiado largo. Revísalo y vuelve a intentarlo.'**
+  String get coreErrorInvalidData;
+
+  /// No description provided for @coreErrorNoPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para hacer este cambio.'**
+  String get coreErrorNoPermission;
+
+  /// No description provided for @coreErrorNotSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido guardar: puede que ya no tengas permiso o que el piso se haya archivado. Vuelve a cargar la pantalla.'**
+  String get coreErrorNotSaved;
+
+  /// No description provided for @coreErrorUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo ha fallado. Inténtalo de nuevo.'**
+  String get coreErrorUnknown;
+
+  /// No description provided for @coreErrorNotAppAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción es solo para la administración de la app.'**
+  String get coreErrorNotAppAdmin;
+
+  /// No description provided for @coreErrorCannotBlockSelf.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes bloquear tu propia cuenta.'**
+  String get coreErrorCannotBlockSelf;
+
+  /// No description provided for @coreErrorCannotBlockAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede bloquear a otra cuenta de administración.'**
+  String get coreErrorCannotBlockAdmin;
+
+  /// No description provided for @coreErrorCannotDeleteSelf.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes eliminar tu propia cuenta desde aquí.'**
+  String get coreErrorCannotDeleteSelf;
+
+  /// No description provided for @coreErrorCannotDeleteAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede eliminar otra cuenta de administración.'**
+  String get coreErrorCannotDeleteAdmin;
+
+  /// No description provided for @coreErrorUserNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa cuenta ya no existe.'**
+  String get coreErrorUserNotFound;
+
+  /// No description provided for @coreErrorFlatNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese piso ya no existe.'**
+  String get coreErrorFlatNotFound;
+
+  /// No description provided for @coreErrorFlatArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'El piso está archivado: solo se puede consultar.'**
+  String get coreErrorFlatArchived;
+
+  /// No description provided for @coreErrorInvalidDates.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha de fin no puede ser anterior a la de inicio.'**
+  String get coreErrorInvalidDates;
+
+  /// No description provided for @coreErrorInvitationNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'El código no es válido. Revísalo o pide uno nuevo.'**
+  String get coreErrorInvitationNotFound;
+
+  /// No description provided for @coreErrorInvitationWrongAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta invitación es para otra cuenta. Inicia sesión con el correo al que se envió.'**
+  String get coreErrorInvitationWrongAccount;
+
+  /// No description provided for @coreErrorInvitationUsed.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta invitación ya se ha usado.'**
+  String get coreErrorInvitationUsed;
+
+  /// No description provided for @coreErrorInvitationRevoked.
+  ///
+  /// In es, this message translates to:
+  /// **'El propietario ha revocado esta invitación.'**
+  String get coreErrorInvitationRevoked;
+
+  /// No description provided for @coreErrorInvitationExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta invitación ha caducado. Pide una nueva al propietario del piso.'**
+  String get coreErrorInvitationExpired;
+
+  /// No description provided for @coreErrorAlreadyMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa persona ya es miembro del piso.'**
+  String get coreErrorAlreadyMember;
+
+  /// No description provided for @coreErrorEmailNotConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo con el enlace que te enviamos antes de unirte a un piso.'**
+  String get coreErrorEmailNotConfirmed;
+
+  /// No description provided for @coreErrorInvalidEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo no es válido.'**
+  String get coreErrorInvalidEmail;
+
+  /// No description provided for @coreErrorInvalidRole.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se puede invitar como editor o lector.'**
+  String get coreErrorInvalidRole;
+
+  /// No description provided for @coreErrorMemberNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese miembro ya no está en el piso.'**
+  String get coreErrorMemberNotFound;
+
+  /// No description provided for @coreErrorActivityOutsidePeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'El día está fuera del periodo del piso.'**
+  String get coreErrorActivityOutsidePeriod;
+
+  /// No description provided for @coreErrorInvalidAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'El importe debe ser mayor que cero.'**
+  String get coreErrorInvalidAmount;
+
+  /// No description provided for @coreErrorSplitEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos una persona para el reparto.'**
+  String get coreErrorSplitEmpty;
+
+  /// No description provided for @coreErrorSplitDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'Una persona aparece dos veces en el reparto.'**
+  String get coreErrorSplitDuplicate;
+
+  /// No description provided for @coreErrorSplitNegative.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún importe del reparto puede ser negativo.'**
+  String get coreErrorSplitNegative;
+
+  /// No description provided for @coreErrorSplitSumMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'El reparto no suma el total del gasto.'**
+  String get coreErrorSplitSumMismatch;
+
+  /// No description provided for @coreErrorPayerNotMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Quien pagó ya no es miembro del piso.'**
+  String get coreErrorPayerNotMember;
+
+  /// No description provided for @coreErrorParticipantNotMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien del reparto ya no es miembro del piso.'**
+  String get coreErrorParticipantNotMember;
+
+  /// No description provided for @coreErrorNotExpenseAuthor.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo puedes cambiar los gastos que registraste.'**
+  String get coreErrorNotExpenseAuthor;
+
+  /// No description provided for @coreErrorExpenseNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Este gasto ya no existe.'**
+  String get coreErrorExpenseNotFound;
+
+  /// No description provided for @coreErrorExpenseIdTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese gasto ya existe. Vuelve a cargar la pantalla y revisa la lista.'**
+  String get coreErrorExpenseIdTaken;
+
+  /// No description provided for @coreErrorInvalidDayOfMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un día del mes entre el 1 y el 28.'**
+  String get coreErrorInvalidDayOfMonth;
+
+  /// No description provided for @coreErrorInvalidMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'El mes elegido no es válido.'**
+  String get coreErrorInvalidMonth;
+
+  /// No description provided for @coreErrorItemsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca al menos un gasto para generar.'**
+  String get coreErrorItemsEmpty;
+
+  /// No description provided for @coreErrorTemplateNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta plantilla ya no existe.'**
+  String get coreErrorTemplateNotFound;
+
+  /// No description provided for @coreErrorDocumentFileMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no llegó a subirse entero. Vuelve a intentarlo.'**
+  String get coreErrorDocumentFileMissing;
+
+  /// No description provided for @coreErrorDocumentNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Este documento ya no existe.'**
+  String get coreErrorDocumentNotFound;
+
+  /// No description provided for @coreErrorPhotoUploadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto no se ha subido bien. Vuelve a intentarlo.'**
+  String get coreErrorPhotoUploadFailed;
+
+  /// No description provided for @coreErrorNotDocumentAuthor.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo puedes eliminar los documentos que subiste.'**
+  String get coreErrorNotDocumentAuthor;
+
+  /// No description provided for @coreErrorIssuePhotoMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto no llegó a subirse entera. Vuelve a intentarlo.'**
+  String get coreErrorIssuePhotoMissing;
+
+  /// No description provided for @coreErrorIssueNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta avería ya no existe.'**
+  String get coreErrorIssueNotFound;
+
+  /// No description provided for @coreErrorNotIssueAuthor.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo puedes eliminar las averías que avisaste.'**
+  String get coreErrorNotIssueAuthor;
+
+  /// No description provided for @coreErrorFlatDatesExcludeActivities.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay actividades fuera de las nuevas fechas. Muévelas o bórralas antes de cambiar el periodo.'**
+  String get coreErrorFlatDatesExcludeActivities;
+
+  /// No description provided for @authTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'La agenda, los gastos y los documentos del piso, en un solo sitio.'**
+  String get authTagline;
+
+  /// Welcome screen button that opens the sign-in form.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio'**
+  String get authWelcomeStart;
+
+  /// No description provided for @authContinueWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get authContinueWithGoogle;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get authLoginTitle;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get authEmailLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authRememberMe.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordarme'**
+  String get authRememberMe;
+
+  /// No description provided for @authRememberMeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda tu correo en este móvil y deja que Android guarde la contraseña en su gestor.'**
+  String get authRememberMeHint;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar'**
+  String get authSignIn;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Has olvidado la contraseña?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authCreateAccountLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear una cuenta'**
+  String get authCreateAccountLink;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authCheckEmailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu correo'**
+  String get authCheckEmailTitle;
+
+  /// No description provided for @authConfirmationSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Te hemos enviado un enlace a {email} para confirmar la cuenta. Después, inicia sesión.'**
+  String authConfirmationSent(String email);
+
+  /// No description provided for @authGoToLogin.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a iniciar sesión'**
+  String get authGoToLogin;
+
+  /// No description provided for @authDisplayNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre visible'**
+  String get authDisplayNameLabel;
+
+  /// No description provided for @authDisplayNameHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Es el nombre que verán tus compañeros de piso.'**
+  String get authDisplayNameHelper;
+
+  /// No description provided for @authPasswordHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos {min} caracteres.'**
+  String authPasswordHelper(int min);
+
+  /// No description provided for @authRepeatPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la contraseña'**
+  String get authRepeatPassword;
+
+  /// No description provided for @authRecoverTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar contraseña'**
+  String get authRecoverTitle;
+
+  /// No description provided for @authRecoverIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código por correo para elegir una contraseña nueva.'**
+  String get authRecoverIntro;
+
+  /// No description provided for @authSendCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar código'**
+  String get authSendCode;
+
+  /// No description provided for @authNewPasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get authNewPasswordTitle;
+
+  /// No description provided for @authCodeSentTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hemos enviado un código a {email}.'**
+  String authCodeSentTo(String email);
+
+  /// No description provided for @authCodeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código del correo'**
+  String get authCodeLabel;
+
+  /// No description provided for @authNewPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña nueva'**
+  String get authNewPasswordLabel;
+
+  /// No description provided for @authChangePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get authChangePassword;
+
+  /// No description provided for @authResendCode.
+  ///
+  /// In es, this message translates to:
+  /// **'No me ha llegado: volver a enviar'**
+  String get authResendCode;
+
+  /// No description provided for @authPasswordUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actualizada.'**
+  String get authPasswordUpdated;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce tu correo.'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un correo válido.'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce tu contraseña.'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authNewPasswordRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce una contraseña.'**
+  String get authNewPasswordRequired;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener al menos {min} caracteres.'**
+  String authPasswordTooShort(int min);
+
+  /// No description provided for @authPasswordsMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden.'**
+  String get authPasswordsMismatch;
+
+  /// No description provided for @authNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce tu nombre.'**
+  String get authNameRequired;
+
+  /// No description provided for @authNameTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre no puede superar los {max} caracteres.'**
+  String authNameTooLong(int max);
+
+  /// No description provided for @authCodeRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce el código del correo.'**
+  String get authCodeRequired;
+
+  /// No description provided for @authCodeInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el código: son entre 6 y 10 números.'**
+  String get authCodeInvalid;
+
+  /// No description provided for @authFailureInvalidCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo o la contraseña no son correctos.'**
+  String get authFailureInvalidCredentials;
+
+  /// No description provided for @authFailureEmailNotConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo con el enlace que te enviamos antes de entrar.'**
+  String get authFailureEmailNotConfirmed;
+
+  /// No description provided for @authFailureEmailAlreadyRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.'**
+  String get authFailureEmailAlreadyRegistered;
+
+  /// No description provided for @authFailureWeakPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña es demasiado débil. Prueba con una más larga.'**
+  String get authFailureWeakPassword;
+
+  /// No description provided for @authFailureSamePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'La nueva contraseña debe ser distinta de la anterior.'**
+  String get authFailureSamePassword;
+
+  /// No description provided for @authFailureInvalidOrExpiredCode.
+  ///
+  /// In es, this message translates to:
+  /// **'El código no es válido o ha caducado. Pide uno nuevo.'**
+  String get authFailureInvalidOrExpiredCode;
+
+  /// No description provided for @authFailureAccountBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está bloqueada. Escribe a la administración de la app si crees que es un error.'**
+  String get authFailureAccountBlocked;
+
+  /// No description provided for @authFailureRateLimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.'**
+  String get authFailureRateLimited;
+
+  /// No description provided for @authFailureGoogleFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido entrar con Google. Vuelve a intentarlo o entra con tu correo.'**
+  String get authFailureGoogleFailed;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get profileTitle;
+
+  /// No description provided for @profileNameSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre guardado.'**
+  String get profileNameSaved;
+
+  /// No description provided for @profileSaveName.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar nombre'**
+  String get profileSaveName;
+
+  /// No description provided for @profileInvoices.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis facturas'**
+  String get profileInvoices;
+
+  /// No description provided for @profileSignOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get profileSignOut;
+
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get profileDeleteAccount;
+
+  /// No description provided for @profilePhotoChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto cambiada.'**
+  String get profilePhotoChanged;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto quitada.'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profileRemovePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get profileRemovePhoto;
+
+  /// No description provided for @profilePhotoVisibility.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo la ven tus compañeros de piso.'**
+  String get profilePhotoVisibility;
+
+  /// No description provided for @profileDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar tu cuenta?'**
+  String get profileDeleteTitle;
+
+  /// No description provided for @profileDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrarán tu correo, tu contraseña, tu nombre y tu foto.\n\nLos pisos en los que estás solo se eliminarán con todo su contenido.\n\nEn los pisos compartidos, tus gastos, actividades y documentos se quedan para que los balances de tus compañeros no cambien, y aparecerás como «Cuenta eliminada». Si eres el propietario, el rol pasa a otro miembro.\n\nEsta acción no se puede deshacer.'**
+  String get profileDeleteBody;
 }
 
 class _AppLocalizationsDelegate

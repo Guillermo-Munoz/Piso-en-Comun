@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
 import 'auth_messages.dart';
@@ -65,17 +66,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     if (_confirmationSent) {
       return FormPage(
-        title: 'Revisa tu correo',
+        title: context.l10n.authCheckEmailTitle,
         children: [
           const Icon(Icons.mark_email_read_outlined, size: 56),
           Text(
-            'Te hemos enviado un enlace a ${_email.text.trim()} para '
-            'confirmar la cuenta. Después, inicia sesión.',
+            context.l10n.authConfirmationSent(_email.text.trim()),
             textAlign: TextAlign.center,
           ),
           FilledButton(
             onPressed: () => context.go('/login'),
-            child: const Text('Ir a iniciar sesión'),
+            child: Text(context.l10n.authGoToLogin),
           ),
         ],
       );
@@ -84,13 +84,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Form(
       key: _formKey,
       child: FormPage(
-        title: 'Crear cuenta',
+        title: context.l10n.authRegisterTitle,
         children: [
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(
-              labelText: 'Nombre visible',
-              helperText: 'Es el nombre que verán tus compañeros de piso.',
+            decoration: InputDecoration(
+              labelText: context.l10n.authDisplayNameLabel,
+              helperText: context.l10n.authDisplayNameHelper,
             ),
             textCapitalization: TextCapitalization.words,
             autofillHints: const [AutofillHints.name],
@@ -100,7 +100,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
           TextFormField(
             controller: _email,
-            decoration: const InputDecoration(labelText: 'Correo'),
+            decoration: InputDecoration(labelText: context.l10n.authEmailLabel),
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
@@ -108,15 +108,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
           PasswordField(
             controller: _password,
-            labelText: 'Contraseña',
-            helperText: 'Al menos $minPasswordLength caracteres.',
+            labelText: context.l10n.authPasswordLabel,
+            helperText: context.l10n.authPasswordHelper(minPasswordLength),
             autofillHints: const [AutofillHints.newPassword],
             textInputAction: TextInputAction.next,
             validator: validateNewPassword,
           ),
           PasswordField(
             controller: _confirmation,
-            labelText: 'Repite la contraseña',
+            labelText: context.l10n.authRepeatPassword,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _submit(),
             validator: (value) =>
@@ -124,7 +124,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
-            label: 'Crear cuenta',
+            label: context.l10n.authRegisterTitle,
             submitting: _submitting,
             onPressed: _submit,
           ),

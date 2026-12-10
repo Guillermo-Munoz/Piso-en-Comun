@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/widgets/glow.dart';
+import '../l10n/l10n.dart';
 import 'appearance.dart';
 import 'theme.dart';
 
@@ -12,7 +13,7 @@ class AppearanceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'Apariencia',
+      tooltip: context.l10n.appAppearanceTitle,
       icon: const Icon(Icons.palette_outlined),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
@@ -34,6 +35,7 @@ class AppearanceSheet extends ConsumerWidget {
     final appearance = ref.watch(appearanceProvider);
     final controller = ref.read(appearanceProvider.notifier);
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -41,27 +43,27 @@ class AppearanceSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Apariencia', style: textTheme.headlineSmall),
+            Text(l10n.appAppearanceTitle, style: textTheme.headlineSmall),
             const SizedBox(height: 20),
-            Text('Modo', style: textTheme.titleMedium),
+            Text(l10n.appAppearanceMode, style: textTheme.titleMedium),
             const SizedBox(height: 10),
             SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ThemeMode.light,
-                  icon: Icon(Icons.light_mode_outlined),
-                  label: Text('Claro'),
+                  icon: const Icon(Icons.light_mode_outlined),
+                  label: Text(l10n.appAppearanceLight),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
-                  icon: Icon(Icons.dark_mode_outlined),
-                  label: Text('Oscuro'),
+                  icon: const Icon(Icons.dark_mode_outlined),
+                  label: Text(l10n.appAppearanceDark),
                 ),
                 ButtonSegment(
                   value: ThemeMode.system,
-                  icon: Icon(Icons.brightness_auto_outlined),
-                  label: Text('Sistema'),
+                  icon: const Icon(Icons.brightness_auto_outlined),
+                  label: Text(l10n.appAppearanceSystem),
                 ),
               ],
               selected: {appearance.mode},
@@ -69,7 +71,7 @@ class AppearanceSheet extends ConsumerWidget {
                   controller.setMode(selection.single),
             ),
             const SizedBox(height: 24),
-            Text('Paleta', style: textTheme.titleMedium),
+            Text(l10n.appAppearancePalette, style: textTheme.titleMedium),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -105,10 +107,11 @@ class _PaletteSwatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Paleta ${palette.label}',
+      label: l10n.appPaletteSemantics(palette.labelIn(l10n)),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -155,7 +158,7 @@ class _PaletteSwatch extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                palette.label,
+                palette.labelIn(l10n),
                 style: textTheme.labelLarge?.copyWith(
                   color: selected ? colors.onSurface : colors.onSurfaceVariant,
                 ),
