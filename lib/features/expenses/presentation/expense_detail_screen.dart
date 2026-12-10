@@ -7,6 +7,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/expense.dart';
@@ -36,19 +37,16 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Eliminar el gasto?'),
-        content: Text(
-          '«${expense.title}» y su reparto desaparecerán y el balance se '
-          'recalculará.',
-        ),
+        title: Text(context.l10n.expensesDeleteTitle),
+        content: Text(context.l10n.expensesDeleteBody(expense.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.coreCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
+            child: Text(context.l10n.coreDelete),
           ),
         ],
       ),
@@ -81,9 +79,10 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
         ?.permissions;
     final userId = ref.watch(currentUserProvider)?.id ?? '';
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Gasto')),
+      appBar: AppBar(title: Text(l10n.expensesDetailTitle)),
       body: AsyncContent(
         value: expenses,
         onRetry: () => refreshExpenses(ref, widget.flatId),
@@ -92,9 +91,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
               .where((e) => e.id == widget.expenseId)
               .firstOrNull;
           if (expense == null) {
-            return const Center(
-              child: Text('Este gasto ya no existe o no tienes acceso.'),
-            );
+            return Center(child: Text(l10n.expensesNotFound));
           }
           final names = {for (final m in members) m.userId: m.displayName};
           final canEdit =
@@ -114,17 +111,17 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
               ),
               const SizedBox(height: 8),
               Text(formatLongDate(expense.date)),
-              Text(expenseCategoryLabel(expense.category)),
-              Text('Pagó ${names[expense.paidBy] ?? '…'}'),
+              Text(expenseCategoryLabel(expense.category, l10n)),
+              Text(l10n.expensesPaidByName(names[expense.paidBy] ?? '…')),
               Text(
-                'Registrado por ${names[expense.createdBy] ?? '…'}',
+                l10n.expensesRecordedBy(names[expense.createdBy] ?? '…'),
                 style: textTheme.bodySmall,
               ),
               const Divider(height: 32),
               Text(
                 expense.splitMode == SplitMode.equal
-                    ? 'Reparto a partes iguales'
-                    : 'Reparto por importes',
+                    ? l10n.expensesSplitEqualTitle
+                    : l10n.expensesSplitCustomTitle,
                 style: textTheme.titleMedium,
               ),
               for (final (name, cents) in shareLines(expense, members))
@@ -140,12 +137,12 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                     '/flats/${widget.flatId}/expenses/${expense.id}/edit',
                   ),
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Editar'),
+                  label: Text(l10n.expensesEdit),
                 ),
                 TextButton.icon(
                   onPressed: _deleting ? null : () => _delete(expense),
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Eliminar gasto'),
+                  label: Text(l10n.expensesDeleteExpense),
                 ),
               ],
             ],

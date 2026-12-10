@@ -8,6 +8,7 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/expense.dart';
@@ -27,7 +28,10 @@ class ExpenseFormScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(flatMembersProvider(flatId));
     final expenses = ref.watch(expensesProvider(flatId));
-    final title = expenseId == null ? 'Nuevo gasto' : 'Editar gasto';
+    final l10n = context.l10n;
+    final title = expenseId == null
+        ? l10n.expensesNewExpense
+        : l10n.expensesEditExpense;
 
     final failed = members.hasError
         ? members
@@ -58,9 +62,7 @@ class ExpenseFormScreen extends ConsumerWidget {
       if (initial == null) {
         return Scaffold(
           appBar: AppBar(title: Text(title)),
-          body: const Center(
-            child: Text('Este gasto ya no existe o no tienes acceso.'),
-          ),
+          body: Center(child: Text(l10n.expensesNotFound)),
         );
       }
     }
@@ -167,12 +169,13 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
 
   String? _validateAmount(String? value) {
     final text = (value ?? '').trim();
-    if (text.isEmpty) return 'Introduce el importe.';
+    final l10n = context.l10n;
+    if (text.isEmpty) return l10n.expensesAmountRequired;
     final cents = tryParseEurosToCents(text);
-    if (cents == null) return 'Escribe un importe como 12,50.';
-    if (cents <= 0) return 'El importe debe ser mayor que cero.';
+    if (cents == null) return l10n.expensesAmountInvalid(expenseAmountExample);
+    if (cents <= 0) return l10n.coreErrorInvalidAmount;
     if (cents > maxExpenseCents) {
-      return 'El importe no puede superar ${formatCents(maxExpenseCents)}.';
+      return l10n.expensesAmountTooLarge(formatCents(maxExpenseCents));
     }
     return null;
   }
@@ -202,7 +205,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
       refreshExpenses(ref, widget.flatId);
       final messenger = ScaffoldMessenger.of(context);
       context.pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Gasto guardado.')));
+      messenger.showSnackBar(
+        SnackBar(content: Text(context.l10n.expensesSaved)),
+      );
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
     } finally {
@@ -215,28 +220,29 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
     final shares = {
       for (final share in _split.shares) share.memberId: share.amountCents,
     };
+    final l10n = context.l10n;
     return Form(
       key: _formKey,
       child: FormPage(
-        title: _isEditing ? 'Editar gasto' : 'Nuevo gasto',
+        title: _isEditing ? l10n.expensesEditExpense : l10n.expensesNewExpense,
         children: [
           TextFormField(
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Concepto'),
+            decoration: InputDecoration(labelText: l10n.expensesConceptLabel),
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             maxLength: 100,
             validator: (value) {
               final text = (value ?? '').trim();
-              if (text.isEmpty) return 'Introduce el concepto.';
+              if (text.isEmpty) return l10n.expensesConceptRequired;
               return null;
             },
           ),
           TextFormField(
             controller: _amount,
-            decoration: const InputDecoration(
-              labelText: 'Importe (€)',
-              hintText: '12,50',
+            decoration: InputDecoration(
+              labelText: l10n.expensesAmountLabel,
+              hintText: expenseAmountExample,
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: _validateAmount,
@@ -247,21 +253,22 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             ),
           ),
           DateField(
-            label: 'Fecha',
+            label: l10n.expensesDateLabel,
             value: _date,
-            validator: (date) => date == null ? 'Elige la fecha.' : null,
+            validator: (date) =>
+                date == null ? l10n.expensesDateRequired : null,
             onChanged: (date) => setState(() => _date = date),
           ),
           DropdownButtonFormField<ExpenseCategory>(
             // Long option labels must not widen the form on small screens.
             isExpanded: true,
             initialValue: _category,
-            decoration: const InputDecoration(labelText: 'Categoría'),
+            decoration: InputDecoration(labelText: l10n.expensesCategoryLabel),
             items: [
               for (final category in ExpenseCategory.values)
                 DropdownMenuItem(
                   value: category,
-                  child: Text(expenseCategoryLabel(category)),
+                  child: Text(expenseCategoryLabel(category, l10n)),
                 ),
             ],
             onChanged: (value) => setState(() => _category = value!),
@@ -271,9 +278,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             // Long option labels must not widen the form on small screens.
             isExpanded: true,
             initialValue: _paidBy,
-            decoration: const InputDecoration(
-              labelText: 'Pagado por',
-              hintText: 'Elige quién pagó',
+            decoration: InputDecoration(
+              labelText: l10n.expensesPaidByLabel,
+              hintText: l10n.expensesPaidByHint,
             ),
             items: [
               for (final member in widget.members)
@@ -282,7 +289,8 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                   child: Text(member.displayName),
                 ),
             ],
-            validator: (value) => value == null ? 'Elige quién pagó.' : null,
+            validator: (value) =>
+                value == null ? l10n.expensesPaidByRequired : null,
             onChanged: (value) => setState(() => _paidBy = value),
           ),
           // Chips wrap to a new line on narrow screens instead of
@@ -291,9 +299,9 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (mode, label) in const [
-                (SplitMode.equal, 'A partes iguales'),
-                (SplitMode.custom, 'Personalizado'),
+              for (final (mode, label) in [
+                (SplitMode.equal, l10n.expensesSplitEqual),
+                (SplitMode.custom, l10n.expensesSplitCustom),
               ])
                 ChoiceChip(
                   label: Text(label),
@@ -304,10 +312,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
             ],
           ),
           if (_split.mode == SplitMode.equal) ...[
-            const Text(
-              'Marca quién participa. Si sobran céntimos, se asignan en el '
-              'orden en que marques a las personas.',
-            ),
+            Text(l10n.expensesSplitEqualHint),
             for (final member in widget.members)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
@@ -320,10 +325,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                     setState(() => _split = _split.toggle(member.userId)),
               ),
           ] else ...[
-            const Text(
-              'Escribe lo que corresponde a cada persona. Deja vacío a quien '
-              'no participa.',
-            ),
+            Text(l10n.expensesSplitCustomHint),
             for (final member in widget.members)
               TextFormField(
                 controller: _customAmounts[member.userId],
@@ -335,7 +337,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
                   final text = (value ?? '').trim();
                   if (text.isEmpty) return null;
                   return tryParseEurosToCents(text) == null
-                      ? 'Escribe un importe como 12,50.'
+                      ? l10n.expensesAmountInvalid(expenseAmountExample)
                       : null;
                 },
                 onChanged: (text) => setState(
@@ -350,7 +352,7 @@ class _ExpenseFormState extends ConsumerState<_ExpenseForm> {
           ],
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
-            label: 'Guardar gasto',
+            label: l10n.expensesSaveExpense,
             submitting: _saving,
             // The form only saves when the split adds up to the total.
             onPressed: _split.canSave ? _save : null,

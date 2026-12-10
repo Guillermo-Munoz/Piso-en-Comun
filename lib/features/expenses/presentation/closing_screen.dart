@@ -7,6 +7,7 @@ import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../../profile/presentation/member_avatar.dart';
@@ -30,16 +31,15 @@ class ClosingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final flat = ref.watch(flatProvider(flatId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Cierre del periodo')),
+      appBar: AppBar(title: Text(context.l10n.expensesClosingTitle)),
       body: AsyncContent(
         value: flat,
         onRetry: () => ref.invalidate(flatProvider(flatId)),
         builder: (myFlat) => myFlat.flat.isArchived
             ? ExtrasGate(child: _Closing(flat: myFlat.flat))
-            : const EmptyState(
+            : EmptyState(
                 icon: Icons.lock_clock_outlined,
-                message:
-                    'El cierre estará disponible cuando se archive el piso.',
+                message: context.l10n.expensesClosingUnavailable,
               ),
       ),
     );
@@ -65,6 +65,7 @@ class _Closing extends ConsumerWidget {
     final memberColors = GlowColors.of(context).memberColorsFor(members);
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return AsyncContent(
       value: balance,
@@ -86,11 +87,16 @@ class _Closing extends ConsumerWidget {
             ),
             if (flat.archivedAt case final archivedAt?)
               Text(
-                'Cerrado el ${formatDate(archivedAt)}',
+                l10n.expensesClosedOn(formatDate(archivedAt)),
                 style: textTheme.labelLarge?.copyWith(color: colors.primary),
               ),
             const SizedBox(height: 20),
-            Center(child: Text('Total gastado', style: textTheme.titleMedium)),
+            Center(
+              child: Text(
+                l10n.expensesTotalSpent,
+                style: textTheme.titleMedium,
+              ),
+            ),
             Center(
               child: Text(
                 formatCents(summary.totalCents),
@@ -100,8 +106,7 @@ class _Closing extends ConsumerWidget {
             if (expenseCount != null)
               Center(
                 child: Text(
-                  '$expenseCount '
-                  '${expenseCount == 1 ? 'gasto registrado' : 'gastos registrados'}',
+                  l10n.expensesRecordedCount(expenseCount),
                   style: textTheme.bodyMedium,
                 ),
               ),
@@ -113,11 +118,12 @@ class _Closing extends ConsumerWidget {
                   summary: summary,
                   names: names,
                   expenseCount: expenseCount ?? 0,
+                  l10n: l10n,
                 ),
               ),
             ),
             const SizedBox(height: 24),
-            Text('Saldos finales', style: textTheme.titleLarge),
+            Text(l10n.expensesFinalBalances, style: textTheme.titleLarge),
             const SizedBox(height: 8),
             for (final member in summary.members)
               Card(
@@ -139,27 +145,29 @@ class _Closing extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        balanceLabel(member),
+                        balanceLabel(member, l10n),
                         style: textTheme.labelLarge?.copyWith(
                           color: balanceColor(member.status, context),
                         ),
                       ),
                       Text(
-                        'Ha pagado ${formatCents(member.paidCents)} · '
-                        'Le corresponde ${formatCents(member.assignedCents)}',
+                        l10n.expensesPaidAndShare(
+                          formatCents(member.paidCents),
+                          formatCents(member.assignedCents),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
             const SizedBox(height: 24),
-            Text('Para quedar en paz', style: textTheme.titleLarge),
+            Text(l10n.expensesToSettleUp, style: textTheme.titleLarge),
             const SizedBox(height: 8),
             if (transfers.isEmpty)
-              const Card(
+              Card(
                 child: ListTile(
-                  leading: Icon(Icons.check_circle_outline),
-                  title: Text('Nadie debe nada: el piso está en paz.'),
+                  leading: const Icon(Icons.check_circle_outline),
+                  title: Text(l10n.expensesNobodyOwes),
                 ),
               )
             else
@@ -171,16 +179,17 @@ class _Closing extends ConsumerWidget {
                       color: balanceColor(BalanceStatus.mustPay, context),
                     ),
                     title: Text(
-                      '${name(transfer.fromId)} paga '
-                      '${formatCents(transfer.amountCents)} a '
-                      '${name(transfer.toId)}',
+                      l10n.expensesTransfer(
+                        name(transfer.fromId),
+                        formatCents(transfer.amountCents),
+                        name(transfer.toId),
+                      ),
                     ),
                   ),
                 ),
             const SizedBox(height: 16),
             Text(
-              'Los saldos suman ${formatCents(sum)}: '
-              'el balance cuadra al céntimo.',
+              l10n.expensesBalancesCheck(formatCents(sum)),
               style: textTheme.bodySmall,
             ),
           ],
@@ -207,17 +216,14 @@ class _SharePdfButtonState extends ConsumerState<_SharePdfButton> {
   Future<void> _share() async {
     setState(() => _sharing = true);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final sharer = ref.read(closingPdfSharerProvider);
     try {
       final report = widget.report();
-      await sharer.share(await buildClosingPdf(report), report.fileName);
+      await sharer.share(await buildClosingPdf(report, l10n), report.fileName);
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'No se ha podido compartir el PDF. Vuelve a intentarlo.',
-          ),
-        ),
+        SnackBar(content: Text(l10n.expensesSharePdfFailed)),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -233,6 +239,6 @@ class _SharePdfButtonState extends ConsumerState<_SharePdfButton> {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : const Icon(Icons.picture_as_pdf_outlined),
-    label: const Text('Compartir en PDF'),
+    label: Text(context.l10n.expensesSharePdf),
   );
 }

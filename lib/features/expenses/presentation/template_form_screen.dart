@@ -7,6 +7,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/expense.dart';
@@ -28,7 +29,10 @@ class TemplateFormScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(flatMembersProvider(flatId));
     final templates = ref.watch(expenseTemplatesProvider(flatId));
-    final title = templateId == null ? 'Nueva plantilla' : 'Editar plantilla';
+    final l10n = context.l10n;
+    final title = templateId == null
+        ? l10n.expensesNewTemplate
+        : l10n.expensesEditTemplate;
 
     final failed = members.hasError
         ? members
@@ -62,9 +66,7 @@ class TemplateFormScreen extends ConsumerWidget {
       if (initial == null) {
         return Scaffold(
           appBar: AppBar(title: Text(title)),
-          body: const Center(
-            child: Text('Esta plantilla ya no existe o no tienes acceso.'),
-          ),
+          body: Center(child: Text(l10n.expensesTemplateNotFound)),
         );
       }
     }
@@ -169,12 +171,13 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
 
   String? _validateAmount(String? value) {
     final text = (value ?? '').trim();
-    if (text.isEmpty) return 'Introduce el importe.';
+    final l10n = context.l10n;
+    if (text.isEmpty) return l10n.expensesAmountRequired;
     final cents = tryParseEurosToCents(text);
-    if (cents == null) return 'Escribe un importe como 12,50.';
-    if (cents <= 0) return 'El importe debe ser mayor que cero.';
+    if (cents == null) return l10n.expensesAmountInvalid(expenseAmountExample);
+    if (cents <= 0) return l10n.coreErrorInvalidAmount;
     if (cents > maxExpenseCents) {
-      return 'El importe no puede superar ${formatCents(maxExpenseCents)}.';
+      return l10n.expensesAmountTooLarge(formatCents(maxExpenseCents));
     }
     return null;
   }
@@ -205,7 +208,7 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
       final messenger = ScaffoldMessenger.of(context);
       context.pop();
       messenger.showSnackBar(
-        const SnackBar(content: Text('Plantilla guardada.')),
+        SnackBar(content: Text(context.l10n.expensesTemplateSaved)),
       );
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
@@ -219,28 +222,31 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
     final shares = {
       for (final share in _split.shares) share.memberId: share.amountCents,
     };
+    final l10n = context.l10n;
     return Form(
       key: _formKey,
       child: FormPage(
-        title: _isEditing ? 'Editar plantilla' : 'Nueva plantilla',
+        title: _isEditing
+            ? l10n.expensesEditTemplate
+            : l10n.expensesNewTemplate,
         children: [
           TextFormField(
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Concepto'),
+            decoration: InputDecoration(labelText: l10n.expensesConceptLabel),
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             maxLength: 100,
             validator: (value) {
               final text = (value ?? '').trim();
-              if (text.isEmpty) return 'Introduce el concepto.';
+              if (text.isEmpty) return l10n.expensesConceptRequired;
               return null;
             },
           ),
           TextFormField(
             controller: _amount,
-            decoration: const InputDecoration(
-              labelText: 'Importe (€)',
-              hintText: '12,50',
+            decoration: InputDecoration(
+              labelText: l10n.expensesAmountLabel,
+              hintText: expenseAmountExample,
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: _validateAmount,
@@ -254,12 +260,12 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
             // Long option labels must not widen the form on small screens.
             isExpanded: true,
             initialValue: _category,
-            decoration: const InputDecoration(labelText: 'Categoría'),
+            decoration: InputDecoration(labelText: l10n.expensesCategoryLabel),
             items: [
               for (final category in ExpenseCategory.values)
                 DropdownMenuItem(
                   value: category,
-                  child: Text(expenseCategoryLabel(category)),
+                  child: Text(expenseCategoryLabel(category, l10n)),
                 ),
             ],
             onChanged: (value) => setState(() => _category = value!),
@@ -268,17 +274,20 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
             key: const Key('day-of-month'),
             isExpanded: true,
             initialValue: _day,
-            decoration: const InputDecoration(
-              labelText: 'Día del mes',
-              hintText: 'Elige el día',
-              helperText: 'Del 1 al 28, para que exista en todos los meses.',
+            decoration: InputDecoration(
+              labelText: l10n.expensesDayOfMonthLabel,
+              hintText: l10n.expensesDayOfMonthHint,
+              helperText: l10n.expensesDayOfMonthHelper,
             ),
             items: [
               for (var day = minTemplateDay; day <= maxTemplateDay; day++)
-                DropdownMenuItem(value: day, child: Text('Día $day')),
+                DropdownMenuItem(
+                  value: day,
+                  child: Text(l10n.expensesDayOption(day.toString())),
+                ),
             ],
             validator: (value) =>
-                value == null ? 'Elige el día del mes.' : null,
+                value == null ? l10n.expensesDayOfMonthRequired : null,
             onChanged: (value) => setState(() => _day = value),
           ),
           DropdownButtonFormField<String>(
@@ -286,9 +295,9 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
             // Long option labels must not widen the form on small screens.
             isExpanded: true,
             initialValue: _paidBy,
-            decoration: const InputDecoration(
-              labelText: 'Pagado por',
-              hintText: 'Elige quién paga',
+            decoration: InputDecoration(
+              labelText: l10n.expensesPaidByLabel,
+              hintText: l10n.expensesPayerHint,
             ),
             items: [
               for (final member in widget.members)
@@ -297,7 +306,8 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
                   child: Text(member.displayName),
                 ),
             ],
-            validator: (value) => value == null ? 'Elige quién paga.' : null,
+            validator: (value) =>
+                value == null ? l10n.expensesPayerRequired : null,
             onChanged: (value) => setState(() => _paidBy = value),
           ),
           // Chips wrap to a new line on narrow screens instead of
@@ -306,9 +316,9 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (mode, label) in const [
-                (SplitMode.equal, 'A partes iguales'),
-                (SplitMode.custom, 'Personalizado'),
+              for (final (mode, label) in [
+                (SplitMode.equal, l10n.expensesSplitEqual),
+                (SplitMode.custom, l10n.expensesSplitCustom),
               ])
                 ChoiceChip(
                   label: Text(label),
@@ -319,10 +329,7 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
             ],
           ),
           if (_split.mode == SplitMode.equal) ...[
-            const Text(
-              'Marca quién participa. Si sobran céntimos, se asignan en el '
-              'orden en que marques a las personas.',
-            ),
+            Text(l10n.expensesSplitEqualHint),
             for (final member in widget.members)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
@@ -335,10 +342,7 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
                     setState(() => _split = _split.toggle(member.userId)),
               ),
           ] else ...[
-            const Text(
-              'Escribe lo que corresponde a cada persona. Deja vacío a quien '
-              'no participa.',
-            ),
+            Text(l10n.expensesSplitCustomHint),
             for (final member in widget.members)
               TextFormField(
                 controller: _customAmounts[member.userId],
@@ -350,7 +354,7 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
                   final text = (value ?? '').trim();
                   if (text.isEmpty) return null;
                   return tryParseEurosToCents(text) == null
-                      ? 'Escribe un importe como 12,50.'
+                      ? l10n.expensesAmountInvalid(expenseAmountExample)
                       : null;
                 },
                 onChanged: (text) => setState(
@@ -365,7 +369,7 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
           ],
           if (_error != null) FormErrorText(_error!),
           SubmitButton(
-            label: 'Guardar plantilla',
+            label: l10n.expensesSaveTemplate,
             submitting: _saving,
             // The form only saves when the split adds up to the total.
             onPressed: _split.canSave ? _save : null,

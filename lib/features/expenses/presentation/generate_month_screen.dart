@@ -8,10 +8,12 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/submit_button.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/expense.dart';
 import '../domain/expense_template.dart';
 import '../domain/month_plan.dart';
+import 'expense_labels.dart';
 import 'expenses_providers.dart';
 import 'recurring_providers.dart';
 import 'split_remaining_text.dart';
@@ -96,13 +98,7 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
       );
       final created = results.where((r) => r.created).length;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(switch (created) {
-            0 => 'Ya estaban generados.',
-            1 => 'Se generó 1 gasto.',
-            _ => 'Se generaron $created gastos.',
-          }),
-        ),
+        SnackBar(content: Text(context.l10n.expensesGeneratedCount(created))),
       );
     } catch (error) {
       if (mounted) setState(() => _error = userMessageFor(error));
@@ -113,7 +109,8 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Generar gastos del mes';
+    final l10n = context.l10n;
+    final title = l10n.expensesGenerateMonth;
     final templates = ref.watch(expenseTemplatesProvider(widget.flatId));
     final generated = ref.watch(generatedTemplatesProvider(_runsKey));
     final members = ref.watch(flatMembersProvider(widget.flatId));
@@ -127,7 +124,7 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
         : null;
     if (failed case AsyncError(:final error)) {
       return Scaffold(
-        appBar: AppBar(title: const Text(title)),
+        appBar: AppBar(title: Text(title)),
         body: ErrorView(error: error, onRetry: _reload),
       );
     }
@@ -136,7 +133,7 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
     final memberList = members.value;
     if (templateList == null || generatedMap == null || memberList == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text(title)),
+        appBar: AppBar(title: Text(title)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -150,29 +147,26 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
           children: [
             IconButton(
               icon: const Icon(Icons.chevron_left),
-              tooltip: 'Mes anterior',
+              tooltip: l10n.expensesPreviousMonth,
               onPressed: _generating ? null : () => _changeMonth(-1),
             ),
             Expanded(
               child: Text(
-                monthLabel(_month),
+                planMonthLabel(_month),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
             IconButton(
               icon: const Icon(Icons.chevron_right),
-              tooltip: 'Mes siguiente',
+              tooltip: l10n.expensesNextMonth,
               onPressed: _generating ? null : () => _changeMonth(1),
             ),
           ],
         ),
-        const Text(
-          'Revisa cada gasto y ajusta el importe de este mes si hace falta. '
-          'El importe de la plantilla no cambia.',
-        ),
+        Text(l10n.expensesGenerateIntro),
         if (items.isEmpty)
-          const Text('Aún no hay gastos recurrentes.')
+          Text(l10n.expensesRecurringEmpty)
         else
           for (final (index, item) in items.indexed)
             // Keyed by month: another month's cards start from the templates
@@ -190,7 +184,7 @@ class _GenerateMonthScreenState extends ConsumerState<GenerateMonthScreen> {
             ),
         if (_error != null) FormErrorText(_error!),
         SubmitButton(
-          label: 'Generar gastos',
+          label: l10n.expensesGenerate,
           submitting: _generating,
           onPressed: canGenerate(items) ? _generate : null,
         ),
@@ -219,6 +213,7 @@ class _ItemCard extends StatelessWidget {
     final template = item.template;
     final editor = item.editor;
     final payer = names[template.paidBy] ?? '…';
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     return Card(
       child: Padding(
@@ -236,8 +231,11 @@ class _ItemCard extends StatelessWidget {
               title: Text(template.title),
               subtitle: Text(
                 item.isAlreadyGenerated
-                    ? 'Ya generado este mes'
-                    : 'Paga $payer · ${formatDate(item.dateFor(month))}',
+                    ? l10n.expensesAlreadyGenerated
+                    : l10n.expensesPlanItemSubtitle(
+                        payer,
+                        formatDate(item.dateFor(month)),
+                      ),
               ),
             ),
             if (item.willGenerate) ...[
@@ -245,10 +243,11 @@ class _ItemCard extends StatelessWidget {
                 initialValue: formatCentsForInput(editor.totalCents ?? 0),
                 enabled: enabled,
                 decoration: InputDecoration(
-                  labelText: 'Importe de este mes',
-                  helperText:
-                      'En la plantilla: ${formatCents(template.amountCents)}',
-                  errorText: _amountError(editor.totalCents),
+                  labelText: l10n.expensesMonthAmountLabel,
+                  helperText: l10n.expensesTemplateAmount(
+                    formatCents(template.amountCents),
+                  ),
+                  errorText: _amountError(editor.totalCents, l10n),
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -300,11 +299,11 @@ class _ItemCard extends StatelessWidget {
     );
   }
 
-  String? _amountError(int? cents) {
-    if (cents == null) return 'Escribe un importe como 12,50.';
-    if (cents <= 0) return 'El importe debe ser mayor que cero.';
+  String? _amountError(int? cents, AppLocalizations l10n) {
+    if (cents == null) return l10n.expensesAmountInvalid(expenseAmountExample);
+    if (cents <= 0) return l10n.coreErrorInvalidAmount;
     if (cents > maxExpenseCents) {
-      return 'El importe no puede superar ${formatCents(maxExpenseCents)}.';
+      return l10n.expensesAmountTooLarge(formatCents(maxExpenseCents));
     }
     return null;
   }

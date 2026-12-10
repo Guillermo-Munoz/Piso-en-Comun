@@ -7,6 +7,7 @@ import '../../../core/errors/error_view.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../domain/expense_template.dart';
 import 'expense_labels.dart';
@@ -39,19 +40,16 @@ class _RecurringExpensesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Eliminar la plantilla?'),
-        content: Text(
-          '«${template.title}» dejará de generarse cada mes. Los gastos ya '
-          'generados se conservan.',
-        ),
+        title: Text(context.l10n.expensesDeleteTemplateTitle),
+        content: Text(context.l10n.expensesDeleteTemplateBody(template.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.coreCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
+            child: Text(context.l10n.coreDelete),
           ),
         ],
       ),
@@ -62,8 +60,9 @@ class _RecurringExpensesScreenState
       await ref.read(recurringRepositoryProvider).deleteTemplate(template.id);
       if (!mounted) return;
       refreshTemplates(ref, widget.flatId);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Plantilla eliminada.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.expensesTemplateDeleted)),
+      );
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -87,14 +86,15 @@ class _RecurringExpensesScreenState
     final members =
         ref.watch(flatMembersProvider(widget.flatId)).value ?? const [];
     final names = {for (final m in members) m.userId: m.displayName};
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Gastos recurrentes')),
+      appBar: AppBar(title: Text(l10n.expensesRecurringTitle)),
       floatingActionButton: canManage
           ? GlowButton(
               onPressed: () => context.push('$_base/new'),
               icon: Icons.add,
-              label: 'Nueva plantilla',
+              label: l10n.expensesNewTemplate,
             )
           : null,
       body: AsyncContent(
@@ -106,9 +106,9 @@ class _RecurringExpensesScreenState
             return ref.read(expenseTemplatesProvider(widget.flatId).future);
           },
           child: list.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   icon: Icons.event_repeat,
-                  message: 'Aún no hay gastos recurrentes.',
+                  message: l10n.expensesRecurringEmpty,
                 )
               : ListView(
                   padding: centeredPadding(context, top: 8, bottom: 112),
@@ -119,7 +119,7 @@ class _RecurringExpensesScreenState
                         child: FilledButton.tonalIcon(
                           onPressed: () => context.push('$_base/generate'),
                           icon: const Icon(Icons.playlist_add_check),
-                          label: const Text('Generar gastos del mes'),
+                          label: Text(l10n.expensesGenerateMonth),
                         ),
                       ),
                     for (final (index, template) in list.indexed)
@@ -132,12 +132,15 @@ class _RecurringExpensesScreenState
                               expenseCategoryIcon(template.category),
                               semanticLabel: expenseCategoryLabel(
                                 template.category,
+                                l10n,
                               ),
                             ),
                             title: Text(template.title),
                             subtitle: Text(
-                              'Día ${template.dayOfMonth} de cada mes · Paga '
-                              '${names[template.paidBy] ?? '…'}',
+                              l10n.expensesTemplateSubtitle(
+                                template.dayOfMonth.toString(),
+                                names[template.paidBy] ?? '…',
+                              ),
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -146,7 +149,7 @@ class _RecurringExpensesScreenState
                                 if (canManage)
                                   IconButton(
                                     icon: const Icon(Icons.delete_outline),
-                                    tooltip: 'Eliminar plantilla',
+                                    tooltip: l10n.expensesDeleteTemplate,
                                     onPressed: _deleting
                                         ? null
                                         : () => _delete(template),

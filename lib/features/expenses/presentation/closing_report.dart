@@ -8,6 +8,7 @@ import 'package:printing/printing.dart';
 
 import '../../../core/formatting/dates.dart';
 import '../../../core/money/money.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/domain/flat.dart';
 import '../domain/balance.dart';
 import '../domain/settlement.dart';
@@ -48,41 +49,42 @@ class ClosingReport {
     required BalanceSummary summary,
     required Map<String, String> names,
     required int expenseCount,
+    AppLocalizations? l10n,
   }) {
-    String name(String id) => names[id] ?? 'Antiguo miembro';
+    final texts = l10n ?? currentL10n;
+    String name(String id) => names[id] ?? texts.expensesFormerMember;
     final transfers = proposeSettlement(summary);
     final sum = summary.members.fold<int>(0, (s, m) => s + m.balanceCents);
     return ClosingReport(
       title: flat.title,
       period: formatDateRange(flat.startDate, flat.endDate),
       closedOn: switch (flat.archivedAt) {
-        final archivedAt? => 'Cerrado el ${formatDate(archivedAt)}',
+        final archivedAt? => texts.expensesClosedOn(formatDate(archivedAt)),
         null => null,
       },
       total: formatCents(summary.totalCents),
-      expenseCount:
-          '$expenseCount '
-          '${expenseCount == 1 ? 'gasto registrado' : 'gastos registrados'}',
+      expenseCount: texts.expensesRecordedCount(expenseCount),
       balances: [
         for (final member in summary.members)
           ClosingBalanceRow(
             name: name(member.memberId),
             paid: formatCents(member.paidCents),
             assigned: formatCents(member.assignedCents),
-            balance: balanceLabel(member),
+            balance: balanceLabel(member, texts),
           ),
       ],
       transfers: transfers.isEmpty
-          ? const ['Nadie debe nada: el piso está en paz.']
+          ? [texts.expensesNobodyOwes]
           : [
               for (final t in transfers)
-                '${name(t.fromId)} paga ${formatCents(t.amountCents)} '
-                    'a ${name(t.toId)}',
+                texts.expensesTransfer(
+                  name(t.fromId),
+                  formatCents(t.amountCents),
+                  name(t.toId),
+                ),
             ],
-      check:
-          'Los saldos suman ${formatCents(sum)}: '
-          'el balance cuadra al céntimo.',
-      fileName: closingFileName(flat.title),
+      check: texts.expensesBalancesCheck(formatCents(sum)),
+      fileName: closingFileName(flat.title, texts),
     );
   }
 
@@ -108,7 +110,8 @@ const _plainLetters = {
 
 /// "Piso Lavapiés" → "cierre-piso-lavapies.pdf": only letters, digits and
 /// dashes, so every app and file system accepts the name.
-String closingFileName(String flatTitle) {
+String closingFileName(String flatTitle, [AppLocalizations? l10n]) {
+  final prefix = (l10n ?? currentL10n).expensesClosingFilePrefix;
   final plain = flatTitle
       .toLowerCase()
       .split('')
@@ -116,12 +119,16 @@ String closingFileName(String flatTitle) {
       .join()
       .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-+|-+$'), '');
-  return plain.isEmpty ? 'cierre.pdf' : 'cierre-$plain.pdf';
+  return plain.isEmpty ? '$prefix.pdf' : '$prefix-$plain.pdf';
 }
 
 /// Lays out [report] as an A4 PDF with the app's typeface, which has every
 /// character the amounts use (€, the minus sign, the non-breaking space).
-Future<Uint8List> buildClosingPdf(ClosingReport report) async {
+Future<Uint8List> buildClosingPdf(
+  ClosingReport report, [
+  AppLocalizations? l10n,
+]) async {
+  final texts = l10n ?? currentL10n;
   final regular = pw.Font.ttf(
     await rootBundle.load('assets/fonts/Outfit-400.ttf'),
   );
@@ -134,7 +141,7 @@ Future<Uint8List> buildClosingPdf(ClosingReport report) async {
   const rule = PdfColor.fromInt(0xFFD9DEE8);
 
   final document = pw.Document(
-    title: 'Cierre del periodo · ${report.title}',
+    title: '${texts.expensesClosingTitle} · ${report.title}',
     creator: 'Piso en Común',
     theme: pw.ThemeData.withFont(base: regular, bold: bold),
   );
@@ -155,7 +162,7 @@ Future<Uint8List> buildClosingPdf(ClosingReport report) async {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
-            'Piso en Común · Cierre del periodo',
+            'Piso en Común · ${texts.expensesClosingTitle}',
             style: const pw.TextStyle(fontSize: 9, color: muted),
           ),
           pw.Text(
@@ -166,7 +173,7 @@ Future<Uint8List> buildClosingPdf(ClosingReport report) async {
       ),
       build: (context) => [
         pw.Text(
-          'CIERRE DEL PERIODO',
+          texts.expensesClosingTitle.toUpperCase(),
           style: pw.TextStyle(
             font: bold,
             fontSize: 10,
@@ -196,7 +203,7 @@ Future<Uint8List> buildClosingPdf(ClosingReport report) async {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    'Total gastado',
+                    texts.expensesTotalSpent,
                     style: const pw.TextStyle(color: muted),
                   ),
                   pw.Text(
@@ -212,9 +219,14 @@ Future<Uint8List> buildClosingPdf(ClosingReport report) async {
             ],
           ),
         ),
-        heading('Saldos finales'),
+        heading(texts.expensesFinalBalances),
         pw.TableHelper.fromTextArray(
-          headers: ['Persona', 'Ha pagado', 'Le corresponde', 'Saldo'],
+          headers: [
+            texts.expensesTablePerson,
+            texts.expensesTablePaid,
+            texts.expensesTableShare,
+            texts.expensesTableBalance,
+          ],
           data: [
             for (final row in report.balances)
               [row.name, row.paid, row.assigned, row.balance],
@@ -245,7 +257,7 @@ Future<Uint8List> buildClosingPdf(ClosingReport report) async {
             horizontal: 4,
           ),
         ),
-        heading('Para quedar en paz'),
+        heading(texts.expensesToSettleUp),
         for (final transfer in report.transfers)
           pw.Padding(
             padding: const pw.EdgeInsets.only(bottom: 6),

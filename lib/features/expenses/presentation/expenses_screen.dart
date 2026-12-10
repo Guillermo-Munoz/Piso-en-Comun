@@ -9,6 +9,7 @@ import '../../../app/theme.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/connection_recovery.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/domain/flat.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../../profile/presentation/member_avatar.dart';
@@ -27,16 +28,17 @@ class ExpensesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final permissions = ref.watch(flatProvider(flatId)).value?.permissions;
+    final l10n = context.l10n;
     final screen = DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Gastos'),
+          title: Text(l10n.expensesTitle),
           actions: [
             if (permissions?.canManageRecurring ?? false)
               IconButton(
                 icon: const Icon(Icons.event_repeat),
-                tooltip: 'Gastos recurrentes',
+                tooltip: l10n.expensesRecurringTitle,
                 onPressed: () =>
                     context.push('/flats/$flatId/expenses/recurring'),
               ),
@@ -54,10 +56,10 @@ class ExpensesScreen extends ConsumerWidget {
                 child: TabBar(
                   labelPadding: const EdgeInsets.symmetric(horizontal: 8),
                   tabs: [
-                    for (final label in const [
-                      'Gastos',
-                      'Resumen',
-                      'Estadísticas',
+                    for (final label in [
+                      l10n.expensesTitle,
+                      l10n.expensesTabSummary,
+                      l10n.expensesTabStats,
                     ])
                       Tab(
                         child: FittedBox(
@@ -75,7 +77,7 @@ class ExpensesScreen extends ConsumerWidget {
             ? GlowButton(
                 onPressed: () => context.push('/flats/$flatId/expenses/new'),
                 icon: Icons.add,
-                label: 'Nuevo gasto',
+                label: l10n.expensesNewExpense,
               )
             : null,
         body: TabBarView(
@@ -92,7 +94,7 @@ class ExpensesScreen extends ConsumerWidget {
     return ConnectionRecovery(
       provider: expensesProvider(flatId),
       onReload: () => refreshExpenses(ref, flatId),
-      recoveredMessage: 'Conexión recuperada: gastos actualizados.',
+      recoveredMessage: l10n.expensesRecovered,
       child: screen,
     );
   }
@@ -130,6 +132,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
     final names = _namesById(members);
     final avatars = _avatarPathsById(members);
     final memberColors = GlowColors.of(context).memberColorsFor(members);
+    final l10n = context.l10n;
 
     return Column(
       children: [
@@ -140,16 +143,18 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
             children: [
               DropdownButton<String?>(
                 value: _paidBy,
-                hint: const Text('Pagado por: todos'),
+                hint: Text(l10n.expensesPaidByAll),
                 items: [
-                  const DropdownMenuItem(
+                  DropdownMenuItem(
                     value: null,
-                    child: Text('Pagado por: todos'),
+                    child: Text(l10n.expensesPaidByAll),
                   ),
                   for (final member in members)
                     DropdownMenuItem(
                       value: member.userId,
-                      child: Text('Pagado por: ${member.displayName}'),
+                      child: Text(
+                        l10n.expensesPaidByMember(member.displayName),
+                      ),
                     ),
                 ],
                 onChanged: (value) => setState(() => _paidBy = value),
@@ -160,7 +165,7 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
                     avatar: Icon(expenseCategoryIcon(category), size: 18),
-                    label: Text(expenseCategoryLabel(category)),
+                    label: Text(expenseCategoryLabel(category, l10n)),
                     selected: _category == category,
                     onSelected: (selected) =>
                         setState(() => _category = selected ? category : null),
@@ -188,8 +193,8 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                     ? EmptyState(
                         icon: Icons.receipt_long_outlined,
                         message: list.isEmpty
-                            ? 'Todavía no hay gastos.'
-                            : 'No hay gastos con estos filtros.',
+                            ? l10n.expensesEmpty
+                            : l10n.expensesEmptyFiltered,
                       )
                     : ListView(
                         padding: centeredPadding(context, top: 8, bottom: 112),
@@ -221,12 +226,15 @@ class _ExpenseListState extends ConsumerState<_ExpenseList> {
                                     expenseCategoryIcon(expense.category),
                                     semanticLabel: expenseCategoryLabel(
                                       expense.category,
+                                      l10n,
                                     ),
                                   ),
                                   title: Text(expense.title),
                                   subtitle: Text(
-                                    '${formatDate(expense.date)} · Pagó '
-                                    '${names[expense.paidBy] ?? '…'}',
+                                    l10n.expensesListSubtitle(
+                                      formatDate(expense.date),
+                                      names[expense.paidBy] ?? '…',
+                                    ),
                                   ),
                                   trailing: Text(
                                     formatCents(expense.amountCents),
@@ -272,6 +280,7 @@ class _BalanceSummary extends ConsumerWidget {
     final memberColors = GlowColors.of(context).memberColorsFor(members);
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return AsyncContent(
       value: balance,
@@ -287,7 +296,7 @@ class _BalanceSummary extends ConsumerWidget {
             Entrance(
               child: Column(
                 children: [
-                  Text('Total gastado', style: textTheme.titleMedium),
+                  Text(l10n.expensesTotalSpent, style: textTheme.titleMedium),
                   AnimatedMoney(
                     cents: summary.totalCents,
                     style: textTheme.displayMedium,
@@ -342,7 +351,7 @@ class _BalanceSummary extends ConsumerWidget {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          balanceLabel(member),
+                                          balanceLabel(member, l10n),
                                           style: textTheme.labelLarge?.copyWith(
                                             color: balanceColor(
                                               member.status,
@@ -366,8 +375,10 @@ class _BalanceSummary extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Ha pagado ${formatCents(member.paidCents)} · '
-                          'Le corresponde ${formatCents(member.assignedCents)}',
+                          l10n.expensesPaidAndShare(
+                            formatCents(member.paidCents),
+                            formatCents(member.assignedCents),
+                          ),
                           style: textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -378,11 +389,7 @@ class _BalanceSummary extends ConsumerWidget {
                 ),
               ),
             const SizedBox(height: 8),
-            Text(
-              'Saldo = lo que ha pagado − lo que le corresponde. '
-              'La suma de todos los saldos es siempre cero.',
-              style: textTheme.bodySmall,
-            ),
+            Text(l10n.expensesBalanceExplanation, style: textTheme.bodySmall),
           ],
         );
       },

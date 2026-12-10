@@ -916,4 +916,413 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get invitationsCameraFailed =>
       'No se ha podido abrir la cámara. Escribe el código.';
+
+  @override
+  String get expensesCategoryBills => 'Facturas';
+
+  @override
+  String get expensesCategoryCleaningSupplies => 'Productos de limpieza';
+
+  @override
+  String get expensesCategoryGroceries => 'Compras de supermercado';
+
+  @override
+  String get expensesCategoryRepairs => 'Pequeñas reparaciones';
+
+  @override
+  String get expensesCategoryOther => 'Otros';
+
+  @override
+  String expensesBalanceMustReceive(String amount) {
+    return 'Debe recibir $amount';
+  }
+
+  @override
+  String expensesBalanceMustPay(String amount) {
+    return 'Debe aportar $amount';
+  }
+
+  @override
+  String get expensesBalanceSettled => 'Al día';
+
+  @override
+  String get expensesSplitMatches => 'El reparto cuadra con el total.';
+
+  @override
+  String expensesSplitRemaining(String amount) {
+    return 'Faltan $amount por repartir.';
+  }
+
+  @override
+  String expensesSplitExceeds(String amount) {
+    return 'Sobran $amount: el reparto supera el total.';
+  }
+
+  @override
+  String get expensesTitle => 'Gastos';
+
+  @override
+  String get expensesRecurringTitle => 'Gastos recurrentes';
+
+  @override
+  String get expensesTabSummary => 'Resumen';
+
+  @override
+  String get expensesTabStats => 'Estadísticas';
+
+  @override
+  String get expensesNewExpense => 'Nuevo gasto';
+
+  @override
+  String get expensesRecovered => 'Conexión recuperada: gastos actualizados.';
+
+  @override
+  String get expensesPaidByAll => 'Pagado por: todos';
+
+  @override
+  String expensesPaidByMember(String name) {
+    return 'Pagado por: $name';
+  }
+
+  @override
+  String get expensesEmpty => 'Todavía no hay gastos.';
+
+  @override
+  String get expensesEmptyFiltered => 'No hay gastos con estos filtros.';
+
+  @override
+  String expensesListSubtitle(String date, String name) {
+    return '$date · Pagó $name';
+  }
+
+  @override
+  String get expensesTotalSpent => 'Total gastado';
+
+  @override
+  String expensesPaidAndShare(String paid, String share) {
+    return 'Ha pagado $paid · Le corresponde $share';
+  }
+
+  @override
+  String get expensesBalanceExplanation =>
+      'Saldo = lo que ha pagado − lo que le corresponde. La suma de todos los saldos es siempre cero.';
+
+  @override
+  String get expensesEditExpense => 'Editar gasto';
+
+  @override
+  String get expensesNotFound => 'Este gasto ya no existe o no tienes acceso.';
+
+  @override
+  String get expensesAmountRequired => 'Introduce el importe.';
+
+  @override
+  String expensesAmountInvalid(String example) {
+    return 'Escribe un importe como $example.';
+  }
+
+  @override
+  String expensesAmountTooLarge(String max) {
+    return 'El importe no puede superar $max.';
+  }
+
+  @override
+  String get expensesSaved => 'Gasto guardado.';
+
+  @override
+  String get expensesConceptLabel => 'Concepto';
+
+  @override
+  String get expensesConceptRequired => 'Introduce el concepto.';
+
+  @override
+  String get expensesAmountLabel => 'Importe (€)';
+
+  @override
+  String get expensesDateLabel => 'Fecha';
+
+  @override
+  String get expensesDateRequired => 'Elige la fecha.';
+
+  @override
+  String get expensesCategoryLabel => 'Categoría';
+
+  @override
+  String get expensesPaidByLabel => 'Pagado por';
+
+  @override
+  String get expensesPaidByHint => 'Elige quién pagó';
+
+  @override
+  String get expensesPaidByRequired => 'Elige quién pagó.';
+
+  @override
+  String get expensesSplitEqual => 'A partes iguales';
+
+  @override
+  String get expensesSplitCustom => 'Personalizado';
+
+  @override
+  String get expensesSplitEqualHint =>
+      'Marca quién participa. Si sobran céntimos, se asignan en el orden en que marques a las personas.';
+
+  @override
+  String get expensesSplitCustomHint =>
+      'Escribe lo que corresponde a cada persona. Deja vacío a quien no participa.';
+
+  @override
+  String get expensesSaveExpense => 'Guardar gasto';
+
+  @override
+  String get expensesDeleteTitle => '¿Eliminar el gasto?';
+
+  @override
+  String expensesDeleteBody(String title) {
+    return '«$title» y su reparto desaparecerán y el balance se recalculará.';
+  }
+
+  @override
+  String get expensesDetailTitle => 'Gasto';
+
+  @override
+  String expensesPaidByName(String name) {
+    return 'Pagó $name';
+  }
+
+  @override
+  String expensesRecordedBy(String name) {
+    return 'Registrado por $name';
+  }
+
+  @override
+  String get expensesSplitEqualTitle => 'Reparto a partes iguales';
+
+  @override
+  String get expensesSplitCustomTitle => 'Reparto por importes';
+
+  @override
+  String get expensesEdit => 'Editar';
+
+  @override
+  String get expensesDeleteExpense => 'Eliminar gasto';
+
+  @override
+  String get expensesStatsEmpty => 'Aún no hay gastos que analizar.';
+
+  @override
+  String expensesStatsExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gastos',
+      one: '1 gasto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expensesStatsMonthCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expensesStatsCountSummary(String expenses, String months) {
+    return '$expenses en $months';
+  }
+
+  @override
+  String get expensesStatsByMonth => 'Gasto por mes';
+
+  @override
+  String get expensesStatsTapBar => 'Toca una barra para ver el importe.';
+
+  @override
+  String get expensesStatsByCategory => 'Por categoría';
+
+  @override
+  String get expensesStatsWhoPaid => 'Quién ha pagado';
+
+  @override
+  String get expensesFormerMember => 'Antiguo miembro';
+
+  @override
+  String expensesChartAxisAmount(String amount) {
+    return '$amount €';
+  }
+
+  @override
+  String get expensesDeleteTemplateTitle => '¿Eliminar la plantilla?';
+
+  @override
+  String expensesDeleteTemplateBody(String title) {
+    return '«$title» dejará de generarse cada mes. Los gastos ya generados se conservan.';
+  }
+
+  @override
+  String get expensesTemplateDeleted => 'Plantilla eliminada.';
+
+  @override
+  String get expensesNewTemplate => 'Nueva plantilla';
+
+  @override
+  String get expensesRecurringEmpty => 'Aún no hay gastos recurrentes.';
+
+  @override
+  String get expensesGenerateMonth => 'Generar gastos del mes';
+
+  @override
+  String expensesTemplateSubtitle(String day, String name) {
+    return 'Día $day de cada mes · Paga $name';
+  }
+
+  @override
+  String get expensesDeleteTemplate => 'Eliminar plantilla';
+
+  @override
+  String get expensesEditTemplate => 'Editar plantilla';
+
+  @override
+  String get expensesTemplateNotFound =>
+      'Esta plantilla ya no existe o no tienes acceso.';
+
+  @override
+  String get expensesTemplateSaved => 'Plantilla guardada.';
+
+  @override
+  String get expensesDayOfMonthLabel => 'Día del mes';
+
+  @override
+  String get expensesDayOfMonthHint => 'Elige el día';
+
+  @override
+  String get expensesDayOfMonthHelper =>
+      'Del 1 al 28, para que exista en todos los meses.';
+
+  @override
+  String expensesDayOption(String day) {
+    return 'Día $day';
+  }
+
+  @override
+  String get expensesDayOfMonthRequired => 'Elige el día del mes.';
+
+  @override
+  String get expensesPayerHint => 'Elige quién paga';
+
+  @override
+  String get expensesPayerRequired => 'Elige quién paga.';
+
+  @override
+  String get expensesSaveTemplate => 'Guardar plantilla';
+
+  @override
+  String expensesGeneratedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se generaron $count gastos.',
+      one: 'Se generó 1 gasto.',
+      zero: 'Ya estaban generados.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesPreviousMonth => 'Mes anterior';
+
+  @override
+  String get expensesNextMonth => 'Mes siguiente';
+
+  @override
+  String get expensesGenerateIntro =>
+      'Revisa cada gasto y ajusta el importe de este mes si hace falta. El importe de la plantilla no cambia.';
+
+  @override
+  String get expensesGenerate => 'Generar gastos';
+
+  @override
+  String get expensesAlreadyGenerated => 'Ya generado este mes';
+
+  @override
+  String expensesPlanItemSubtitle(String name, String date) {
+    return 'Paga $name · $date';
+  }
+
+  @override
+  String get expensesMonthAmountLabel => 'Importe de este mes';
+
+  @override
+  String expensesTemplateAmount(String amount) {
+    return 'En la plantilla: $amount';
+  }
+
+  @override
+  String get expensesClosingTitle => 'Cierre del periodo';
+
+  @override
+  String get expensesClosingUnavailable =>
+      'El cierre estará disponible cuando se archive el piso.';
+
+  @override
+  String expensesClosedOn(String date) {
+    return 'Cerrado el $date';
+  }
+
+  @override
+  String expensesRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gastos registrados',
+      one: '1 gasto registrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesNobodyOwes => 'Nadie debe nada: el piso está en paz.';
+
+  @override
+  String expensesTransfer(String from, String amount, String to) {
+    return '$from paga $amount a $to';
+  }
+
+  @override
+  String expensesBalancesCheck(String sum) {
+    return 'Los saldos suman $sum: el balance cuadra al céntimo.';
+  }
+
+  @override
+  String get expensesFinalBalances => 'Saldos finales';
+
+  @override
+  String get expensesToSettleUp => 'Para quedar en paz';
+
+  @override
+  String get expensesTablePerson => 'Persona';
+
+  @override
+  String get expensesTablePaid => 'Ha pagado';
+
+  @override
+  String get expensesTableShare => 'Le corresponde';
+
+  @override
+  String get expensesTableBalance => 'Saldo';
+
+  @override
+  String get expensesClosingFilePrefix => 'cierre';
+
+  @override
+  String get expensesSharePdf => 'Compartir en PDF';
+
+  @override
+  String get expensesSharePdfFailed =>
+      'No se ha podido compartir el PDF. Vuelve a intentarlo.';
 }

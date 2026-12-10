@@ -8,14 +8,16 @@ import '../../../core/layout/adaptive_layout.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/glow.dart';
+import '../../../l10n/l10n.dart';
 import '../../flats/presentation/flats_providers.dart';
 import '../../profile/presentation/member_avatar.dart';
 import '../domain/expense_stats.dart';
 import 'expense_labels.dart';
 import 'expenses_providers.dart';
 
-final _monthFormat = DateFormat('MMM', 'es_ES');
-final _longMonthFormat = DateFormat('MMMM y', 'es_ES');
+/// Read on every use, so a language change applies at once.
+DateFormat get _monthFormat => DateFormat('MMM', formatLocale);
+DateFormat get _longMonthFormat => DateFormat('MMMM y', formatLocale);
 
 /// "Estadísticas" tab of the expenses: the total, spending per month, per
 /// category and who paid it. Read-only, computed from the loaded expenses.
@@ -37,6 +39,7 @@ class ExpenseStatsView extends ConsumerWidget {
     final memberColors = GlowColors.of(context).memberColorsFor(members);
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return AsyncContent(
       value: expenses,
@@ -47,9 +50,9 @@ class ExpenseStatsView extends ConsumerWidget {
           expenses: list,
         );
         if (stats.isEmpty) {
-          return const EmptyState(
+          return EmptyState(
             icon: Icons.insights_outlined,
-            message: 'Aún no hay gastos que analizar.',
+            message: l10n.expensesStatsEmpty,
           );
         }
         final monthCount = stats.months.length;
@@ -62,7 +65,12 @@ class ExpenseStatsView extends ConsumerWidget {
         return ListView(
           padding: centeredPadding(context, top: 20, bottom: 100),
           children: [
-            Center(child: Text('Total gastado', style: textTheme.titleMedium)),
+            Center(
+              child: Text(
+                l10n.expensesTotalSpent,
+                style: textTheme.titleMedium,
+              ),
+            ),
             Center(
               child: Text(
                 formatCents(stats.totalCents),
@@ -71,18 +79,20 @@ class ExpenseStatsView extends ConsumerWidget {
             ),
             Center(
               child: Text(
-                '${list.length} ${list.length == 1 ? 'gasto' : 'gastos'} en '
-                '$monthCount ${monthCount == 1 ? 'mes' : 'meses'}',
+                l10n.expensesStatsCountSummary(
+                  l10n.expensesStatsExpenseCount(list.length),
+                  l10n.expensesStatsMonthCount(monthCount),
+                ),
                 style: textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
               ),
             ),
             const SizedBox(height: 28),
-            Text('Gasto por mes', style: textTheme.titleLarge),
+            Text(l10n.expensesStatsByMonth, style: textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              'Toca una barra para ver el importe.',
+              l10n.expensesStatsTapBar,
               style: textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -90,7 +100,7 @@ class ExpenseStatsView extends ConsumerWidget {
             const SizedBox(height: 16),
             _MonthChart(months: stats.months),
             const SizedBox(height: 28),
-            Text('Por categoría', style: textTheme.titleLarge),
+            Text(l10n.expensesStatsByCategory, style: textTheme.titleLarge),
             const SizedBox(height: 8),
             for (final category in stats.categories)
               _BarRow(
@@ -98,13 +108,13 @@ class ExpenseStatsView extends ConsumerWidget {
                   expenseCategoryIcon(category.category),
                   color: colors.onSurfaceVariant,
                 ),
-                label: expenseCategoryLabel(category.category),
+                label: expenseCategoryLabel(category.category, l10n),
                 cents: category.cents,
                 fraction: category.cents / largestCategory,
                 color: colors.primary,
               ),
             const SizedBox(height: 28),
-            Text('Quién ha pagado', style: textTheme.titleLarge),
+            Text(l10n.expensesStatsWhoPaid, style: textTheme.titleLarge),
             const SizedBox(height: 8),
             for (final payer in stats.payers)
               _BarRow(
@@ -114,7 +124,7 @@ class ExpenseStatsView extends ConsumerWidget {
                   avatarPath: avatars[payer.memberId],
                   size: 28,
                 ),
-                label: names[payer.memberId] ?? 'Antiguo miembro',
+                label: names[payer.memberId] ?? l10n.expensesFormerMember,
                 cents: payer.cents,
                 fraction: largestPayer == 0 ? 0 : payer.cents / largestPayer,
                 color: memberColors[payer.memberId] ?? colors.outline,
@@ -152,6 +162,7 @@ class _MonthChartState extends State<_MonthChart> {
   Widget build(BuildContext context) {
     final months = widget.months;
     final colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final largest = months.fold<int>(0, (m, e) => e.cents > m ? e.cents : m);
     // Headroom above the tallest bar, so its amount fits inside the chart.
@@ -192,7 +203,9 @@ class _MonthChartState extends State<_MonthChart> {
                         : SideTitleWidget(
                             meta: meta,
                             child: Text(
-                              '${value.round()} €',
+                              l10n.expensesChartAxisAmount(
+                                value.round().toString(),
+                              ),
                               style: textTheme.labelSmall?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),

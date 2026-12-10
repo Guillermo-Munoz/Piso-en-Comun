@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/money/money.dart';
+import '../../../l10n/l10n.dart';
 
 /// Custom split status: whether the typed shares add up to the total.
 class SplitRemainingText extends StatelessWidget {
@@ -12,14 +13,15 @@ class SplitRemainingText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final (text, color) = switch (remainingCents) {
-      0 => ('El reparto cuadra con el total.', GlowColors.of(context).credit),
+      0 => (l10n.expensesSplitMatches, GlowColors.of(context).credit),
       > 0 => (
-        'Faltan ${formatCents(remainingCents)} por repartir.',
+        l10n.expensesSplitRemaining(formatCents(remainingCents)),
         colors.error,
       ),
       _ => (
-        'Sobran ${formatCents(-remainingCents)}: el reparto supera el total.',
+        l10n.expensesSplitExceeds(formatCents(-remainingCents)),
         colors.error,
       ),
     };

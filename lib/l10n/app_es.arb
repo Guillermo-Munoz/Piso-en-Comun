@@ -436,5 +436,269 @@
   "invitationsJoin": "Unirme",
   "invitationsScanIntro": "Apunta la cámara al QR que te enseña el propietario del piso. El QR caduca al minuto: si ha caducado, pídele que genere otro.",
   "invitationsCameraDenied": "Sin permiso para usar la cámara. Actívalo en los ajustes del móvil o escribe el código.",
-  "invitationsCameraFailed": "No se ha podido abrir la cámara. Escribe el código."
+  "invitationsCameraFailed": "No se ha podido abrir la cámara. Escribe el código.",
+
+  "expensesCategoryBills": "Facturas",
+  "expensesCategoryCleaningSupplies": "Productos de limpieza",
+  "expensesCategoryGroceries": "Compras de supermercado",
+  "expensesCategoryRepairs": "Pequeñas reparaciones",
+  "expensesCategoryOther": "Otros",
+  "expensesBalanceMustReceive": "Debe recibir {amount}",
+  "@expensesBalanceMustReceive": {
+    "description": "Member balance status; amount is signed, such as +72,00 €.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "expensesBalanceMustPay": "Debe aportar {amount}",
+  "@expensesBalanceMustPay": {
+    "description": "Member balance status; amount is signed, such as −42,00 €.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "expensesBalanceSettled": "Al día",
+  "expensesSplitMatches": "El reparto cuadra con el total.",
+  "expensesSplitRemaining": "Faltan {amount} por repartir.",
+  "@expensesSplitRemaining": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "expensesSplitExceeds": "Sobran {amount}: el reparto supera el total.",
+  "@expensesSplitExceeds": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+
+  "expensesTitle": "Gastos",
+  "expensesRecurringTitle": "Gastos recurrentes",
+  "expensesTabSummary": "Resumen",
+  "expensesTabStats": "Estadísticas",
+  "expensesNewExpense": "Nuevo gasto",
+  "expensesRecovered": "Conexión recuperada: gastos actualizados.",
+  "expensesPaidByAll": "Pagado por: todos",
+  "expensesPaidByMember": "Pagado por: {name}",
+  "@expensesPaidByMember": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "expensesEmpty": "Todavía no hay gastos.",
+  "expensesEmptyFiltered": "No hay gastos con estos filtros.",
+  "expensesListSubtitle": "{date} · Pagó {name}",
+  "@expensesListSubtitle": {
+    "description": "Subtitle of an expense in the list: its date and who paid it.",
+    "placeholders": {
+      "date": {"type": "String"},
+      "name": {"type": "String"}
+    }
+  },
+  "expensesTotalSpent": "Total gastado",
+  "expensesPaidAndShare": "Ha pagado {paid} · Le corresponde {share}",
+  "@expensesPaidAndShare": {
+    "placeholders": {
+      "paid": {"type": "String"},
+      "share": {"type": "String"}
+    }
+  },
+  "expensesBalanceExplanation": "Saldo = lo que ha pagado − lo que le corresponde. La suma de todos los saldos es siempre cero.",
+
+  "expensesEditExpense": "Editar gasto",
+  "expensesNotFound": "Este gasto ya no existe o no tienes acceso.",
+  "expensesAmountRequired": "Introduce el importe.",
+  "expensesAmountInvalid": "Escribe un importe como {example}.",
+  "@expensesAmountInvalid": {
+    "description": "example is a sample amount such as 12,50.",
+    "placeholders": {
+      "example": {"type": "String"}
+    }
+  },
+  "expensesAmountTooLarge": "El importe no puede superar {max}.",
+  "@expensesAmountTooLarge": {
+    "placeholders": {
+      "max": {"type": "String"}
+    }
+  },
+  "expensesSaved": "Gasto guardado.",
+  "expensesConceptLabel": "Concepto",
+  "expensesConceptRequired": "Introduce el concepto.",
+  "expensesAmountLabel": "Importe (€)",
+  "expensesDateLabel": "Fecha",
+  "expensesDateRequired": "Elige la fecha.",
+  "expensesCategoryLabel": "Categoría",
+  "expensesPaidByLabel": "Pagado por",
+  "expensesPaidByHint": "Elige quién pagó",
+  "expensesPaidByRequired": "Elige quién pagó.",
+  "expensesSplitEqual": "A partes iguales",
+  "expensesSplitCustom": "Personalizado",
+  "expensesSplitEqualHint": "Marca quién participa. Si sobran céntimos, se asignan en el orden en que marques a las personas.",
+  "expensesSplitCustomHint": "Escribe lo que corresponde a cada persona. Deja vacío a quien no participa.",
+  "expensesSaveExpense": "Guardar gasto",
+
+  "expensesDeleteTitle": "¿Eliminar el gasto?",
+  "expensesDeleteBody": "«{title}» y su reparto desaparecerán y el balance se recalculará.",
+  "@expensesDeleteBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "expensesDetailTitle": "Gasto",
+  "expensesPaidByName": "Pagó {name}",
+  "@expensesPaidByName": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "expensesRecordedBy": "Registrado por {name}",
+  "@expensesRecordedBy": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "expensesSplitEqualTitle": "Reparto a partes iguales",
+  "expensesSplitCustomTitle": "Reparto por importes",
+  "expensesEdit": "Editar",
+  "expensesDeleteExpense": "Eliminar gasto",
+
+  "expensesStatsEmpty": "Aún no hay gastos que analizar.",
+  "expensesStatsExpenseCount": "{count, plural, =1{1 gasto} other{{count} gastos}}",
+  "@expensesStatsExpenseCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "expensesStatsMonthCount": "{count, plural, =1{1 mes} other{{count} meses}}",
+  "@expensesStatsMonthCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "expensesStatsCountSummary": "{expenses} en {months}",
+  "@expensesStatsCountSummary": {
+    "description": "Such as «3 gastos en 2 meses»; both parts come from expensesStatsExpenseCount and expensesStatsMonthCount.",
+    "placeholders": {
+      "expenses": {"type": "String"},
+      "months": {"type": "String"}
+    }
+  },
+  "expensesStatsByMonth": "Gasto por mes",
+  "expensesStatsTapBar": "Toca una barra para ver el importe.",
+  "expensesStatsByCategory": "Por categoría",
+  "expensesStatsWhoPaid": "Quién ha pagado",
+  "expensesFormerMember": "Antiguo miembro",
+  "expensesChartAxisAmount": "{amount} €",
+  "@expensesChartAxisAmount": {
+    "description": "Whole euros on the chart axis.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+
+  "expensesDeleteTemplateTitle": "¿Eliminar la plantilla?",
+  "expensesDeleteTemplateBody": "«{title}» dejará de generarse cada mes. Los gastos ya generados se conservan.",
+  "@expensesDeleteTemplateBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "expensesTemplateDeleted": "Plantilla eliminada.",
+  "expensesNewTemplate": "Nueva plantilla",
+  "expensesRecurringEmpty": "Aún no hay gastos recurrentes.",
+  "expensesGenerateMonth": "Generar gastos del mes",
+  "expensesTemplateSubtitle": "Día {day} de cada mes · Paga {name}",
+  "@expensesTemplateSubtitle": {
+    "placeholders": {
+      "day": {"type": "String"},
+      "name": {"type": "String"}
+    }
+  },
+  "expensesDeleteTemplate": "Eliminar plantilla",
+  "expensesEditTemplate": "Editar plantilla",
+  "expensesTemplateNotFound": "Esta plantilla ya no existe o no tienes acceso.",
+  "expensesTemplateSaved": "Plantilla guardada.",
+  "expensesDayOfMonthLabel": "Día del mes",
+  "expensesDayOfMonthHint": "Elige el día",
+  "expensesDayOfMonthHelper": "Del 1 al 28, para que exista en todos los meses.",
+  "expensesDayOption": "Día {day}",
+  "@expensesDayOption": {
+    "placeholders": {
+      "day": {"type": "String"}
+    }
+  },
+  "expensesDayOfMonthRequired": "Elige el día del mes.",
+  "expensesPayerHint": "Elige quién paga",
+  "expensesPayerRequired": "Elige quién paga.",
+  "expensesSaveTemplate": "Guardar plantilla",
+
+  "expensesGeneratedCount": "{count, plural, =0{Ya estaban generados.} =1{Se generó 1 gasto.} other{Se generaron {count} gastos.}}",
+  "@expensesGeneratedCount": {
+    "description": "Snackbar after generating the month's recurring expenses; count is how many were created.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "expensesPreviousMonth": "Mes anterior",
+  "expensesNextMonth": "Mes siguiente",
+  "expensesGenerateIntro": "Revisa cada gasto y ajusta el importe de este mes si hace falta. El importe de la plantilla no cambia.",
+  "expensesGenerate": "Generar gastos",
+  "expensesAlreadyGenerated": "Ya generado este mes",
+  "expensesPlanItemSubtitle": "Paga {name} · {date}",
+  "@expensesPlanItemSubtitle": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "expensesMonthAmountLabel": "Importe de este mes",
+  "expensesTemplateAmount": "En la plantilla: {amount}",
+  "@expensesTemplateAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+
+  "expensesClosingTitle": "Cierre del periodo",
+  "expensesClosingUnavailable": "El cierre estará disponible cuando se archive el piso.",
+  "expensesClosedOn": "Cerrado el {date}",
+  "@expensesClosedOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "expensesRecordedCount": "{count, plural, =1{1 gasto registrado} other{{count} gastos registrados}}",
+  "@expensesRecordedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "expensesNobodyOwes": "Nadie debe nada: el piso está en paz.",
+  "expensesTransfer": "{from} paga {amount} a {to}",
+  "@expensesTransfer": {
+    "description": "A transfer that settles the balances: who pays how much to whom.",
+    "placeholders": {
+      "from": {"type": "String"},
+      "amount": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "expensesBalancesCheck": "Los saldos suman {sum}: el balance cuadra al céntimo.",
+  "@expensesBalancesCheck": {
+    "placeholders": {
+      "sum": {"type": "String"}
+    }
+  },
+  "expensesFinalBalances": "Saldos finales",
+  "expensesToSettleUp": "Para quedar en paz",
+  "expensesTablePerson": "Persona",
+  "expensesTablePaid": "Ha pagado",
+  "expensesTableShare": "Le corresponde",
+  "expensesTableBalance": "Saldo",
+  "expensesClosingFilePrefix": "cierre",
+  "@expensesClosingFilePrefix": {
+    "description": "Start of the closing PDF's file name: lowercase letters only, no spaces or accents."
+  },
+  "expensesSharePdf": "Compartir en PDF",
+  "expensesSharePdfFailed": "No se ha podido compartir el PDF. Vuelve a intentarlo."
 }

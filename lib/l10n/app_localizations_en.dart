@@ -919,4 +919,415 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get invitationsCameraFailed =>
       'The camera could not be opened. Type the code.';
+
+  @override
+  String get expensesCategoryBills => 'Bills';
+
+  @override
+  String get expensesCategoryCleaningSupplies => 'Cleaning supplies';
+
+  @override
+  String get expensesCategoryGroceries => 'Groceries';
+
+  @override
+  String get expensesCategoryRepairs => 'Small repairs';
+
+  @override
+  String get expensesCategoryOther => 'Other';
+
+  @override
+  String expensesBalanceMustReceive(String amount) {
+    return 'Is owed $amount';
+  }
+
+  @override
+  String expensesBalanceMustPay(String amount) {
+    return 'Owes $amount';
+  }
+
+  @override
+  String get expensesBalanceSettled => 'Settled up';
+
+  @override
+  String get expensesSplitMatches => 'The split matches the total.';
+
+  @override
+  String expensesSplitRemaining(String amount) {
+    return '$amount still to split.';
+  }
+
+  @override
+  String expensesSplitExceeds(String amount) {
+    return '$amount too much: the split exceeds the total.';
+  }
+
+  @override
+  String get expensesTitle => 'Expenses';
+
+  @override
+  String get expensesRecurringTitle => 'Recurring expenses';
+
+  @override
+  String get expensesTabSummary => 'Summary';
+
+  @override
+  String get expensesTabStats => 'Statistics';
+
+  @override
+  String get expensesNewExpense => 'New expense';
+
+  @override
+  String get expensesRecovered => 'Back online: expenses updated.';
+
+  @override
+  String get expensesPaidByAll => 'Paid by: everyone';
+
+  @override
+  String expensesPaidByMember(String name) {
+    return 'Paid by: $name';
+  }
+
+  @override
+  String get expensesEmpty => 'No expenses yet.';
+
+  @override
+  String get expensesEmptyFiltered => 'No expenses match these filters.';
+
+  @override
+  String expensesListSubtitle(String date, String name) {
+    return '$date · Paid by $name';
+  }
+
+  @override
+  String get expensesTotalSpent => 'Total spent';
+
+  @override
+  String expensesPaidAndShare(String paid, String share) {
+    return 'Paid $paid · Share $share';
+  }
+
+  @override
+  String get expensesBalanceExplanation =>
+      'Balance = what they paid − their share. All the balances always add up to zero.';
+
+  @override
+  String get expensesEditExpense => 'Edit expense';
+
+  @override
+  String get expensesNotFound =>
+      'This expense no longer exists or you no longer have access.';
+
+  @override
+  String get expensesAmountRequired => 'Enter the amount.';
+
+  @override
+  String expensesAmountInvalid(String example) {
+    return 'Enter an amount like $example.';
+  }
+
+  @override
+  String expensesAmountTooLarge(String max) {
+    return 'The amount can\'t be more than $max.';
+  }
+
+  @override
+  String get expensesSaved => 'Expense saved.';
+
+  @override
+  String get expensesConceptLabel => 'Description';
+
+  @override
+  String get expensesConceptRequired => 'Enter a description.';
+
+  @override
+  String get expensesAmountLabel => 'Amount (€)';
+
+  @override
+  String get expensesDateLabel => 'Date';
+
+  @override
+  String get expensesDateRequired => 'Choose the date.';
+
+  @override
+  String get expensesCategoryLabel => 'Category';
+
+  @override
+  String get expensesPaidByLabel => 'Paid by';
+
+  @override
+  String get expensesPaidByHint => 'Choose who paid';
+
+  @override
+  String get expensesPaidByRequired => 'Choose who paid.';
+
+  @override
+  String get expensesSplitEqual => 'Equally';
+
+  @override
+  String get expensesSplitCustom => 'Custom';
+
+  @override
+  String get expensesSplitEqualHint =>
+      'Tick who takes part. Any leftover cents go to people in the order you tick them.';
+
+  @override
+  String get expensesSplitCustomHint =>
+      'Enter each person\'s share. Leave anyone who doesn\'t take part empty.';
+
+  @override
+  String get expensesSaveExpense => 'Save expense';
+
+  @override
+  String get expensesDeleteTitle => 'Delete the expense?';
+
+  @override
+  String expensesDeleteBody(String title) {
+    return '“$title” and its split will be removed and the balance will be recalculated.';
+  }
+
+  @override
+  String get expensesDetailTitle => 'Expense';
+
+  @override
+  String expensesPaidByName(String name) {
+    return 'Paid by $name';
+  }
+
+  @override
+  String expensesRecordedBy(String name) {
+    return 'Recorded by $name';
+  }
+
+  @override
+  String get expensesSplitEqualTitle => 'Split equally';
+
+  @override
+  String get expensesSplitCustomTitle => 'Split by amounts';
+
+  @override
+  String get expensesEdit => 'Edit';
+
+  @override
+  String get expensesDeleteExpense => 'Delete expense';
+
+  @override
+  String get expensesStatsEmpty => 'No expenses to analyse yet.';
+
+  @override
+  String expensesStatsExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expensesStatsMonthCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expensesStatsCountSummary(String expenses, String months) {
+    return '$expenses over $months';
+  }
+
+  @override
+  String get expensesStatsByMonth => 'Spending per month';
+
+  @override
+  String get expensesStatsTapBar => 'Tap a bar to see the amount.';
+
+  @override
+  String get expensesStatsByCategory => 'By category';
+
+  @override
+  String get expensesStatsWhoPaid => 'Who paid';
+
+  @override
+  String get expensesFormerMember => 'Former member';
+
+  @override
+  String expensesChartAxisAmount(String amount) {
+    return '€$amount';
+  }
+
+  @override
+  String get expensesDeleteTemplateTitle => 'Delete the template?';
+
+  @override
+  String expensesDeleteTemplateBody(String title) {
+    return '“$title” will no longer be generated every month. Expenses already generated are kept.';
+  }
+
+  @override
+  String get expensesTemplateDeleted => 'Template deleted.';
+
+  @override
+  String get expensesNewTemplate => 'New template';
+
+  @override
+  String get expensesRecurringEmpty => 'No recurring expenses yet.';
+
+  @override
+  String get expensesGenerateMonth => 'Generate this month\'s expenses';
+
+  @override
+  String expensesTemplateSubtitle(String day, String name) {
+    return 'Day $day of every month · Paid by $name';
+  }
+
+  @override
+  String get expensesDeleteTemplate => 'Delete template';
+
+  @override
+  String get expensesEditTemplate => 'Edit template';
+
+  @override
+  String get expensesTemplateNotFound =>
+      'This template no longer exists or you no longer have access.';
+
+  @override
+  String get expensesTemplateSaved => 'Template saved.';
+
+  @override
+  String get expensesDayOfMonthLabel => 'Day of the month';
+
+  @override
+  String get expensesDayOfMonthHint => 'Choose the day';
+
+  @override
+  String get expensesDayOfMonthHelper =>
+      'From 1 to 28, so it exists in every month.';
+
+  @override
+  String expensesDayOption(String day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get expensesDayOfMonthRequired => 'Choose the day of the month.';
+
+  @override
+  String get expensesPayerHint => 'Choose who pays';
+
+  @override
+  String get expensesPayerRequired => 'Choose who pays.';
+
+  @override
+  String get expensesSaveTemplate => 'Save template';
+
+  @override
+  String expensesGeneratedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses generated.',
+      one: '1 expense generated.',
+      zero: 'They had already been generated.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesPreviousMonth => 'Previous month';
+
+  @override
+  String get expensesNextMonth => 'Next month';
+
+  @override
+  String get expensesGenerateIntro =>
+      'Check each expense and adjust this month\'s amount if needed. The template\'s amount doesn\'t change.';
+
+  @override
+  String get expensesGenerate => 'Generate expenses';
+
+  @override
+  String get expensesAlreadyGenerated => 'Already generated this month';
+
+  @override
+  String expensesPlanItemSubtitle(String name, String date) {
+    return 'Paid by $name · $date';
+  }
+
+  @override
+  String get expensesMonthAmountLabel => 'This month\'s amount';
+
+  @override
+  String expensesTemplateAmount(String amount) {
+    return 'In the template: $amount';
+  }
+
+  @override
+  String get expensesClosingTitle => 'Period closing';
+
+  @override
+  String get expensesClosingUnavailable =>
+      'The closing will be available once the flat is archived.';
+
+  @override
+  String expensesClosedOn(String date) {
+    return 'Closed on $date';
+  }
+
+  @override
+  String expensesRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses recorded',
+      one: '1 expense recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesNobodyOwes =>
+      'Nobody owes anything: the flat is settled up.';
+
+  @override
+  String expensesTransfer(String from, String amount, String to) {
+    return '$from pays $amount to $to';
+  }
+
+  @override
+  String expensesBalancesCheck(String sum) {
+    return 'The balances add up to $sum: everything adds up to the cent.';
+  }
+
+  @override
+  String get expensesFinalBalances => 'Final balances';
+
+  @override
+  String get expensesToSettleUp => 'To settle up';
+
+  @override
+  String get expensesTablePerson => 'Person';
+
+  @override
+  String get expensesTablePaid => 'Paid';
+
+  @override
+  String get expensesTableShare => 'Share';
+
+  @override
+  String get expensesTableBalance => 'Balance';
+
+  @override
+  String get expensesClosingFilePrefix => 'closing';
+
+  @override
+  String get expensesSharePdf => 'Share as PDF';
+
+  @override
+  String get expensesSharePdfFailed =>
+      'The PDF couldn\'t be shared. Please try again.';
 }

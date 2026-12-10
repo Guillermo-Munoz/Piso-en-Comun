@@ -1639,6 +1639,654 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se ha podido abrir la cámara. Escribe el código.'**
   String get invitationsCameraFailed;
+
+  /// No description provided for @expensesCategoryBills.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturas'**
+  String get expensesCategoryBills;
+
+  /// No description provided for @expensesCategoryCleaningSupplies.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos de limpieza'**
+  String get expensesCategoryCleaningSupplies;
+
+  /// No description provided for @expensesCategoryGroceries.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras de supermercado'**
+  String get expensesCategoryGroceries;
+
+  /// No description provided for @expensesCategoryRepairs.
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeñas reparaciones'**
+  String get expensesCategoryRepairs;
+
+  /// No description provided for @expensesCategoryOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get expensesCategoryOther;
+
+  /// Member balance status; amount is signed, such as +72,00 €.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe recibir {amount}'**
+  String expensesBalanceMustReceive(String amount);
+
+  /// Member balance status; amount is signed, such as −42,00 €.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe aportar {amount}'**
+  String expensesBalanceMustPay(String amount);
+
+  /// No description provided for @expensesBalanceSettled.
+  ///
+  /// In es, this message translates to:
+  /// **'Al día'**
+  String get expensesBalanceSettled;
+
+  /// No description provided for @expensesSplitMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'El reparto cuadra con el total.'**
+  String get expensesSplitMatches;
+
+  /// No description provided for @expensesSplitRemaining.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan {amount} por repartir.'**
+  String expensesSplitRemaining(String amount);
+
+  /// No description provided for @expensesSplitExceeds.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobran {amount}: el reparto supera el total.'**
+  String expensesSplitExceeds(String amount);
+
+  /// No description provided for @expensesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get expensesTitle;
+
+  /// No description provided for @expensesRecurringTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos recurrentes'**
+  String get expensesRecurringTitle;
+
+  /// No description provided for @expensesTabSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get expensesTabSummary;
+
+  /// No description provided for @expensesTabStats.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get expensesTabStats;
+
+  /// No description provided for @expensesNewExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo gasto'**
+  String get expensesNewExpense;
+
+  /// No description provided for @expensesRecovered.
+  ///
+  /// In es, this message translates to:
+  /// **'Conexión recuperada: gastos actualizados.'**
+  String get expensesRecovered;
+
+  /// No description provided for @expensesPaidByAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado por: todos'**
+  String get expensesPaidByAll;
+
+  /// No description provided for @expensesPaidByMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado por: {name}'**
+  String expensesPaidByMember(String name);
+
+  /// No description provided for @expensesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay gastos.'**
+  String get expensesEmpty;
+
+  /// No description provided for @expensesEmptyFiltered.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay gastos con estos filtros.'**
+  String get expensesEmptyFiltered;
+
+  /// Subtitle of an expense in the list: its date and who paid it.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · Pagó {name}'**
+  String expensesListSubtitle(String date, String name);
+
+  /// No description provided for @expensesTotalSpent.
+  ///
+  /// In es, this message translates to:
+  /// **'Total gastado'**
+  String get expensesTotalSpent;
+
+  /// No description provided for @expensesPaidAndShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Ha pagado {paid} · Le corresponde {share}'**
+  String expensesPaidAndShare(String paid, String share);
+
+  /// No description provided for @expensesBalanceExplanation.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo = lo que ha pagado − lo que le corresponde. La suma de todos los saldos es siempre cero.'**
+  String get expensesBalanceExplanation;
+
+  /// No description provided for @expensesEditExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar gasto'**
+  String get expensesEditExpense;
+
+  /// No description provided for @expensesNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Este gasto ya no existe o no tienes acceso.'**
+  String get expensesNotFound;
+
+  /// No description provided for @expensesAmountRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce el importe.'**
+  String get expensesAmountRequired;
+
+  /// example is a sample amount such as 12,50.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un importe como {example}.'**
+  String expensesAmountInvalid(String example);
+
+  /// No description provided for @expensesAmountTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'El importe no puede superar {max}.'**
+  String expensesAmountTooLarge(String max);
+
+  /// No description provided for @expensesSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto guardado.'**
+  String get expensesSaved;
+
+  /// No description provided for @expensesConceptLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Concepto'**
+  String get expensesConceptLabel;
+
+  /// No description provided for @expensesConceptRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce el concepto.'**
+  String get expensesConceptRequired;
+
+  /// No description provided for @expensesAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe (€)'**
+  String get expensesAmountLabel;
+
+  /// No description provided for @expensesDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get expensesDateLabel;
+
+  /// No description provided for @expensesDateRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la fecha.'**
+  String get expensesDateRequired;
+
+  /// No description provided for @expensesCategoryLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get expensesCategoryLabel;
+
+  /// No description provided for @expensesPaidByLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado por'**
+  String get expensesPaidByLabel;
+
+  /// No description provided for @expensesPaidByHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige quién pagó'**
+  String get expensesPaidByHint;
+
+  /// No description provided for @expensesPaidByRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige quién pagó.'**
+  String get expensesPaidByRequired;
+
+  /// No description provided for @expensesSplitEqual.
+  ///
+  /// In es, this message translates to:
+  /// **'A partes iguales'**
+  String get expensesSplitEqual;
+
+  /// No description provided for @expensesSplitCustom.
+  ///
+  /// In es, this message translates to:
+  /// **'Personalizado'**
+  String get expensesSplitCustom;
+
+  /// No description provided for @expensesSplitEqualHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca quién participa. Si sobran céntimos, se asignan en el orden en que marques a las personas.'**
+  String get expensesSplitEqualHint;
+
+  /// No description provided for @expensesSplitCustomHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe lo que corresponde a cada persona. Deja vacío a quien no participa.'**
+  String get expensesSplitCustomHint;
+
+  /// No description provided for @expensesSaveExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar gasto'**
+  String get expensesSaveExpense;
+
+  /// No description provided for @expensesDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar el gasto?'**
+  String get expensesDeleteTitle;
+
+  /// No description provided for @expensesDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» y su reparto desaparecerán y el balance se recalculará.'**
+  String expensesDeleteBody(String title);
+
+  /// No description provided for @expensesDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get expensesDetailTitle;
+
+  /// No description provided for @expensesPaidByName.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagó {name}'**
+  String expensesPaidByName(String name);
+
+  /// No description provided for @expensesRecordedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrado por {name}'**
+  String expensesRecordedBy(String name);
+
+  /// No description provided for @expensesSplitEqualTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparto a partes iguales'**
+  String get expensesSplitEqualTitle;
+
+  /// No description provided for @expensesSplitCustomTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparto por importes'**
+  String get expensesSplitCustomTitle;
+
+  /// No description provided for @expensesEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get expensesEdit;
+
+  /// No description provided for @expensesDeleteExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar gasto'**
+  String get expensesDeleteExpense;
+
+  /// No description provided for @expensesStatsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay gastos que analizar.'**
+  String get expensesStatsEmpty;
+
+  /// No description provided for @expensesStatsExpenseCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 gasto} other{{count} gastos}}'**
+  String expensesStatsExpenseCount(int count);
+
+  /// No description provided for @expensesStatsMonthCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 mes} other{{count} meses}}'**
+  String expensesStatsMonthCount(int count);
+
+  /// Such as «3 gastos en 2 meses»; both parts come from expensesStatsExpenseCount and expensesStatsMonthCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{expenses} en {months}'**
+  String expensesStatsCountSummary(String expenses, String months);
+
+  /// No description provided for @expensesStatsByMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto por mes'**
+  String get expensesStatsByMonth;
+
+  /// No description provided for @expensesStatsTapBar.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una barra para ver el importe.'**
+  String get expensesStatsTapBar;
+
+  /// No description provided for @expensesStatsByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría'**
+  String get expensesStatsByCategory;
+
+  /// No description provided for @expensesStatsWhoPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién ha pagado'**
+  String get expensesStatsWhoPaid;
+
+  /// No description provided for @expensesFormerMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Antiguo miembro'**
+  String get expensesFormerMember;
+
+  /// Whole euros on the chart axis.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} €'**
+  String expensesChartAxisAmount(String amount);
+
+  /// No description provided for @expensesDeleteTemplateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar la plantilla?'**
+  String get expensesDeleteTemplateTitle;
+
+  /// No description provided for @expensesDeleteTemplateBody.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» dejará de generarse cada mes. Los gastos ya generados se conservan.'**
+  String expensesDeleteTemplateBody(String title);
+
+  /// No description provided for @expensesTemplateDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla eliminada.'**
+  String get expensesTemplateDeleted;
+
+  /// No description provided for @expensesNewTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva plantilla'**
+  String get expensesNewTemplate;
+
+  /// No description provided for @expensesRecurringEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay gastos recurrentes.'**
+  String get expensesRecurringEmpty;
+
+  /// No description provided for @expensesGenerateMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar gastos del mes'**
+  String get expensesGenerateMonth;
+
+  /// No description provided for @expensesTemplateSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {day} de cada mes · Paga {name}'**
+  String expensesTemplateSubtitle(String day, String name);
+
+  /// No description provided for @expensesDeleteTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar plantilla'**
+  String get expensesDeleteTemplate;
+
+  /// No description provided for @expensesEditTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar plantilla'**
+  String get expensesEditTemplate;
+
+  /// No description provided for @expensesTemplateNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta plantilla ya no existe o no tienes acceso.'**
+  String get expensesTemplateNotFound;
+
+  /// No description provided for @expensesTemplateSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla guardada.'**
+  String get expensesTemplateSaved;
+
+  /// No description provided for @expensesDayOfMonthLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Día del mes'**
+  String get expensesDayOfMonthLabel;
+
+  /// No description provided for @expensesDayOfMonthHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el día'**
+  String get expensesDayOfMonthHint;
+
+  /// No description provided for @expensesDayOfMonthHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Del 1 al 28, para que exista en todos los meses.'**
+  String get expensesDayOfMonthHelper;
+
+  /// No description provided for @expensesDayOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {day}'**
+  String expensesDayOption(String day);
+
+  /// No description provided for @expensesDayOfMonthRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el día del mes.'**
+  String get expensesDayOfMonthRequired;
+
+  /// No description provided for @expensesPayerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige quién paga'**
+  String get expensesPayerHint;
+
+  /// No description provided for @expensesPayerRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige quién paga.'**
+  String get expensesPayerRequired;
+
+  /// No description provided for @expensesSaveTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar plantilla'**
+  String get expensesSaveTemplate;
+
+  /// Snackbar after generating the month's recurring expenses; count is how many were created.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ya estaban generados.} =1{Se generó 1 gasto.} other{Se generaron {count} gastos.}}'**
+  String expensesGeneratedCount(int count);
+
+  /// No description provided for @expensesPreviousMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes anterior'**
+  String get expensesPreviousMonth;
+
+  /// No description provided for @expensesNextMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes siguiente'**
+  String get expensesNextMonth;
+
+  /// No description provided for @expensesGenerateIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa cada gasto y ajusta el importe de este mes si hace falta. El importe de la plantilla no cambia.'**
+  String get expensesGenerateIntro;
+
+  /// No description provided for @expensesGenerate.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar gastos'**
+  String get expensesGenerate;
+
+  /// No description provided for @expensesAlreadyGenerated.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya generado este mes'**
+  String get expensesAlreadyGenerated;
+
+  /// No description provided for @expensesPlanItemSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Paga {name} · {date}'**
+  String expensesPlanItemSubtitle(String name, String date);
+
+  /// No description provided for @expensesMonthAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe de este mes'**
+  String get expensesMonthAmountLabel;
+
+  /// No description provided for @expensesTemplateAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'En la plantilla: {amount}'**
+  String expensesTemplateAmount(String amount);
+
+  /// No description provided for @expensesClosingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierre del periodo'**
+  String get expensesClosingTitle;
+
+  /// No description provided for @expensesClosingUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El cierre estará disponible cuando se archive el piso.'**
+  String get expensesClosingUnavailable;
+
+  /// No description provided for @expensesClosedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado el {date}'**
+  String expensesClosedOn(String date);
+
+  /// No description provided for @expensesRecordedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 gasto registrado} other{{count} gastos registrados}}'**
+  String expensesRecordedCount(int count);
+
+  /// No description provided for @expensesNobodyOwes.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie debe nada: el piso está en paz.'**
+  String get expensesNobodyOwes;
+
+  /// A transfer that settles the balances: who pays how much to whom.
+  ///
+  /// In es, this message translates to:
+  /// **'{from} paga {amount} a {to}'**
+  String expensesTransfer(String from, String amount, String to);
+
+  /// No description provided for @expensesBalancesCheck.
+  ///
+  /// In es, this message translates to:
+  /// **'Los saldos suman {sum}: el balance cuadra al céntimo.'**
+  String expensesBalancesCheck(String sum);
+
+  /// No description provided for @expensesFinalBalances.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldos finales'**
+  String get expensesFinalBalances;
+
+  /// No description provided for @expensesToSettleUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Para quedar en paz'**
+  String get expensesToSettleUp;
+
+  /// No description provided for @expensesTablePerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Persona'**
+  String get expensesTablePerson;
+
+  /// No description provided for @expensesTablePaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ha pagado'**
+  String get expensesTablePaid;
+
+  /// No description provided for @expensesTableShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Le corresponde'**
+  String get expensesTableShare;
+
+  /// No description provided for @expensesTableBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo'**
+  String get expensesTableBalance;
+
+  /// Start of the closing PDF's file name: lowercase letters only, no spaces or accents.
+  ///
+  /// In es, this message translates to:
+  /// **'cierre'**
+  String get expensesClosingFilePrefix;
+
+  /// No description provided for @expensesSharePdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir en PDF'**
+  String get expensesSharePdf;
+
+  /// No description provided for @expensesSharePdfFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido compartir el PDF. Vuelve a intentarlo.'**
+  String get expensesSharePdfFailed;
 }
 
 class _AppLocalizationsDelegate
