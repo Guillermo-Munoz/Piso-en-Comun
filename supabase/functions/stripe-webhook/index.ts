@@ -1,9 +1,10 @@
-// Receives Stripe's subscription events and keeps public.subscriptions up
-// to date. It is the only writer of that table besides the checkout's
-// repair. Deployed with verify_jwt off: Stripe sends no Supabase JWT, so
+// Receives Stripe's subscription and invoice events: keeps
+// public.subscriptions up to date (its only writer besides the checkout's
+// repair) and stores each invoice in public.invoices, emailing it once paid. Deployed with verify_jwt off: Stripe sends no Supabase JWT, so
 // the Stripe signature is what authenticates the request.
 import Stripe from 'npm:stripe@17.7.0';
 import { stripe } from '../_shared/clients.ts';
+import { syncInvoice } from '../_shared/invoice_sync.ts';
 import { syncSubscription } from '../_shared/subscription_sync.ts';
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
@@ -14,6 +15,13 @@ const SUBSCRIPTION_EVENTS = new Set([
   'customer.subscription.trial_will_end',
   'customer.subscription.paused',
   'customer.subscription.resumed',
+]);
+const INVOICE_EVENTS = new Set([
+  'invoice.finalized',
+  'invoice.paid',
+  'invoice.payment_succeeded',
+  'invoice.voided',
+  'invoice.marked_uncollectible',
 ]);
 
 /**
@@ -51,6 +59,17 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error('invalid Stripe signature', error);
     return new Response('invalid signature', { status: 400 });
+  }
+
+  if (INVOICE_EVENTS.has(event.type)) {
+    try {
+      const outcome = await syncInvoice((event.data.object as Stripe.Invoice).id!);
+      console.log('stripe-webhook', event.type, outcome);
+      return new Response(outcome, { status: 200 });
+    } catch (error) {
+      console.error('stripe-webhook failed', event.type, error);
+      return new Response('error', { status: 500 });
+    }
   }
 
   const subscriptionId = subscriptionIdOf(event);
