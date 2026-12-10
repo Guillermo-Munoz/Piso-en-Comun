@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/errors/error_view.dart';
+import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/submit_button.dart';
@@ -23,7 +24,8 @@ import 'admin_users_view.dart';
 /// checks the role on every call; this screen only picks what to show.
 ///
 /// The whole area wears the orange palette, whatever palette the user picked
-/// for the app, so the admin always knows where they are.
+/// for the app, so the admin always knows where they are. Screens are
+/// transparent over the app's backdrop, so it paints its own orange one.
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
 
@@ -31,7 +33,7 @@ class AdminScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: buildTheme(Theme.of(context).brightness, AppPalette.ember),
-      child: const _AdminGate(),
+      child: const GlowBackdrop(child: _AdminGate()),
     );
   }
 }

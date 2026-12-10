@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:piso_en_comun/app/theme.dart';
+import 'package:piso_en_comun/core/widgets/glow.dart';
 import 'package:piso_en_comun/features/admin/presentation/admin_providers.dart';
 import 'package:piso_en_comun/features/admin/presentation/admin_screen.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
@@ -69,6 +70,22 @@ void main() {
     final scheme = Theme.of(tester.element(find.text('Resumen').first))
         .colorScheme;
     expect(scheme.primary, orange.colorScheme.primary);
+  });
+
+  testWidgets('the admin paints its own orange backdrop over the app one', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    final backdrop = find.descendant(
+      of: find.byType(AdminScreen),
+      matching: find.byType(GlowBackdrop),
+    );
+    expect(backdrop, findsOneWidget);
+    expect(
+      GlowColors.of(tester.element(backdrop)).glowPrimary,
+      GlowColors.resolve(Brightness.light, AppPalette.ember).glowPrimary,
+    );
   });
 
   testWidgets('the admin sign-in is orange too', (tester) async {
