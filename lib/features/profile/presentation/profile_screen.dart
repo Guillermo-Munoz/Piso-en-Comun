@@ -16,6 +16,7 @@ import '../../auth/presentation/auth_messages.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/validators.dart';
 import '../../flats/presentation/flats_providers.dart';
+import '../../subscription/presentation/extras_plan.dart';
 import '../../subscription/presentation/subscription_tile.dart';
 import '../domain/profile.dart';
 import 'member_avatar.dart';
@@ -173,6 +174,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             onTap: () => showLanguageSheet(context),
           ),
           const SubscriptionTile(),
+          const ExtrasPlan(),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.receipt_long_outlined),

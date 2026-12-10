@@ -3559,6 +3559,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Gestionar'**
   String get subscriptionManage;
+
+  /// No description provided for @extrasPlanTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué incluyen los Extras'**
+  String get extrasPlanTitle;
+
+  /// No description provided for @extrasPlanIncluded.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluido'**
+  String get extrasPlanIncluded;
+
+  /// No description provided for @extrasPlanClosingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierre del periodo'**
+  String get extrasPlanClosingTitle;
+
+  /// No description provided for @extrasPlanClosingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldos finales, quién paga a quién y el resumen en PDF al archivar un piso.'**
+  String get extrasPlanClosingBody;
+
+  /// No description provided for @extrasPlanComingSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente'**
+  String get extrasPlanComingSoon;
+
+  /// No description provided for @extrasPlanReceiptsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear tickets'**
+  String get extrasPlanReceiptsTitle;
+
+  /// No description provided for @extrasPlanReceiptsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Haz una foto del ticket y el gasto se rellena solo: importe, fecha y categoría.'**
+  String get extrasPlanReceiptsBody;
+
+  /// No description provided for @extrasPlanRemindersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios'**
+  String get extrasPlanRemindersTitle;
+
+  /// No description provided for @extrasPlanRemindersBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de los turnos de limpieza, las facturas que llegan y lo que debes a tus compañeros.'**
+  String get extrasPlanRemindersBody;
+
+  /// No description provided for @extrasPlanSettleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Liquidar deudas'**
+  String get extrasPlanSettleTitle;
+
+  /// No description provided for @extrasPlanSettleBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra lo que ya has pagado, por ejemplo por Bizum, y el saldo se actualiza con su historial.'**
+  String get extrasPlanSettleBody;
+
+  /// No description provided for @extrasPlanPerFlatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un solo pago por piso'**
+  String get extrasPlanPerFlatTitle;
+
+  /// No description provided for @extrasPlanPerFlatBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Paga una persona y todo el piso disfruta de los Extras.'**
+  String get extrasPlanPerFlatBody;
 }
 
 class _AppLocalizationsDelegate

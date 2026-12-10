@@ -2133,4 +2133,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subscriptionManage => 'Gestionar';
+
+  @override
+  String get extrasPlanTitle => 'Qué incluyen los Extras';
+
+  @override
+  String get extrasPlanIncluded => 'Incluido';
+
+  @override
+  String get extrasPlanClosingTitle => 'Cierre del periodo';
+
+  @override
+  String get extrasPlanClosingBody =>
+      'Saldos finales, quién paga a quién y el resumen en PDF al archivar un piso.';
+
+  @override
+  String get extrasPlanComingSoon => 'Próximamente';
+
+  @override
+  String get extrasPlanReceiptsTitle => 'Escanear tickets';
+
+  @override
+  String get extrasPlanReceiptsBody =>
+      'Haz una foto del ticket y el gasto se rellena solo: importe, fecha y categoría.';
+
+  @override
+  String get extrasPlanRemindersTitle => 'Recordatorios';
+
+  @override
+  String get extrasPlanRemindersBody =>
+      'Avisos de los turnos de limpieza, las facturas que llegan y lo que debes a tus compañeros.';
+
+  @override
+  String get extrasPlanSettleTitle => 'Liquidar deudas';
+
+  @override
+  String get extrasPlanSettleBody =>
+      'Registra lo que ya has pagado, por ejemplo por Bizum, y el saldo se actualiza con su historial.';
+
+  @override
+  String get extrasPlanPerFlatTitle => 'Un solo pago por piso';
+
+  @override
+  String get extrasPlanPerFlatBody =>
+      'Paga una persona y todo el piso disfruta de los Extras.';
 }

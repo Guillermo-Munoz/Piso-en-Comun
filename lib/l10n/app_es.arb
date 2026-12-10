@@ -1177,5 +1177,18 @@
   "subscriptionTileTitle": "Extras",
   "subscriptionTryFree": "Probar gratis",
   "subscriptionSubscribe": "Suscribirme",
-  "subscriptionManage": "Gestionar"
+  "subscriptionManage": "Gestionar",
+  "extrasPlanTitle": "Qué incluyen los Extras",
+  "extrasPlanIncluded": "Incluido",
+  "extrasPlanClosingTitle": "Cierre del periodo",
+  "extrasPlanClosingBody": "Saldos finales, quién paga a quién y el resumen en PDF al archivar un piso.",
+  "extrasPlanComingSoon": "Próximamente",
+  "extrasPlanReceiptsTitle": "Escanear tickets",
+  "extrasPlanReceiptsBody": "Haz una foto del ticket y el gasto se rellena solo: importe, fecha y categoría.",
+  "extrasPlanRemindersTitle": "Recordatorios",
+  "extrasPlanRemindersBody": "Avisos de los turnos de limpieza, las facturas que llegan y lo que debes a tus compañeros.",
+  "extrasPlanSettleTitle": "Liquidar deudas",
+  "extrasPlanSettleBody": "Registra lo que ya has pagado, por ejemplo por Bizum, y el saldo se actualiza con su historial.",
+  "extrasPlanPerFlatTitle": "Un solo pago por piso",
+  "extrasPlanPerFlatBody": "Paga una persona y todo el piso disfruta de los Extras."
 }

@@ -2137,4 +2137,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionManage => 'Manage';
+
+  @override
+  String get extrasPlanTitle => 'What the Extras include';
+
+  @override
+  String get extrasPlanIncluded => 'Included';
+
+  @override
+  String get extrasPlanClosingTitle => 'Period closing';
+
+  @override
+  String get extrasPlanClosingBody =>
+      'Final balances, who pays whom and a PDF summary when a flat is archived.';
+
+  @override
+  String get extrasPlanComingSoon => 'Coming soon';
+
+  @override
+  String get extrasPlanReceiptsTitle => 'Scan receipts';
+
+  @override
+  String get extrasPlanReceiptsBody =>
+      'Take a photo of the receipt and the expense fills itself in: amount, date and category.';
+
+  @override
+  String get extrasPlanRemindersTitle => 'Reminders';
+
+  @override
+  String get extrasPlanRemindersBody =>
+      'Alerts for cleaning shifts, incoming bills and what you owe your flatmates.';
+
+  @override
+  String get extrasPlanSettleTitle => 'Settle debts';
+
+  @override
+  String get extrasPlanSettleBody =>
+      'Record what you have already paid, for example by bank transfer, and the balance updates with its history.';
+
+  @override
+  String get extrasPlanPerFlatTitle => 'One payment per flat';
+
+  @override
+  String get extrasPlanPerFlatBody =>
+      'One person pays and the whole flat enjoys the Extras.';
 }

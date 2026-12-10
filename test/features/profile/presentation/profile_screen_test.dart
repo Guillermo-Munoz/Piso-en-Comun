@@ -80,6 +80,15 @@ void main() {
     );
   });
 
+  testWidgets('the profile shows what the extras include and what is coming', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('Qué incluyen los Extras'), findsOneWidget);
+    expect(find.text('Próximamente'), findsOneWidget);
+  });
+
   group('profile photo', () {
     testWidgets('without a photo the disc shows the initial and only the '
         'change action', (tester) async {
