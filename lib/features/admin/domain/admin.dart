@@ -1,3 +1,5 @@
+import '../../invoices/domain/invoice.dart';
+
 /// Figures for the administrator's overview.
 class AdminStats {
   const AdminStats({
@@ -149,4 +151,52 @@ class AuditEntry {
   /// block_user, unblock_user, archive_flat, reopen_flat or delete_flat.
   final String action;
   final String targetLabel;
+}
+
+/// Any user's invoice, as the admin sees it.
+class AdminInvoice {
+  const AdminInvoice({
+    required this.id,
+    required this.number,
+    required this.userName,
+    required this.status,
+    required this.totalCents,
+    required this.issuedAt,
+    this.userEmail,
+    this.pdfUrl,
+    this.hostedUrl,
+    this.emailedAt,
+  });
+
+  factory AdminInvoice.fromRow(Map<String, dynamic> row) => AdminInvoice(
+    id: row['id'] as String,
+    number: row['number'] as String,
+    userName: row['user_name'] as String,
+    userEmail: row['user_email'] as String?,
+    status: InvoiceStatus.fromName(row['status'] as String),
+    totalCents: (row['total_cents'] as num).toInt(),
+    issuedAt: DateTime.parse(row['issued_at'] as String).toLocal(),
+    pdfUrl: _uri(row['pdf_url']),
+    hostedUrl: _uri(row['hosted_url']),
+    emailedAt: switch (row['emailed_at']) {
+      final String at => DateTime.parse(at).toLocal(),
+      _ => null,
+    },
+  );
+
+  final String id;
+  final String number;
+  final String userName;
+
+  /// Null once the account was deleted: the invoice outlives it.
+  final String? userEmail;
+  final InvoiceStatus status;
+  final int totalCents;
+  final DateTime issuedAt;
+  final Uri? pdfUrl;
+  final Uri? hostedUrl;
+  final DateTime? emailedAt;
+
+  static Uri? _uri(Object? value) =>
+      value is String && value.isNotEmpty ? Uri.tryParse(value) : null;
 }

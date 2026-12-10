@@ -17,6 +17,9 @@ abstract interface class AdminRepository {
   /// Moderation actions, newest first.
   Future<List<AuditEntry>> auditLog();
 
+  /// Every invoice, newest first. Read-only: issued invoices never change.
+  Future<List<AdminInvoice>> invoices();
+
   /// A blocked user can no longer sign in or open their flats.
   Future<void> setUserBlocked(String userId, {required bool blocked});
 

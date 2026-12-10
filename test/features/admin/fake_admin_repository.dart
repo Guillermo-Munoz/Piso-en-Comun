@@ -1,5 +1,6 @@
 import 'package:piso_en_comun/features/admin/domain/admin.dart';
 import 'package:piso_en_comun/features/admin/domain/admin_repository.dart';
+import 'package:piso_en_comun/features/invoices/domain/invoice.dart';
 
 /// In-memory [AdminRepository] that applies moderation to its lists and
 /// logs it like the server does.
@@ -8,8 +9,14 @@ class FakeAdminRepository implements AdminRepository {
     this.admin = false,
     List<AdminUser>? users,
     List<AdminFlat>? flats,
+    this.invoiceList = const [],
   }) : _users = [...?users],
        _flats = [...?flats];
+
+  final List<AdminInvoice> invoiceList;
+
+  @override
+  Future<List<AdminInvoice>> invoices() async => invoiceList;
 
   bool admin;
   final List<AdminUser> _users;
@@ -153,4 +160,25 @@ final oviedo = AdminFlat(
   endDate: DateTime(2026, 6, 30),
   isArchived: true,
   createdAt: DateTime(2025, 9, 1),
+);
+
+final paulaInvoice = AdminInvoice(
+  id: 'in_2',
+  number: 'PEC-0002',
+  userName: 'Paula',
+  userEmail: 'paula@test.local',
+  status: InvoiceStatus.paid,
+  totalCents: 100,
+  issuedAt: DateTime(2026, 12, 1),
+  pdfUrl: Uri.parse('https://pay.stripe.com/invoice/2/pdf'),
+  emailedAt: DateTime(2026, 12, 1, 10),
+);
+
+final anaInvoice = AdminInvoice(
+  id: 'in_1',
+  number: 'PEC-0001',
+  userName: 'Cuenta eliminada',
+  status: InvoiceStatus.open,
+  totalCents: 100,
+  issuedAt: DateTime(2026, 11, 1),
 );

@@ -13,6 +13,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/validators.dart';
 import 'admin_activity_view.dart';
 import 'admin_flats_view.dart';
+import 'admin_invoices_view.dart';
 import 'admin_overview_view.dart';
 import 'admin_providers.dart';
 import 'admin_users_view.dart';
@@ -186,6 +187,7 @@ enum _Section {
   overview('Resumen', Icons.space_dashboard_outlined, Icons.space_dashboard),
   users('Usuarios', Icons.people_outline, Icons.people),
   flats('Pisos', Icons.home_outlined, Icons.home),
+  invoices('Facturas', Icons.receipt_long_outlined, Icons.receipt_long),
   activity('Actividad', Icons.history, Icons.history);
 
   const _Section(this.label, this.icon, this.selectedIcon);
@@ -210,6 +212,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     ..invalidate(adminStatsProvider)
     ..invalidate(adminUsersProvider)
     ..invalidate(adminFlatsProvider)
+    ..invalidate(adminInvoicesProvider)
     ..invalidate(adminAuditLogProvider);
 
   void _signOut() => ref.read(authControllerProvider).signOut();
@@ -220,6 +223,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     ),
     _Section.users => const AdminUsersView(),
     _Section.flats => const AdminFlatsView(),
+    _Section.invoices => const AdminInvoicesView(),
     _Section.activity => const AdminActivityView(),
   };
 

@@ -101,6 +101,12 @@ class SupabaseAdminRepository implements AdminRepository {
       );
 
   @override
+  Future<List<AdminInvoice>> invoices() async {
+    final rows = await _client.rpc<List<dynamic>>('admin_invoices');
+    return rows.cast<Map<String, dynamic>>().map(AdminInvoice.fromRow).toList();
+  }
+
+  @override
   Future<void> deleteUser(String userId) =>
       _client.rpc<void>('admin_delete_user', params: {'p_user_id': userId});
 

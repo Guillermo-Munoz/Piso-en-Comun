@@ -32,3 +32,7 @@ final adminFlatsProvider = FutureProvider.autoDispose<List<AdminFlat>>(
 final adminAuditLogProvider = FutureProvider.autoDispose<List<AuditEntry>>(
   (ref) => ref.watch(adminRepositoryProvider).auditLog(),
 );
+
+final adminInvoicesProvider = FutureProvider.autoDispose<List<AdminInvoice>>(
+  (ref) => ref.watch(adminRepositoryProvider).invoices(),
+);

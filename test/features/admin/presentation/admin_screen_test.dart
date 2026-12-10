@@ -7,12 +7,15 @@ import 'package:piso_en_comun/features/admin/presentation/admin_providers.dart';
 import 'package:piso_en_comun/features/admin/presentation/admin_screen.dart';
 import 'package:piso_en_comun/features/auth/domain/auth_status.dart';
 import 'package:piso_en_comun/features/auth/presentation/auth_providers.dart';
+import 'package:piso_en_comun/features/documents/presentation/documents_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../auth/fake_auth_repository.dart';
+import '../../documents/fakes.dart';
 import '../fake_admin_repository.dart';
 
 const _admin = SignedIn(AppUser(id: 'admin', email: 'admin@test.local'));
+late FakeUrlOpener opener;
 
 Future<(FakeAdminRepository, FakeAuthRepository)> _pump(
   WidgetTester tester, {
@@ -27,13 +30,16 @@ Future<(FakeAdminRepository, FakeAuthRepository)> _pump(
     admin: admin,
     users: [adminUser, anaUser, marcosUser],
     flats: [malasana, oviedo],
+    invoiceList: [paulaInvoice, anaInvoice],
   );
   final auth = FakeAuthRepository(status);
+  opener = FakeUrlOpener();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         adminRepositoryProvider.overrideWithValue(repo),
+        urlOpenerProvider.overrideWithValue(opener),
       ],
       child: const MaterialApp(home: AdminScreen()),
     ),
@@ -73,6 +79,48 @@ void main() {
       tester.element(find.text('Acceso de administración').first),
     ).colorScheme;
     expect(scheme.primary, orange.colorScheme.primary);
+  });
+
+  group('invoices', () {
+    testWidgets('lists every invoice with holder, amount, state and email', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _go(tester, 'Facturas');
+
+      expect(find.text('PEC-0002 · Paula'), findsOneWidget);
+      expect(find.text('PEC-0001 · Cuenta eliminada'), findsOneWidget);
+      expect(find.textContaining('1,00\u00a0€ · paula@test.local'), findsOneWidget);
+      expect(find.text('Pagada · enviada por correo'), findsOneWidget);
+      expect(find.text('Pendiente'), findsOneWidget);
+      expect(find.textContaining('no se pueden borrar'), findsOneWidget);
+      expect(find.byTooltip('Eliminar'), findsNothing);
+    });
+
+    testWidgets('the admin downloads an invoice', (tester) async {
+      await _pump(tester);
+      await _go(tester, 'Facturas');
+
+      await tester.tap(find.byTooltip('Descargar PDF'));
+      await tester.pumpAndSettle();
+
+      expect(opener.opened, [
+        Uri.parse('https://pay.stripe.com/invoice/2/pdf'),
+      ]);
+    });
+
+    testWidgets('the search finds an invoice by number or holder', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _go(tester, 'Facturas');
+
+      await tester.enterText(find.byType(TextField), 'paula');
+      await tester.pumpAndSettle();
+
+      expect(find.text('PEC-0002 · Paula'), findsOneWidget);
+      expect(find.text('PEC-0001 · Cuenta eliminada'), findsNothing);
+    });
   });
 
   group('access', () {
