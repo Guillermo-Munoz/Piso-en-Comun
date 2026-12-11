@@ -114,6 +114,8 @@ El correo integrado de Supabase está pensado para pruebas y envía muy pocos me
 
 Para que la app se vea con uso real, Paula tiene cuatro pisos, cada uno con 4 o 5 compañeros distintos (`companero1@example.com` … `companero18@example.com`), con agenda, gastos de varios meses, gastos recurrentes, averías con foto, documentos, portadas y fotos de perfil. Las fotos son de Wikimedia Commons con licencia CC0.
 
+Además hay otros 18 pisos sin Paula, con 76 cuentas más (`companero19` … `companero94`), en grupos de 2 a 8 personas (la mayoría de 3, 4 y 5) y con los mismos tipos de datos. Con las cuentas de Ana, Marcos y Lucía, el administrador y la del autor, el proyecto tiene **100 usuarios**, así que el panel de administración y sus listas se ven con volumen real. Paula no ve esos pisos: su demostración sigue siendo la de sus cuatro.
+
 1. Pegar [`supabase/rich_data_accounts.sql`](supabase/rich_data_accounts.sql) en el editor SQL. Crea las cuentas (o les restablece la contraseña `Piso2026`) y quita el antiguo «Piso Lavapiés».
 2. `node scripts/seed/seed.mjs --env env/profesor.json` llena los pisos entrando con cada cuenta por la API de la app (RPC, RLS y almacenamiento), igual que la app. Con `--dry-run` solo muestra el plan. Se puede repetir: un piso que ya tiene portada se salta.
 3. Facturas de prueba (opcional): con la clave secreta **de prueba** de Stripe en `STRIPE_SECRET_KEY`, `node scripts/seed/demo-invoices.mjs` da de alta la suscripción de Paula y de los compañeros 1 a 4 con la tarjeta de prueba, así Stripe emite una factura pagada de 1 € para cada uno. `--end-trials` termina además una prueba gratis en curso. El script rechaza cualquier clave que no sea de prueba.
@@ -122,6 +124,7 @@ Para que la app se vea con uso real, Paula tiene cuatro pisos, cada uno con 4 o 
 | :--- | :--- |
 | `paula.demo@example.com` | Cuatro pisos: Malasaña (propietaria), Ruzafa (editora), Oviedo (archivado) y Tarifa (próximo) |
 | `companero1@example.com` … `companero18@example.com` | Compañeros de esos pisos; Compañero 6 es el propietario de Ruzafa |
+| `companero19@example.com` … `companero94@example.com` | Los 18 pisos de otras personas (Barcelona, Sevilla, Granada, Bilbao…), sin Paula, de 2 a 8 personas cada uno; el primero de cada grupo es el propietario |
 | `ana.demo@example.com`, `marcos.demo@example.com`, `lucia.demo@example.com` | Las cuentas del guion de la demostración |
 | `admin@example.com` | Panel de administración. Su contraseña no está en el repositorio: la entrega el autor |
 
