@@ -110,7 +110,8 @@ function equalSplits(total, userIds) {
 
 // Paula's four flats, each with a different group of flatmates: two this
 // year (she owns one and is an editor in the other), last year's, already
-// archived, and next summer's.
+// archived, and next summer's. Then 18 flats of other people, without
+// Paula, so the project has 100 users and the admin lists have volume.
 const flatSpecs = [
   {
     title: 'Piso Malasaña',
@@ -144,6 +145,168 @@ const flatSpecs = [
     owner: 'paula',
     mates: [15, 16, 17, 18],
   },
+  {
+    title: "Piso Gràcia",
+    address: "Carrer de Verdi 32, 1r 2a, Barcelona",
+    description: "Al lado de la plaza del Sol; el metro a dos calles.",
+    period: 'current',
+    owner: 19,
+    mates: [19, 20, 21],
+    withPaula: false,
+  },
+  {
+    title: "Triana 1.º B",
+    address: "Calle Pureza 58, 1.º B, Sevilla",
+    description: "Con patio interior y vistas al río desde la azotea.",
+    period: 'current',
+    owner: 22,
+    mates: [22, 23, 24, 25],
+    withPaula: false,
+  },
+  {
+    title: "Piso Centro Granada",
+    address: "Calle San Jerónimo 21, 2.º, Granada",
+    description: "A cinco minutos de la facultad; mucho estudiante en el edificio.",
+    period: 'current',
+    owner: 26,
+    mates: [26, 27, 28, 29, 30],
+    withPaula: false,
+  },
+  {
+    title: "Piso Deusto",
+    address: "Calle Lehendakari Aguirre 15, 4.º dcha., Bilbao",
+    description: "Cerca de la universidad; la ría a un paseo.",
+    period: 'current',
+    owner: 31,
+    mates: [31, 32, 33, 34],
+    withPaula: false,
+  },
+  {
+    title: "Ático Chamberí",
+    address: "Calle de Ponzano 40, ático, Madrid",
+    description: "Pequeño pero con terraza.",
+    period: 'current',
+    owner: 35,
+    mates: [35, 36, 37],
+    withPaula: false,
+  },
+  {
+    title: "Piso Salamanca Centro",
+    address: "Calle de la Rúa Mayor 12, 3.º, Salamanca",
+    description: "Al lado de la Plaza Mayor.",
+    period: 'current',
+    owner: 38,
+    mates: [38, 39, 40, 41, 42],
+    withPaula: false,
+  },
+  {
+    title: "Piso El Carmen",
+    address: "Carrer de Dalt 9, 2a, València",
+    description: "Barrio antiguo; el Turia a diez minutos en bici.",
+    period: 'current',
+    owner: 43,
+    mates: [43, 44, 45, 46],
+    withPaula: false,
+  },
+  {
+    title: "Casa Delicias",
+    address: "Avenida de Madrid 88, 5.º, Zaragoza",
+    description: "Piso grande de seis habitaciones.",
+    period: 'current',
+    owner: 47,
+    mates: [47, 48, 49, 50, 51, 52],
+    withPaula: false,
+  },
+  {
+    title: "Estudio La Viña",
+    address: "Calle de la Palma 17, bajo, Cádiz",
+    description: "Dos personas, a un paso de La Caleta.",
+    period: 'current',
+    owner: 53,
+    mates: [53, 54],
+    withPaula: false,
+  },
+  {
+    title: "Piso Ensanche Santiago",
+    address: "Rúa do Hórreo 31, 1.º, Santiago de Compostela",
+    description: "El piso del curso pasado, ya cerrado.",
+    period: 'past',
+    owner: 55,
+    mates: [55, 56, 57, 58, 59],
+    withPaula: false,
+  },
+  {
+    title: "Casco Viejo Pamplona",
+    address: "Calle Estafeta 46, 2.º, Pamplona",
+    description: "En pleno casco viejo; en San Fermín no se duerme.",
+    period: 'current',
+    owner: 60,
+    mates: [60, 61, 62, 63],
+    withPaula: false,
+  },
+  {
+    title: "Verano en Alicante",
+    address: "Avenida de Niza 12, 6.º, Alicante",
+    description: "Para el verano que viene, enfrente de la playa de San Juan.",
+    period: 'future',
+    owner: 64,
+    mates: [64, 65, 66],
+    withPaula: false,
+  },
+  {
+    title: "Residencia Murcia",
+    address: "Calle Santa Teresa 5, Murcia",
+    description: "Casa de estudiantes con ocho habitaciones y cocina compartida.",
+    period: 'current',
+    owner: 67,
+    mates: [67, 68, 69, 70, 71, 72, 73, 74],
+    withPaula: false,
+  },
+  {
+    title: "Piso Valladolid Centro",
+    address: "Calle de Santiago 19, 3.º izq., Valladolid",
+    description: "Ya cerrado; quedan los recibos y el balance.",
+    period: 'past',
+    owner: 75,
+    mates: [75, 76, 77, 78],
+    withPaula: false,
+  },
+  {
+    title: "Piso Soho Málaga",
+    address: "Calle Tomás Heredia 22, 2.º, Málaga",
+    description: "Entre el puerto y el centro.",
+    period: 'current',
+    owner: 79,
+    mates: [79, 80, 81, 82, 83],
+    withPaula: false,
+  },
+  {
+    title: "Piso Judería",
+    address: "Calle Deanes 8, 1.º, Córdoba",
+    description: "Casa antigua con patio de macetas.",
+    period: 'current',
+    owner: 84,
+    mates: [84, 85, 86],
+    withPaula: false,
+  },
+  {
+    title: "Verano en Santander",
+    address: "Calle de Castelar 30, 4.º, Santander",
+    description: "Para el verano, mirando a la bahía.",
+    period: 'future',
+    owner: 87,
+    mates: [87, 88, 89, 90],
+    withPaula: false,
+  },
+  {
+    title: "Piso Húmedo León",
+    address: "Calle Ancha 14, 2.º, León",
+    description: "Al lado de la catedral.",
+    period: 'current',
+    owner: 91,
+    mates: [91, 92, 93, 94],
+    withPaula: false,
+  },
 ];
 
 function planFlats() {
@@ -163,7 +326,7 @@ function planFlats() {
     const mate = (n) => flatmates[n - 1];
     const ownerPerson = spec.owner === 'paula' ? paula : mate(spec.owner);
     const others = [
-      ...(spec.owner === 'paula' ? [] : [paula]),
+      ...(spec.owner === 'paula' || spec.withPaula === false ? [] : [paula]),
       ...spec.mates.map(mate).filter((p) => p !== ownerPerson),
     ];
     // Paula can always write; the last flatmate of a big flat only reads.
@@ -174,7 +337,7 @@ function planFlats() {
         role: p !== paula && i === others.length - 1 && others.length >= 4 ? 'reader' : 'editor',
       })),
     ];
-    return { id: stableId(`flat:${spec.title}`), ...spec, start, end, members, cover: covers[index] };
+    return { id: stableId(`flat:${spec.title}`), ...spec, start, end, members, cover: covers[index % covers.length] };
   });
 }
 
@@ -579,7 +742,7 @@ async function seedAvatars() {
     const me = await session(person.email);
     const profile = await call('GET', `/rest/v1/profiles?id=eq.${me.userId}&select=avatar_path`, { token: me.token });
     if (profile?.[0]?.avatar_path) continue;
-    const image = await photo(avatars[Math.floor(i / 5) * 2 + (i % 5)]);
+    const image = await photo(avatars[(Math.floor(i / 5) * 2 + (i % 5)) % avatars.length]);
     if (!image) continue;
     const path = `${me.userId}/${randomUUID()}`;
     await upload(person.email, 'profile-photos', path, image.bytes, image.contentType);
