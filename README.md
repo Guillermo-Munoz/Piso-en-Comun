@@ -2,8 +2,6 @@
 
 Aplicación móvil en Flutter para organizar la convivencia en un piso compartido: agenda compartida en tiempo real, gastos con reparto y balance, y documentos privados. El backend es un proyecto de Supabase en la nube (Auth, PostgreSQL, Storage y Realtime).
 
-> El enunciado completo está en [`enunciado_de_proyecto_piso_en_comun.md`](enunciado_de_proyecto_piso_en_comun.md).
-
 ## Contenido
 
 1. [Funcionalidades](#funcionalidades)

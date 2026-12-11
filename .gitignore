@@ -35,3 +35,6 @@ env/*.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Course briefs stay out of every repository.
+enunciado*.md
