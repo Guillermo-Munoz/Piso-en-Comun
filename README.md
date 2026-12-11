@@ -78,6 +78,8 @@ Requisitos: Flutter 3.47 o superior (Dart 3.13); Node.js 20 o superior, solo par
 
 5. **Configuración de la app.** Copiar `env/dev.example.json` a `env/dev.json` y completar la URL del proyecto y su **clave publicable** (*Project Settings › API Keys*). `env/dev.json` está en `.gitignore`. Las claves secretas nunca van en la app ni en el repositorio. `GOOGLE_WEB_CLIENT_ID` es opcional: vacío, la app no muestra «Continuar con Google».
 
+   **Entrega:** el archivo de configuración del proyecto entregado (`env/profesor.json`, con la URL y la clave publicable del proyecto del profesor) no está en el repositorio: se envía por correo. Basta con copiarlo en la carpeta `env/` y arrancar con `--dart-define-from-file=env/profesor.json`.
+
 6. **Datos de demostración:** ver la sección siguiente.
 
 7. **Arrancar la app.**
