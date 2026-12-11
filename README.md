@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/readme/banner.png" alt="Piso en Común en un portátil y en un móvil: la pantalla de bienvenida y el resumen de gastos" width="100%"></p>
+
 # Piso en Común
 
 Aplicación móvil en Flutter para organizar la convivencia en un piso compartido: agenda compartida en tiempo real, gastos con reparto y balance, y documentos privados. El backend es un proyecto de Supabase en la nube (Auth, PostgreSQL, Storage y Realtime).
